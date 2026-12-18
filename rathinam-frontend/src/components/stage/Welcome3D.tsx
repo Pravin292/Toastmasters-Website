@@ -12,6 +12,13 @@ import '../../styles/welcome.css';
  */
 
 const FLIGHT_S = 3.4;
+
+/** Read by the light beams and dust so they fade out as the camera flies through them (they are costly up close). */
+const flightState = { p: 0 };
+const smooth = (a: number, b: number, x: number) => {
+  const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
+  return t * t * (3 - 2 * t);
+};
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const clamp01 = (n: number) => Math.min(Math.max(n, 0), 1);
 
@@ -287,6 +294,10 @@ const Beam: React.FC<{ position: [number, number, number]; target: [number, numb
       }),
     [color, strength],
   );
+  useFrame(() => {
+    mat.uniforms.uStrength.value = strength * (1 - smooth(0.35, 0.75, flightState.p));
+    if (group.current) group.current.visible = flightState.p < 0.78;
+  });
   return (
     <group ref={group}>
       {/* after lookAt the group's +Z axis points at the target: lay the cone along it with its apex at the lamp */}
@@ -315,6 +326,10 @@ const Dust: React.FC = () => {
     return { positions: p, speeds: s };
   }, []);
   useFrame((_, dt) => {
+    if (flightState.p > 0.6) {
+      ref.current!.visible = false;
+      return;
+    }
     const a = ref.current!.geometry.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < speeds.length; i++) {
       let y = a.getY(i) - speeds[i] * dt;
@@ -350,6 +365,20 @@ const Hall: React.FC = () => {
       pm.dispose();
     };
   }, [gl, scene]);
+
+  // The hall never moves, so its shadows are drawn once instead of every frame, and every material and texture is
+  // prepared up front so nothing has to be compiled or uploaded in the middle of the fly-in.
+  const frames = useRef(0);
+  useFrame(({ gl: renderer, scene: sc, camera }) => {
+    frames.current++;
+    if (frames.current === 2) {
+      renderer.compile(sc, camera);
+    }
+    if (frames.current === 4) {
+      renderer.shadowMap.autoUpdate = false;
+      renderer.shadowMap.needsUpdate = true;
+    }
+  });
 
   return (
     <group>
@@ -413,7 +442,6 @@ const flightPath = new THREE.CatmullRomCurve3([
 
 const Rig: React.FC<{ enteredAt: React.MutableRefObject<number | null>; onProgress: (p: number) => void }> = ({ enteredAt, onProgress }) => {
   const look = useMemo(() => new THREE.Vector3(), []);
-  const lastReported = useRef(-1);
   useFrame((state) => {
     const t = state.clock.elapsedTime;
     const cam = state.camera as THREE.PerspectiveCamera;
@@ -427,14 +455,12 @@ const Rig: React.FC<{ enteredAt: React.MutableRefObject<number | null>; onProgre
     } else {
       const p = clamp01((t - enteredAt.current) / FLIGHT_S);
       const e = ease(p);
+      flightState.p = p;
       flightPath.getPoint(e, cam.position);
       look.set(0, 2.5 + e * 1.7, -8 - e * 3);
       cam.lookAt(look);
       cam.fov = 42 + e * 26; // the world stretches as we speed up
-      if (Math.abs(p - lastReported.current) > 0.02 || p === 1) {
-        lastReported.current = p;
-        onProgress(p);
-      }
+      onProgress(p);
     }
     cam.updateProjectionMatrix();
   });
@@ -443,12 +469,14 @@ const Rig: React.FC<{ enteredAt: React.MutableRefObject<number | null>; onProgre
 
 interface WelcomeProps {
   onDone: () => void;
+  /** Called when the flight ends: the app can mount now, hidden under the final fade. */
+  onReveal?: () => void;
 }
 
-const Welcome3D: React.FC<WelcomeProps> = ({ onDone }) => {
+const Welcome3D: React.FC<WelcomeProps> = ({ onDone, onReveal }) => {
   const [phase, setPhase] = useState<'intro' | 'flying' | 'gone'>('intro');
   const [ready, setReady] = useState(false);
-  const [flash, setFlash] = useState(0);
+  const flashRef = useRef<HTMLDivElement>(null);
   const enteredAt = useRef<number | null>(null);
   const clockRef = useRef<THREE.Clock | null>(null);
   const done = useRef(false);
@@ -473,12 +501,14 @@ const Welcome3D: React.FC<WelcomeProps> = ({ onDone }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
 
+  // Called every frame during the flight: it touches the DOM directly, so React does not re-render 60 times a second.
   const progress = (p: number) => {
-    setFlash(clamp01((p - 0.62) / 0.38));
+    if (flashRef.current) flashRef.current.style.opacity = String(clamp01((p - 0.62) / 0.38));
     if (p >= 1 && !done.current) {
       done.current = true;
+      onReveal?.();
       setPhase('gone');
-      setTimeout(onDone, 700);
+      setTimeout(onDone, 800);
     }
   };
 
@@ -486,7 +516,7 @@ const Welcome3D: React.FC<WelcomeProps> = ({ onDone }) => {
     <div className={`welcome3d welcome-real ${phase === 'gone' ? 'is-leaving' : ''} ${phase === 'flying' ? 'is-flying' : ''}`} role="dialog" aria-label="Welcome to Rathinam Toastmasters Club">
       <Canvas
         shadows
-        dpr={[1, 1.75]}
+        dpr={[1, 1.5]}
         camera={{ position: [0, 2.45, 14.4], fov: 42, near: 0.1, far: 80 }}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
         onCreated={({ clock }) => {
@@ -501,7 +531,7 @@ const Welcome3D: React.FC<WelcomeProps> = ({ onDone }) => {
       </Canvas>
 
       <div className="welcome-vignette" aria-hidden="true" />
-      <div className="welcome-flash" style={{ opacity: flash }} aria-hidden="true" />
+      <div ref={flashRef} className="welcome-flash" aria-hidden="true" />
 
 
       <h1 className="welcome-name" aria-label="Welcome to Rathinam Toastmasters Club">
@@ -516,6 +546,7 @@ const Welcome3D: React.FC<WelcomeProps> = ({ onDone }) => {
         onClick={() => {
           if (done.current) return;
           done.current = true;
+          onReveal?.();
           setPhase('gone');
           setTimeout(onDone, 500);
         }}

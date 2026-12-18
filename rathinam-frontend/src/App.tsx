@@ -57,22 +57,26 @@ const OfficerRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => 
 export const App: React.FC = () => {
   // The 3D welcome plays first, then the login page (or the dashboard, for someone already signed in) appears.
   const [welcome, setWelcome] = useState(shouldShowWelcome);
+  // Nothing of the app is drawn behind the opening: no login page flashing through, and no second 3D scene stealing frames.
+  // The app mounts the moment the flight ends, underneath the opening's final fade.
+  const [revealed, setRevealed] = useState(!welcome);
+  const reveal = () => setRevealed(true);
   return (
     <AuthProvider>
       <Router>
         {welcome && (
-          <Suspense fallback={<div style={{ position: 'fixed', inset: 0, background: '#d6edf9', zIndex: 9999 }} />}>
+          <Suspense fallback={<div style={{ position: 'fixed', inset: 0, background: '#05070d', zIndex: 9999 }} />}>
             {hasWebGL() ? (
-              <Boundary fallback={<WelcomeFallback onDone={() => setWelcome(false)} />}>
-                <Welcome3D onDone={() => setWelcome(false)} />
+              <Boundary fallback={<WelcomeFallback onReveal={reveal} onDone={() => setWelcome(false)} />}>
+                <Welcome3D onReveal={reveal} onDone={() => setWelcome(false)} />
               </Boundary>
             ) : (
-              <WelcomeFallback onDone={() => setWelcome(false)} />
+              <WelcomeFallback onReveal={reveal} onDone={() => setWelcome(false)} />
             )}
           </Suspense>
         )}
-        <BackdropGate />
-        <Routes>
+        {revealed && <BackdropGate />}
+        {revealed && <Routes>
           <Route path="/login" element={<LoginPage />} />
 
           <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
@@ -92,7 +96,7 @@ export const App: React.FC = () => {
           <Route path="/admin" element={<ProtectedRoute><OfficerRoute><AdminPage /></OfficerRoute></ProtectedRoute>} />
 
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
-        </Routes>
+        </Routes>}
       </Router>
     </AuthProvider>
   );

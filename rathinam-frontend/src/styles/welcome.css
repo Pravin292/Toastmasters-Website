@@ -251,3 +251,10 @@
 .welcome-hall-logo { position: absolute; left: 50%; top: 16%; width: min(24vw, 240px); transform: translateX(-50%); filter: drop-shadow(0 0 40px rgba(255, 200, 110, 0.6)); }
 .welcome-hall-stage { position: absolute; left: 0; right: 0; bottom: 0; height: 22%; background: linear-gradient(180deg, #7a4d27, #3b210f); box-shadow: 0 -4px 0 #ffcb6b; }
 .welcome-hall-lectern { position: absolute; left: 50%; bottom: 16%; width: 7vw; min-width: 64px; height: 12vh; transform: translateX(-50%); background: linear-gradient(180deg, #a06a38, #5c3a1c); border-radius: 4px 4px 0 0; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); }
+
+/* opaque from the very first frame (no fade-in that lets the page behind show through), and cheap to composite */
+.welcome-real { animation: none; background: #05070d; }
+.welcome-real .welcome3d-skip { backdrop-filter: none; background: rgba(20, 28, 40, 0.8); }
+.welcome-real.is-flying .welcome-name, .welcome-real.is-flying .welcome3d-foot, .welcome-real.is-flying .welcome3d-skip { visibility: hidden; transition: opacity 0.4s ease, visibility 0s 0.4s; }
+.welcome-real.is-flying .welcome-vignette, .welcome-real.is-flying::after { opacity: 0; transition: opacity 0.5s ease; }
+.welcome-flash { will-change: opacity; }

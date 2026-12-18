@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import '../../styles/welcome.css';
 
 /** The same opening for browsers that cannot draw WebGL: a lit stage made with CSS. Click "Enter the club" to go in. */
-const WelcomeFallback: React.FC<{ onDone: () => void }> = ({ onDone }) => {
+const WelcomeFallback: React.FC<{ onDone: () => void; onReveal?: () => void }> = ({ onDone, onReveal }) => {
   const [phase, setPhase] = useState<'intro' | 'flying' | 'gone'>('intro');
   const done = useRef(false);
 
@@ -12,6 +12,7 @@ const WelcomeFallback: React.FC<{ onDone: () => void }> = ({ onDone }) => {
     setTimeout(() => {
       if (done.current) return;
       done.current = true;
+      onReveal?.();
       setPhase('gone');
       setTimeout(onDone, 600);
     }, 1700);
@@ -45,7 +46,7 @@ const WelcomeFallback: React.FC<{ onDone: () => void }> = ({ onDone }) => {
         <span className="welcome-name-tag" style={{ animationDelay: '1.7s' }}>Speak with confidence. Lead with purpose.</span>
       </h1>
 
-      <button type="button" className="welcome3d-skip" onClick={() => { done.current = true; setPhase('gone'); setTimeout(onDone, 500); }}>Skip</button>
+      <button type="button" className="welcome3d-skip" onClick={() => { done.current = true; onReveal?.(); setPhase('gone'); setTimeout(onDone, 500); }}>Skip</button>
       <footer className="welcome3d-foot">
         <button type="button" className="welcome3d-enter is-ready" onClick={enter}>Enter the club</button>
       </footer>
