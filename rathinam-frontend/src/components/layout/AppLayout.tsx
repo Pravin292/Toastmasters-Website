@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { GlobalNavbar } from './GlobalNavbar';
+import '../../styles/stage.css';
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -7,11 +8,17 @@ interface AppLayoutProps {
   fluid?: boolean;
 }
 
+/** The signed-in shell. It switches the "stage" theme on for the whole document while it is on screen. */
 export const AppLayout: React.FC<AppLayoutProps> = ({ children, fluid = false }) => {
+  useEffect(() => {
+    document.body.classList.add('stage');
+    return () => document.body.classList.remove('stage');
+  }, []);
+
   return (
-    <div style={{ minHeight: '100vh', width: '100%', backgroundColor: '#F8FAFC', color: '#0F172A', display: 'flex', flexDirection: 'column' }}>
+    <div className="stage-shell">
       <GlobalNavbar />
-      <main style={{ flex: 1, width: '100%', margin: '0 auto', maxWidth: fluid ? '100%' : '1440px', padding: fluid ? '0' : '28px 24px' }}>
+      <main className="stage-main" style={fluid ? { maxWidth: '100%', padding: 0 } : undefined}>
         {children}
       </main>
     </div>

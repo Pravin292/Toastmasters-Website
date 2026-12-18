@@ -1,0 +1,389 @@
+/*
+  THE STAGE: design system for everything inside the signed-in app.
+
+  Scoped to `body.stage`, which AppLayout switches on, so the login page and the welcome scene keep their own look.
+
+  Colour: Toastmasters' official palette, used bright. Loyal Blue, True Maroon, Happy Yellow and Cool Gray, with
+  fresh tints of each, on a light page. Type: Toastmasters' brand fonts, Montserrat for headings and Source Sans for text.
+*/
+
+body.stage {
+  /* Toastmasters brand colours */
+  --tm-blue: #004165; /* Loyal Blue */
+  --tm-maroon: #772432; /* True Maroon */
+  --tm-yellow: #f2df74; /* Happy Yellow */
+  --tm-gray: #a9b2b1; /* Cool Gray */
+
+  /* Bright tints of the brand colours */
+  --st-blue: #004165;
+  --st-blue-hi: #0b6aa3;
+  --st-sky: #2aa0e0;
+  --st-sky-soft: #dff1fb;
+  --st-maroon: #772432;
+  --st-maroon-hi: #a8324b;
+  --st-rose-soft: #fbe6ea;
+  --st-yellow: #f2df74;
+  --st-yellow-hi: #ffe84d;
+  --st-yellow-soft: #fff8cf;
+  --st-gray: #a9b2b1;
+
+  /* Surfaces */
+  --st-bg: #edf5fb;
+  --st-panel: #ffffff;
+  --st-panel-2: #f5faff;
+  --st-line: rgba(0, 65, 101, 0.12);
+  --st-line-2: rgba(0, 65, 101, 0.28);
+
+  /* Ink */
+  --st-text: #0a2a3f;
+  --st-text-2: #41586a;
+  --st-text-3: #6c8393;
+
+  /* Meaning */
+  --st-ok: #1f9d6b;
+  --st-warn: #c98a00;
+  --st-danger: #c0354e;
+
+  /* Type scale: the only font sizes the app uses */
+  --fs-2xs: 0.72rem;
+  --fs-xs: 0.8rem;
+  --fs-sm: 0.9rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.15rem;
+  --fs-xl: 1.4rem;
+  --fs-2xl: clamp(1.55rem, 1.2rem + 1.1vw, 2rem);
+  --fs-3xl: clamp(1.9rem, 1.4rem + 1.8vw, 2.7rem);
+  --fs-4xl: clamp(2.4rem, 1.6rem + 3vw, 3.8rem);
+
+  --font-body: 'Source Sans 3 Variable', 'Source Sans 3', system-ui, sans-serif;
+  --font-display: 'Montserrat Variable', 'Montserrat', 'Source Sans 3 Variable', system-ui, sans-serif;
+
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --depth: 0 1px 0 #fff inset, 0 22px 34px -20px rgba(0, 65, 101, 0.4), 0 6px 12px -6px rgba(0, 65, 101, 0.16);
+  --depth-hi: 0 1px 0 #fff inset, 0 34px 46px -22px rgba(0, 65, 101, 0.5), 0 10px 18px -8px rgba(0, 65, 101, 0.22);
+
+  /* The names the existing pages already use, mapped onto the new palette */
+  --bg-main: var(--st-bg);
+  --bg-card: var(--st-panel);
+  --bg-card-border: var(--st-line);
+  --bg-hover: rgba(0, 65, 101, 0.05);
+  --text-primary: var(--st-text);
+  --text-secondary: var(--st-text-2);
+  --text-muted: var(--st-text-3);
+  --tm-gold: var(--st-maroon);
+  --success: var(--st-ok);
+  --warning: var(--st-warn);
+  --danger: var(--st-danger);
+  --info: var(--st-sky);
+  --font-family: var(--font-body);
+
+  background: var(--st-bg);
+  color: var(--st-text);
+  font-family: var(--font-body);
+  font-size: var(--fs-md);
+  line-height: 1.55;
+  font-variant-numeric: lining-nums tabular-nums;
+  overflow-x: hidden;
+}
+
+/* Soft colour washes behind everything: sky, yellow, rose */
+body.stage::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(58rem 36rem at 92% -10%, rgba(242, 223, 116, 0.5), transparent 70%),
+    radial-gradient(52rem 34rem at -8% 8%, rgba(42, 160, 224, 0.22), transparent 70%),
+    radial-gradient(44rem 30rem at 55% 112%, rgba(168, 50, 75, 0.12), transparent 70%);
+}
+
+body.stage ::selection {
+  background: var(--st-yellow);
+  color: var(--st-blue);
+}
+
+body.stage :focus-visible {
+  outline: 3px solid var(--st-sky);
+  outline-offset: 2px;
+}
+
+/* ---------- Typography ---------- */
+body.stage h1,
+body.stage h2,
+body.stage h3,
+body.stage h4 {
+  font-family: var(--font-display);
+  color: var(--st-blue);
+  letter-spacing: -0.015em;
+}
+
+body.stage h1 { font-size: var(--fs-3xl); font-weight: 800; line-height: 1.1; }
+body.stage h2 { font-size: var(--fs-2xl); font-weight: 800; line-height: 1.15; }
+body.stage h3 { font-size: var(--fs-lg); font-weight: 700; line-height: 1.25; }
+body.stage h4 { font-size: var(--fs-md); font-weight: 700; }
+
+body.stage p { color: var(--st-text-2); }
+body.stage a { color: var(--st-blue-hi); }
+
+body.stage .st-num {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- 3D panels ---------- */
+body.stage .card {
+  position: relative;
+  background: linear-gradient(180deg, #ffffff, var(--st-panel-2));
+  border: 1px solid var(--st-line);
+  border-top: 4px solid var(--card-accent, var(--st-blue));
+  border-radius: var(--r-lg);
+  padding: 24px;
+  color: var(--st-text);
+  box-shadow: var(--depth);
+  backdrop-filter: none;
+  transform-style: preserve-3d;
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+  will-change: transform;
+}
+
+body.stage .card:nth-of-type(3n + 2) { --card-accent: var(--st-maroon); }
+body.stage .card:nth-of-type(3n + 3) { --card-accent: var(--st-yellow-hi); }
+
+/* The light that follows the pointer across a card */
+body.stage .card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.85), transparent 60%);
+  mix-blend-mode: soft-light;
+  transition: opacity 0.3s var(--ease);
+}
+
+body.stage .card.is-tilting { box-shadow: var(--depth-hi); }
+body.stage .card.is-tilting::after { opacity: 1; }
+
+body.stage .card-title { font-size: var(--fs-sm); color: var(--st-text-3); }
+
+/* ---------- Buttons: keycaps that press ---------- */
+body.stage .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease), filter 0.2s;
+}
+
+body.stage .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+body.stage .btn-primary {
+  color: #fff;
+  background: linear-gradient(180deg, #0b6aa3, var(--st-blue));
+  box-shadow: 0 4px 0 #00263b, 0 14px 18px -8px rgba(0, 65, 101, 0.6);
+}
+
+body.stage .btn-gold {
+  color: var(--st-blue);
+  background: linear-gradient(180deg, var(--st-yellow-hi), var(--st-yellow));
+  box-shadow: 0 4px 0 #c9b232, 0 14px 18px -8px rgba(120, 100, 0, 0.45);
+}
+
+body.stage .btn-secondary {
+  color: var(--st-blue);
+  background: #fff;
+  border-color: var(--st-line-2);
+  box-shadow: 0 3px 0 rgba(0, 65, 101, 0.14);
+}
+
+body.stage .btn-danger {
+  color: #fff;
+  background: linear-gradient(180deg, var(--st-maroon-hi), var(--st-maroon));
+  box-shadow: 0 4px 0 #4a1320, 0 14px 18px -8px rgba(119, 36, 50, 0.6);
+}
+
+body.stage .btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); }
+
+body.stage .btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 4px 8px -4px rgba(0, 65, 101, 0.5);
+}
+
+/* ---------- Tables ---------- */
+body.stage .table-container {
+  background: #fff;
+  border: 1px solid var(--st-line);
+  border-radius: var(--r-md);
+  overflow-x: auto;
+  box-shadow: 0 6px 16px -10px rgba(0, 65, 101, 0.3);
+}
+
+body.stage table { border-collapse: separate; border-spacing: 0; }
+
+body.stage th {
+  background: var(--st-sky-soft);
+  color: var(--st-blue);
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--st-line);
+}
+
+body.stage td {
+  color: var(--st-text);
+  font-size: var(--fs-sm);
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(0, 65, 101, 0.07);
+}
+
+body.stage tr:last-child td { border-bottom: none; }
+body.stage tr:hover td { background: var(--st-yellow-soft); }
+
+/* ---------- Badges ---------- */
+body.stage .badge {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: var(--fs-2xs);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  border: 1px solid transparent;
+}
+
+body.stage .badge-scheduled { background: var(--st-sky-soft); color: var(--st-blue-hi); border-color: rgba(42, 160, 224, 0.45); }
+body.stage .badge-in_progress { background: var(--st-yellow-soft); color: #7a6200; border-color: rgba(201, 178, 50, 0.7); }
+body.stage .badge-completed { background: #dff5ea; color: #14704a; border-color: rgba(31, 157, 107, 0.45); }
+body.stage .badge-cancelled { background: var(--st-rose-soft); color: var(--st-maroon); border-color: rgba(168, 50, 75, 0.45); }
+body.stage .badge-admin { background: var(--st-maroon); color: #fff; }
+body.stage .badge-officer { background: var(--st-blue); color: #fff; }
+body.stage .badge-default { background: #eef2f5; color: var(--st-text-2); border-color: var(--st-line); }
+
+/* ---------- Forms ---------- */
+body.stage .form-group { margin-bottom: 18px; }
+body.stage .form-label { font-size: var(--fs-sm); font-weight: 700; color: var(--st-blue); }
+
+body.stage .form-input,
+body.stage .form-select,
+body.stage .form-textarea,
+body.stage select,
+body.stage input[type='text'],
+body.stage input[type='email'],
+body.stage input[type='password'],
+body.stage input[type='number'],
+body.stage input[type='search'],
+body.stage input[type='tel'],
+body.stage input[type='datetime-local'],
+body.stage input[type='date'],
+body.stage textarea {
+  background: #fff;
+  border: 1.5px solid var(--st-line-2);
+  border-radius: var(--r-sm);
+  color: var(--st-text);
+  font-family: var(--font-body);
+  font-size: var(--fs-md);
+}
+
+body.stage .form-input,
+body.stage .form-select,
+body.stage .form-textarea { padding: 11px 14px; }
+
+body.stage .form-input:focus,
+body.stage .form-select:focus,
+body.stage .form-textarea:focus,
+body.stage input:focus,
+body.stage select:focus,
+body.stage textarea:focus {
+  border-color: var(--st-sky);
+  box-shadow: 0 0 0 4px rgba(42, 160, 224, 0.2);
+  outline: none;
+}
+
+body.stage ::placeholder { color: var(--st-text-3); }
+
+/* ---------- Modals rise toward you ---------- */
+body.stage .modal-overlay {
+  background: rgba(0, 38, 59, 0.55);
+  backdrop-filter: blur(6px);
+  perspective: 1400px;
+}
+
+body.stage .modal-body {
+  background: linear-gradient(180deg, #fff, var(--st-panel-2));
+  border: 1px solid var(--st-line);
+  border-top: 5px solid var(--st-yellow-hi);
+  border-radius: var(--r-lg);
+  color: var(--st-text);
+  box-shadow: 0 44px 80px -30px rgba(0, 38, 59, 0.7);
+  animation: modal-rise 0.45s var(--ease) both;
+  transform-origin: 50% 100%;
+}
+
+body.stage .modal-body h3 { color: var(--st-blue); }
+
+@keyframes modal-rise {
+  from { opacity: 0; transform: translateY(26px) rotateX(-12deg) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+body.stage * { scrollbar-width: thin; scrollbar-color: var(--st-gray) transparent; }
+
+/* ---------- The shell ---------- */
+.stage-shell {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.stage-main {
+  flex: 1;
+  width: 100%;
+  margin: 0 auto;
+  max-width: 1440px;
+  padding: 28px 24px 72px;
+}
+
+.stage-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.stage-main > * { animation: page-in 0.6s var(--ease) both; }
+
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.stage *, body.stage *::before, body.stage *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@media (max-width: 720px) {
+  .stage-main { padding: 18px 14px 56px; }
+}

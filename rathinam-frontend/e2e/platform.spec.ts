@@ -47,6 +47,25 @@ async function openProfileMenu(page: Page) {
 
 test.describe.configure({ mode: 'serial' });
 
+// The 3D welcome plays once per browser session; every test except its own skips it.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem('tm-welcome-seen', '1'));
+});
+
+test('the 3D welcome plays first, then the login page appears', async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.removeItem('tm-welcome-seen'));
+  await page.goto('/');
+  const welcome = page.getByRole('dialog', { name: 'Welcome to Rathinam Toastmasters Club' });
+  await expect(welcome).toBeVisible();
+  await expect(welcome.locator('canvas')).toBeVisible();
+  await welcome.getByRole('button', { name: 'Skip' }).click();
+  await expect(welcome).toBeHidden({ timeout: 15_000 });
+  await expect(page.getByRole('heading', { name: 'Welcome Back', exact: true })).toBeVisible();
+  // and it does not play again in the same visit
+  await page.reload();
+  await expect(page.getByRole('dialog', { name: 'Welcome to Rathinam Toastmasters Club' })).toHaveCount(0);
+});
+
 test('signed-out visitors are sent to the login page', async ({ page }) => {
   await page.goto('/dashboard');
   await expect(page).toHaveURL(/\/login/);

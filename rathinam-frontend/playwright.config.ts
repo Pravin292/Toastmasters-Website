@@ -14,5 +14,7 @@ export default defineConfig({
     baseURL: process.env.FRONTEND_URL ?? 'http://localhost:5173',
     channel: process.env.PW_CHANNEL || undefined,
     trace: 'retain-on-failure',
+    // Software WebGL, so the 3D scenes also draw on machines and CI runners without a GPU.
+    launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] },
   },
 });

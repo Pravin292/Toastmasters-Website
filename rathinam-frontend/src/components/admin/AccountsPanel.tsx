@@ -11,8 +11,8 @@ import { LoadingSpinner } from '../common/LoadingSpinner';
 const ROLES: AccountRole[] = ['MEMBER', 'OFFICER', 'PRESIDENT', 'ADMIN'];
 
 const selectStyle: React.CSSProperties = {
-  padding: '6px 8px', borderRadius: 6, border: '1px solid rgba(148,163,184,0.35)',
-  background: 'rgba(15,23,42,0.6)', color: '#F8FAFC',
+  padding: '6px 8px', borderRadius: 6, border: '1px solid rgba(0, 65, 101, 0.28)',
+  background: '#ffffff', color: 'var(--st-text)',
 };
 
 /** Administrators only: grant officer roles, switch accounts off, reset passwords. */
@@ -60,17 +60,17 @@ export const AccountsPanel: React.FC = () => {
 
   return (
     <Card style={{ marginTop: 24 }}>
-      <h3 style={{ fontSize: '1.1rem', marginBottom: 6 }}>Accounts and roles ({accounts.length})</h3>
-      <p style={{ color: '#94A3B8', fontSize: '0.85rem', marginBottom: 16 }}>
+      <h3 style={{ fontSize: 'var(--fs-lg)', marginBottom: 6 }}>Accounts and roles ({accounts.length})</h3>
+      <p style={{ color: 'var(--st-text-3)', fontSize: 'var(--fs-sm)', marginBottom: 16 }}>
         Only administrators see this. Role changes take effect immediately. You cannot change or disable your own account.
       </p>
-      {error && <div role="alert" style={{ color: '#FCA5A5', marginBottom: 12 }}>{error}</div>}
-      {notice && <div role="status" style={{ color: '#34D399', marginBottom: 12 }}>{notice}</div>}
+      {error && <div role="alert" style={{ color: 'var(--st-danger)', marginBottom: 12 }}>{error}</div>}
+      {notice && <div role="status" style={{ color: 'var(--st-ok)', marginBottom: 12 }}>{notice}</div>}
       {loading ? <LoadingSpinner /> : (
         <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--fs-sm)' }}>
             <thead>
-              <tr style={{ textAlign: 'left', color: '#94A3B8' }}>
+              <tr style={{ textAlign: 'left', color: 'var(--st-text-3)' }}>
                 <th style={{ padding: 8 }}>Member</th><th style={{ padding: 8 }}>Email</th>
                 <th style={{ padding: 8 }}>Role</th><th style={{ padding: 8 }}>Status</th><th style={{ padding: 8 }} />
               </tr>
@@ -110,11 +110,11 @@ export const AccountsPanel: React.FC = () => {
 
       <Modal isOpen={resetFor !== null} onClose={() => setResetFor(null)} title={`Reset password for ${resetFor?.email ?? ''}`}>
         <form onSubmit={submitReset} style={{ display: 'grid', gap: 14 }}>
-          <label style={{ display: 'grid', gap: 6, fontSize: '0.85rem' }}>
+          <label style={{ display: 'grid', gap: 6, fontSize: 'var(--fs-sm)' }}>
             New password (8+ characters, letters and numbers)
             <input type="password" required minLength={8} maxLength={72} autoComplete="new-password" style={{ ...selectStyle, padding: '10px 12px' }} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
           </label>
-          <p style={{ color: '#94A3B8', fontSize: '0.8rem' }}>Tell the member this password in person, and ask them to change it after signing in.</p>
+          <p style={{ color: 'var(--st-text-3)', fontSize: 'var(--fs-xs)' }}>Tell the member this password in person, and ask them to change it after signing in.</p>
           <Button type="submit" variant="gold">Reset password</Button>
         </form>
       </Modal>

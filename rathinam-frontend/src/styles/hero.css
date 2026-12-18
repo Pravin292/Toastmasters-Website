@@ -1,0 +1,252 @@
+/* The ExCom hero. Colours are the Toastmasters brand colours, so it renders correctly wherever it is used. */
+.excom-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 420px;
+  margin-bottom: 28px;
+  padding: 44px 0 0 52px;
+  border-radius: 30px;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(40rem 24rem at 82% 8%, rgba(255, 255, 255, 0.28), transparent 70%),
+    linear-gradient(118deg, #004165 0%, #0b6aa3 52%, #2aa0e0 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset, 0 40px 56px -28px rgba(0, 65, 101, 0.75), 0 10px 18px -8px rgba(0, 65, 101, 0.4);
+  perspective: 1400px;
+}
+
+/* Decorative shapes in the brand colours */
+.excom-hero::before,
+.excom-hero::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+}
+
+.excom-hero::before {
+  width: 220px;
+  height: 220px;
+  left: -70px;
+  bottom: -90px;
+  background: #772432;
+  opacity: 0.9;
+  box-shadow: 0 0 0 22px rgba(119, 36, 50, 0.28);
+}
+
+.excom-hero::after {
+  width: 90px;
+  height: 90px;
+  right: 46%;
+  top: 34px;
+  background: #f2df74;
+  box-shadow: 0 10px 0 #c9b232;
+}
+
+.excom-copy {
+  position: relative;
+  z-index: 3;
+  padding: 0 24px 44px 0;
+  max-width: 560px;
+}
+
+.excom-kicker {
+  display: inline-block;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: #f2df74;
+  color: #004165;
+  font-family: var(--font-display, 'Montserrat Variable', system-ui, sans-serif);
+  font-size: var(--fs-xs, 0.8rem);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  box-shadow: 0 3px 0 #c9b232;
+}
+
+.excom-title {
+  margin: 18px 0 14px;
+  font-family: var(--font-display, 'Montserrat Variable', system-ui, sans-serif);
+  font-size: var(--fs-3xl, 2.6rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: #fff !important;
+  text-shadow: 0 4px 0 rgba(0, 38, 59, 0.35);
+}
+
+.excom-sub {
+  margin: 0 0 24px;
+  font-size: var(--fs-lg, 1.15rem);
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.92) !important;
+  max-width: 480px;
+}
+
+.excom-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+/* ---- the 3D stage ---- */
+.excom-stage {
+  --rx: 0deg;
+  --ry: 0deg;
+  --px: 0;
+  --py: 0;
+  position: relative;
+  align-self: stretch;
+  min-height: 420px;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.35s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.excom-layer {
+  position: absolute;
+  transition: transform 0.35s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.excom-sun {
+  width: 330px;
+  height: 330px;
+  right: 8%;
+  bottom: 14%;
+  border-radius: 50%;
+  background: #f2df74;
+  box-shadow: 0 0 0 18px rgba(242, 223, 116, 0.28), 0 0 0 40px rgba(242, 223, 116, 0.14);
+  transform: translateZ(-90px) translate(calc(var(--px) * -22px), calc(var(--py) * -14px));
+}
+
+.excom-ring {
+  width: 400px;
+  height: 400px;
+  right: 3%;
+  bottom: 8%;
+  border-radius: 50%;
+  border: 6px solid #772432;
+  transform: translateZ(-50px) translate(calc(var(--px) * -12px), calc(var(--py) * -8px));
+}
+
+.excom-ring-2 {
+  width: 450px;
+  height: 450px;
+  right: -1%;
+  bottom: 4%;
+  border: 3px dashed rgba(255, 255, 255, 0.65);
+  transform: translateZ(-70px) translate(calc(var(--px) * -16px), calc(var(--py) * -10px)) rotate(calc(var(--px) * 30deg));
+}
+
+.excom-globe {
+  width: 190px;
+  height: 190px;
+  left: 2%;
+  top: 4%;
+  background: url('/assets/toastmasters-logo.png') center / contain no-repeat;
+  opacity: 0.2;
+  transform: translateZ(-30px) translate(calc(var(--px) * 18px), calc(var(--py) * 10px));
+}
+
+.excom-people {
+  right: 4%;
+  bottom: 0;
+  height: 98%;
+  width: auto;
+  max-width: 94%;
+  object-fit: contain;
+  object-position: bottom;
+  filter: drop-shadow(0 22px 24px rgba(0, 38, 59, 0.55));
+  transform: translateZ(55px) translate(calc(var(--px) * 14px), calc(var(--py) * 8px));
+  pointer-events: none;
+}
+
+.excom-floor {
+  left: 8%;
+  right: 4%;
+  bottom: -10px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 38, 59, 0.6), transparent 70%);
+  transform: translateZ(10px);
+}
+
+.excom-quote {
+  position: absolute;
+  z-index: 4;
+  left: 1%;
+  bottom: 12%;
+  max-width: 190px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: #fff;
+  color: #004165;
+  font-family: var(--font-display, 'Montserrat Variable', system-ui, sans-serif);
+  font-size: var(--fs-xs, 0.8rem);
+  font-weight: 700;
+  line-height: 1.35;
+  box-shadow: 0 5px 0 rgba(0, 65, 101, 0.18), 0 18px 24px -12px rgba(0, 38, 59, 0.6);
+  transform: translateZ(80px);
+}
+
+@media (max-width: 960px) {
+  .excom-hero { grid-template-columns: 1fr; padding: 32px 26px 0; }
+  .excom-copy { padding-right: 0; padding-bottom: 8px; }
+  .excom-stage { min-height: 340px; }
+  .excom-sun { width: 260px; height: 260px; right: 18%; }
+  .excom-ring { width: 320px; height: 320px; right: 14%; }
+  .excom-ring-2 { width: 360px; height: 360px; right: 11%; }
+  .excom-hero::after { display: none; }
+}
+
+/* ---- the leaderboard podium panel ---- */
+.podium-panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+  padding: 36px 40px;
+  border-radius: 30px;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(34rem 20rem at 85% 10%, rgba(255, 255, 255, 0.25), transparent 70%),
+    linear-gradient(118deg, #004165 0%, #0b6aa3 55%, #2aa0e0 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset, 0 40px 56px -28px rgba(0, 65, 101, 0.75);
+}
+
+.podium-panel::before {
+  content: '';
+  position: absolute;
+  left: -60px;
+  bottom: -80px;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: #772432;
+  box-shadow: 0 0 0 20px rgba(119, 36, 50, 0.28);
+  pointer-events: none;
+}
+
+.podium-copy { position: relative; z-index: 2; }
+.podium-copy h2 {
+  margin: 14px 0 8px;
+  font-size: var(--fs-3xl);
+  color: #fff !important;
+  text-shadow: 0 4px 0 rgba(0, 38, 59, 0.35);
+}
+.podium-copy p { color: rgba(255, 255, 255, 0.92) !important; font-size: var(--fs-lg); margin: 0; }
+.podium-copy strong { color: #f2df74; }
+
+.podium3d { position: relative; z-index: 1; height: 380px; }
+.podium3d canvas { display: block; }
+
+@media (max-width: 900px) {
+  .podium-panel { grid-template-columns: 1fr; padding: 28px 22px 0; }
+  .podium3d { height: 320px; }
+}

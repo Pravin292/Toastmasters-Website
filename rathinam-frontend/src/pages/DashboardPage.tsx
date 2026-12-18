@@ -27,6 +27,8 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
+import { Button } from '../components/common/Button';
+import { ExcomHero } from '../components/stage/ExcomHero';
 import { ErrorMessage } from '../components/common/ErrorMessage';
 import '../styles/DashboardPage.css';
 
@@ -96,13 +98,19 @@ export const DashboardPage: React.FC = () => {
       <div className="dashboard-page-container">
         {error && <ErrorMessage message={error} />}
 
-        {/* Compact Welcome Header */}
-        <div className="dashboard-welcome-header">
-          <h1 className="dashboard-welcome-title">Welcome back, {memberDisplayName} 👋</h1>
-          <p className="dashboard-welcome-subtitle">
-            Here is your Toastmasters performance overview & activity log.
-          </p>
-        </div>
+        <ExcomHero
+          kicker="Rathinam Toastmasters Club · District 230"
+          title={<>Welcome back,<br />{memberDisplayName}</>}
+          subtitle="Your points, rank, badges and the next club meetings, all in one place."
+          quote="“Better Speakers, A Better World”"
+        >
+          <Button variant="gold" onClick={() => navigate('/meetings')}>
+            See meetings <ChevronRight size={16} />
+          </Button>
+          <Button variant="secondary" onClick={() => navigate('/rankings')}>
+            Leaderboard
+          </Button>
+        </ExcomHero>
 
         {/* Six Metric Cards Grid (Strictly Identical 6 Equal Cards) */}
         <div className="dashboard-metrics-grid">
@@ -127,11 +135,11 @@ export const DashboardPage: React.FC = () => {
             <div className="metric-card-header">
               <span className="metric-card-title">Club Rank</span>
               <div className="metric-card-icon-box">
-                <Trophy size={16} color="#FBBF24" />
+                <Trophy size={16} color="var(--st-warn)" />
               </div>
             </div>
             <div className="metric-card-body">
-              <span className="metric-card-value" style={{ color: '#FBBF24' }}>
+              <span className="metric-card-value" style={{ color: 'var(--st-warn)' }}>
                 {rankInfo?.rank ? `#${rankInfo.rank}` : 'N/A'}
               </span>
               <span className="metric-card-subtitle">leaderboard</span>
@@ -143,11 +151,11 @@ export const DashboardPage: React.FC = () => {
             <div className="metric-card-header">
               <span className="metric-card-title">Attendance</span>
               <div className="metric-card-icon-box">
-                <CheckCircle2 size={16} color="#34D399" />
+                <CheckCircle2 size={16} color="var(--st-ok)" />
               </div>
             </div>
             <div className="metric-card-body">
-              <span className="metric-card-value" style={{ color: '#34D399' }}>
+              <span className="metric-card-value" style={{ color: 'var(--st-ok)' }}>
                 {analytics?.attendancePercentage ? `${Math.round(analytics.attendancePercentage)}%` : '—'}
               </span>
               <span className="metric-card-subtitle">rate</span>
@@ -159,7 +167,7 @@ export const DashboardPage: React.FC = () => {
             <div className="metric-card-header">
               <span className="metric-card-title">Roles</span>
               <div className="metric-card-icon-box">
-                <Users size={16} color="#60A5FA" />
+                <Users size={16} color="var(--st-blue-hi)" />
               </div>
             </div>
             <div className="metric-card-body">
@@ -175,7 +183,7 @@ export const DashboardPage: React.FC = () => {
             <div className="metric-card-header">
               <span className="metric-card-title">Badges</span>
               <div className="metric-card-icon-box">
-                <Award size={16} color="#A78BFA" />
+                <Award size={16} color="var(--st-maroon-hi)" />
               </div>
             </div>
             <div className="metric-card-body">
@@ -191,7 +199,7 @@ export const DashboardPage: React.FC = () => {
             <div className="metric-card-header">
               <span className="metric-card-title">Certificates</span>
               <div className="metric-card-icon-box">
-                <ShieldCheck size={16} color="#F472B6" />
+                <ShieldCheck size={16} color="var(--st-maroon-hi)" />
               </div>
             </div>
             <div className="metric-card-body">
@@ -208,7 +216,7 @@ export const DashboardPage: React.FC = () => {
           <div className="dashboard-section-header">
             <div>
               <h2 className="dashboard-section-title">
-                <Calendar size={18} color="#38BDF8" />
+                <Calendar size={18} color="var(--st-blue-hi)" />
                 <span>Recent & Upcoming Meetings</span>
               </h2>
               <p className="dashboard-section-desc">Scheduled club sessions and meeting details</p>
@@ -267,7 +275,7 @@ export const DashboardPage: React.FC = () => {
           <div className="dashboard-section-header">
             <div>
               <h2 className="dashboard-section-title">
-                <History size={18} color="#FBBF24" />
+                <History size={18} color="var(--st-warn)" />
                 <span>Points History & Audit Log</span>
               </h2>
               <p className="dashboard-section-desc">Recent point events and performance credits</p>
@@ -290,7 +298,7 @@ export const DashboardPage: React.FC = () => {
                   {pointEvents.slice(0, 5).map((ev) => (
                     <tr key={ev.id}>
                       <td>
-                        <span style={{ color: '#34D399', fontWeight: 800 }}>+{ev.points} pts</span>
+                        <span style={{ color: 'var(--st-ok)', fontWeight: 800 }}>+{ev.points} pts</span>
                       </td>
                       <td>{ev.reason || ev.pointRuleName || 'Activity Participation'}</td>
                       <td>{ev.sourceType || 'AUTOMATIC'}</td>
@@ -313,7 +321,7 @@ export const DashboardPage: React.FC = () => {
           <div className="dashboard-section-header">
             <div>
               <h2 className="dashboard-section-title">
-                <Award size={18} color="#A78BFA" />
+                <Award size={18} color="var(--st-maroon-hi)" />
                 <span>My Badges & Achievements</span>
               </h2>
               <p className="dashboard-section-desc">Milestones unlocked in your public speaking journey</p>

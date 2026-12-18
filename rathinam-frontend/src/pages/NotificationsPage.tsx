@@ -55,7 +55,7 @@ export const NotificationsPage: React.FC = () => {
   return (
     <AppLayout title="Notifications Center">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, flexWrap: 'wrap', gap: 16 }}>
-        <div style={{ display: 'flex', gap: 8, background: 'rgba(255, 255, 255, 0.05)', padding: 4, borderRadius: 10 }}>
+        <div style={{ display: 'flex', gap: 8, background: 'rgba(0, 65, 101, 0.06)', padding: 4, borderRadius: 10 }}>
           <button
             onClick={() => setFilterUnread(false)}
             style={{
@@ -63,9 +63,9 @@ export const NotificationsPage: React.FC = () => {
               borderRadius: 8,
               border: 'none',
               background: !filterUnread ? 'var(--tm-maroon)' : 'transparent',
-              color: !filterUnread ? '#FFF' : '#94A3B8',
+              color: !filterUnread ? '#FFF' : 'var(--st-text-3)',
               fontWeight: 600,
-              fontSize: '0.85rem',
+              fontSize: 'var(--fs-sm)',
               cursor: 'pointer'
             }}
           >
@@ -78,9 +78,9 @@ export const NotificationsPage: React.FC = () => {
               borderRadius: 8,
               border: 'none',
               background: filterUnread ? 'var(--tm-maroon)' : 'transparent',
-              color: filterUnread ? '#FFF' : '#94A3B8',
+              color: filterUnread ? '#FFF' : 'var(--st-text-3)',
               fontWeight: 600,
-              fontSize: '0.85rem',
+              fontSize: 'var(--fs-sm)',
               cursor: 'pointer'
             }}
           >
@@ -114,20 +114,20 @@ export const NotificationsPage: React.FC = () => {
               <div style={{ display: 'flex', gap: 14 }}>
                 <div style={{ marginTop: 2 }}>
                   {!n.read ? (
-                    <Circle size={14} color="#F2DF74" fill="#F2DF74" />
+                    <Circle size={14} color="var(--st-maroon)" fill="var(--st-maroon)" />
                   ) : (
-                    <Bell size={18} color="#64748B" />
+                    <Bell size={18} color="var(--st-text-3)" />
                   )}
                 </div>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
-                    <h4 style={{ fontSize: '1rem', fontWeight: 700 }}>{n.title}</h4>
+                    <h4 style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>{n.title}</h4>
                     <Badge variant="scheduled">{n.type}</Badge>
                   </div>
-                  <p style={{ fontSize: '0.92rem', color: '#CBD5E1', marginBottom: 6 }}>
+                  <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--st-text-2)', marginBottom: 6 }}>
                     {n.message}
                   </p>
-                  <div style={{ fontSize: '0.78rem', color: '#64748B' }}>
+                  <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)' }}>
                     {new Date(n.createdAt).toLocaleString()}
                   </div>
                 </div>
@@ -136,7 +136,7 @@ export const NotificationsPage: React.FC = () => {
               {!n.read && (
                 <button
                   className="btn btn-secondary"
-                  style={{ padding: '4px 10px', fontSize: '0.78rem' }}
+                  style={{ padding: '4px 10px', fontSize: 'var(--fs-xs)' }}
                   onClick={() => handleMarkAsRead(n.id)}
                 >
                   Mark Read
@@ -146,7 +146,7 @@ export const NotificationsPage: React.FC = () => {
           ))}
 
           {notifications.length === 0 && (
-            <Card style={{ textAlign: 'center', padding: 40, color: '#64748B' }}>
+            <Card style={{ textAlign: 'center', padding: 40, color: 'var(--st-text-3)' }}>
               No notifications found.
             </Card>
           )}

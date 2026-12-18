@@ -79,11 +79,11 @@ export const CertificatesPage: React.FC = () => {
       {/* Top Header Controls */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 28, flexWrap: 'wrap', gap: 16 }}>
         <div>
-          <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#FFFFFF', display: 'flex', alignItems: 'center', gap: 10 }}>
-            <ShieldCheck size={24} color="#38BDF8" />
+          <h2 style={{ fontSize: 'var(--fs-xl)', fontWeight: 800, color: 'var(--st-blue)', display: 'flex', alignItems: 'center', gap: 10 }}>
+            <ShieldCheck size={24} color="var(--st-blue-hi)" />
             <span>Official Recognized Certificates</span>
           </h2>
-          <p style={{ fontSize: '0.88rem', color: '#94A3B8', marginTop: 4 }}>
+          <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--st-text-3)', marginTop: 4 }}>
             Verified Toastmasters credentials issued for meeting roles, speeches, and achievements
           </p>
         </div>
@@ -124,27 +124,27 @@ export const CertificatesPage: React.FC = () => {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#38BDF8'
+                  color: 'var(--st-blue-hi)'
                 }}>
                   <Award size={24} />
                 </div>
                 <Badge variant="completed">VERIFIED</Badge>
               </div>
 
-              <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#FFFFFF', marginBottom: 6 }}>
+              <h3 style={{ fontSize: 'var(--fs-lg)', fontWeight: 800, color: 'var(--st-blue)', marginBottom: 6 }}>
                 {cert.title}
               </h3>
-              <p style={{ fontSize: '0.86rem', color: '#94A3B8', marginBottom: 18, lineHeight: 1.4 }}>
+              <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--st-text-3)', marginBottom: 18, lineHeight: 1.4 }}>
                 {cert.description || 'Awarded for excellence in Toastmasters speech performance.'}
               </p>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: '0.82rem', color: '#64748B', paddingTop: 14, borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)', paddingTop: 14, borderTop: '1px solid rgba(0, 65, 101, 0.09)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <Calendar size={14} color="#34D399" />
+                  <Calendar size={14} color="var(--st-ok)" />
                   <span>Issued on {new Date(cert.issuedDate).toLocaleDateString()}</span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <CheckCircle2 size={14} color="#38BDF8" />
+                  <CheckCircle2 size={14} color="var(--st-blue-hi)" />
                   <span>Credential ID: {cert.certificateNumber || cert.id.substring(0, 10)}</span>
                 </div>
               </div>
@@ -152,7 +152,7 @@ export const CertificatesPage: React.FC = () => {
           ))}
 
           {certificates.length === 0 && (
-            <Card style={{ gridColumn: '1 / -1', textAlign: 'center', padding: 50, color: '#64748B' }}>
+            <Card style={{ gridColumn: '1 / -1', textAlign: 'center', padding: 50, color: 'var(--st-text-3)' }}>
               No certificates issued yet. Complete speech roles and achieve meeting milestones to earn official certificates!
             </Card>
           )}

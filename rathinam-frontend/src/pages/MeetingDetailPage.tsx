@@ -264,14 +264,14 @@ export const MeetingDetailPage: React.FC = () => {
       }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
-            <span style={{ fontSize: '1.4rem', fontWeight: 800, color: '#F2DF74' }}>
+            <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 800, color: 'var(--st-maroon)' }}>
               Meeting #{workflow.meetingNumber}
             </span>
             <Badge variant={workflow.status.toLowerCase() as any}>
               {workflow.status}
             </Badge>
           </div>
-          <h2 style={{ fontSize: '1.2rem', color: '#94A3B8' }}>
+          <h2 style={{ fontSize: 'var(--fs-lg)', color: 'var(--st-text-3)' }}>
             Theme: {workflow.theme || 'Regular Meeting'}
           </h2>
         </div>
@@ -301,7 +301,7 @@ export const MeetingDetailPage: React.FC = () => {
         <div style={{
           background: 'rgba(245, 158, 11, 0.12)',
           border: '1px solid rgba(245, 158, 11, 0.3)',
-          color: '#FBBF24',
+          color: 'var(--st-warn)',
           padding: '14px 18px',
           borderRadius: 12,
           marginBottom: 24
@@ -310,7 +310,7 @@ export const MeetingDetailPage: React.FC = () => {
             <AlertTriangle size={18} />
             <span>Meeting Completeness Warnings</span>
           </div>
-          <ul style={{ paddingLeft: 24, fontSize: '0.9rem' }}>
+          <ul style={{ paddingLeft: 24, fontSize: 'var(--fs-sm)' }}>
             {workflow.workflowWarnings.map((w, idx) => (
               <li key={idx}>{w}</li>
             ))}
@@ -322,30 +322,30 @@ export const MeetingDetailPage: React.FC = () => {
       <div className="card-grid" style={{ marginBottom: 28 }}>
         <Card>
           <div className="card-title">Attendance Coverage</div>
-          <div className="card-value" style={{ color: '#60A5FA' }}>
+          <div className="card-value" style={{ color: 'var(--st-blue-hi)' }}>
             {Math.round(workflow.attendanceSummary.attendancePercentage)}%
           </div>
-          <div style={{ fontSize: '0.8rem', color: '#64748B' }}>
+          <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)' }}>
             {workflow.attendanceSummary.presentCount} Present / {workflow.attendanceSummary.totalRecords} Recorded
           </div>
         </Card>
 
         <Card>
           <div className="card-title">Roles Coverage</div>
-          <div className="card-value" style={{ color: '#F2DF74' }}>
+          <div className="card-value" style={{ color: 'var(--st-maroon)' }}>
             {workflow.roleSummary.rolesAssigned} Filled
           </div>
-          <div style={{ fontSize: '0.8rem', color: '#64748B' }}>
+          <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)' }}>
             {workflow.roleSummary.rolesRemaining} Roles Unassigned
           </div>
         </Card>
 
         <Card>
           <div className="card-title">Total Points Awarded</div>
-          <div className="card-value" style={{ color: '#10B981' }}>
+          <div className="card-value" style={{ color: 'var(--st-ok)' }}>
             {workflow.pointsSummary.totalPointsAwarded} pts
           </div>
-          <div style={{ fontSize: '0.8rem', color: '#64748B' }}>
+          <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)' }}>
             Awarded for Meeting Roles
           </div>
         </Card>
@@ -354,9 +354,9 @@ export const MeetingDetailPage: React.FC = () => {
       {/* Role Assignments Section */}
       <Card style={{ marginBottom: 28 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
-          <h3 style={{ fontSize: '1.1rem' }}>Meeting Role Assignments</h3>
+          <h3 style={{ fontSize: 'var(--fs-lg)' }}>Meeting Role Assignments</h3>
           {isOfficer && (
-            <Button variant="secondary" style={{ padding: '6px 14px', fontSize: '0.85rem' }} onClick={handleOpenRoleModal}>
+            <Button variant="secondary" style={{ padding: '6px 14px', fontSize: 'var(--fs-sm)' }} onClick={handleOpenRoleModal}>
               <UserPlus size={16} /> Assign Role
             </Button>
           )}
@@ -374,7 +374,7 @@ export const MeetingDetailPage: React.FC = () => {
             <tbody>
               {roleAssignments.map((ra) => (
                 <tr key={ra.id}>
-                  <td style={{ fontWeight: 700, color: '#F2DF74' }}>{ra.roleName}</td>
+                  <td style={{ fontWeight: 700, color: 'var(--st-maroon)' }}>{ra.roleName}</td>
                   <td>{ra.memberDisplayName}</td>
                   <td>
                     <Badge variant="completed">ASSIGNED</Badge>
@@ -383,7 +383,7 @@ export const MeetingDetailPage: React.FC = () => {
               ))}
               {roleAssignments.length === 0 && (
                 <tr>
-                  <td colSpan={3} style={{ textAlign: 'center', color: '#64748B', padding: 24 }}>
+                  <td colSpan={3} style={{ textAlign: 'center', color: 'var(--st-text-3)', padding: 24 }}>
                     No roles assigned for this meeting yet.
                   </td>
                 </tr>
@@ -397,15 +397,15 @@ export const MeetingDetailPage: React.FC = () => {
       <Card style={{ marginBottom: 28 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18, flexWrap: 'wrap', gap: 12 }}>
           <div>
-            <h3 style={{ fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Users size={20} color="#60A5FA" />
+            <h3 style={{ fontSize: 'var(--fs-lg)', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Users size={20} color="var(--st-blue-hi)" />
               <span>Interactive Attendance Roster</span>
             </h3>
-            <p style={{ fontSize: '0.85rem', color: '#94A3B8' }}>
+            <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--st-text-3)' }}>
               Mark members present, absent, or excused. Marking PRESENT automatically awards +5 attendance points.
             </p>
           </div>
-          <div style={{ display: 'flex', gap: 8, fontSize: '0.82rem', color: '#94A3B8' }}>
+          <div style={{ display: 'flex', gap: 8, fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)' }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
               <Badge variant="completed">PRESENT: {attendanceList.filter(a => a.status === 'PRESENT').length}</Badge>
             </span>
@@ -419,7 +419,7 @@ export const MeetingDetailPage: React.FC = () => {
         </div>
 
         {attendanceSuccessMsg && (
-          <div style={{ background: 'rgba(16, 185, 129, 0.15)', border: '1px solid rgba(16, 185, 129, 0.4)', color: '#34D399', padding: '10px 14px', borderRadius: 8, marginBottom: 16, fontSize: '0.9rem' }}>
+          <div style={{ background: 'rgba(16, 185, 129, 0.15)', border: '1px solid rgba(16, 185, 129, 0.4)', color: 'var(--st-ok)', padding: '10px 14px', borderRadius: 8, marginBottom: 16, fontSize: 'var(--fs-sm)' }}>
             {attendanceSuccessMsg}
           </div>
         )}
@@ -451,10 +451,10 @@ export const MeetingDetailPage: React.FC = () => {
 
                   return (
                     <tr key={m.id}>
-                      <td style={{ fontWeight: 600, color: '#F2DF74' }}>
+                      <td style={{ fontWeight: 600, color: 'var(--st-maroon)' }}>
                         {memberDisplayName}
                       </td>
-                      <td style={{ color: '#60A5FA' }}>{m.email}</td>
+                      <td style={{ color: 'var(--st-blue-hi)' }}>{m.email}</td>
                       <td>
                         <Badge variant={
                           currentStatus === 'PRESENT' ? 'completed' :
@@ -471,13 +471,14 @@ export const MeetingDetailPage: React.FC = () => {
                             disabled={isUpdating || !isOfficer}
                             onClick={() => handleUpdateAttendanceStatus(m.id, memberDisplayName, 'PRESENT')}
                             style={{
-                              padding: '5px 12px',
-                              borderRadius: 6,
-                              border: currentStatus === 'PRESENT' ? '1px solid #10B981' : '1px solid rgba(255,255,255,0.1)',
-                              background: currentStatus === 'PRESENT' ? 'rgba(16, 185, 129, 0.25)' : 'rgba(255,255,255,0.05)',
-                              color: currentStatus === 'PRESENT' ? '#34D399' : '#94A3B8',
-                              fontWeight: currentStatus === 'PRESENT' ? 700 : 500,
-                              fontSize: '0.8rem',
+                              padding: '6px 14px',
+                              borderRadius: 9,
+                              boxShadow: '0 2px 0 rgba(0, 65, 101, 0.14)',
+                              border: currentStatus === 'PRESENT' ? '1px solid var(--st-ok)' : '1px solid var(--st-line-2)',
+                              background: currentStatus === 'PRESENT' ? 'rgba(16, 185, 129, 0.25)' : '#ffffff',
+                              color: currentStatus === 'PRESENT' ? 'var(--st-ok)' : 'var(--st-blue)',
+                              fontWeight: 700,
+                              fontSize: 'var(--fs-xs)',
                               cursor: isUpdating || !isOfficer ? 'not-allowed' : 'pointer',
                               opacity: isUpdating ? 0.6 : 1,
                               transition: 'all 0.2s'
@@ -491,13 +492,14 @@ export const MeetingDetailPage: React.FC = () => {
                             disabled={isUpdating || !isOfficer}
                             onClick={() => handleUpdateAttendanceStatus(m.id, memberDisplayName, 'ABSENT')}
                             style={{
-                              padding: '5px 12px',
-                              borderRadius: 6,
-                              border: currentStatus === 'ABSENT' ? '1px solid #EF4444' : '1px solid rgba(255,255,255,0.1)',
-                              background: currentStatus === 'ABSENT' ? 'rgba(239, 68, 68, 0.25)' : 'rgba(255,255,255,0.05)',
-                              color: currentStatus === 'ABSENT' ? '#F87171' : '#94A3B8',
-                              fontWeight: currentStatus === 'ABSENT' ? 700 : 500,
-                              fontSize: '0.8rem',
+                              padding: '6px 14px',
+                              borderRadius: 9,
+                              boxShadow: '0 2px 0 rgba(0, 65, 101, 0.14)',
+                              border: currentStatus === 'ABSENT' ? '1px solid var(--st-danger)' : '1px solid var(--st-line-2)',
+                              background: currentStatus === 'ABSENT' ? 'rgba(239, 68, 68, 0.25)' : '#ffffff',
+                              color: currentStatus === 'ABSENT' ? 'var(--st-danger)' : 'var(--st-blue)',
+                              fontWeight: 700,
+                              fontSize: 'var(--fs-xs)',
                               cursor: isUpdating || !isOfficer ? 'not-allowed' : 'pointer',
                               opacity: isUpdating ? 0.6 : 1,
                               transition: 'all 0.2s'
@@ -511,13 +513,14 @@ export const MeetingDetailPage: React.FC = () => {
                             disabled={isUpdating || !isOfficer}
                             onClick={() => handleUpdateAttendanceStatus(m.id, memberDisplayName, 'EXCUSED')}
                             style={{
-                              padding: '5px 12px',
-                              borderRadius: 6,
-                              border: currentStatus === 'EXCUSED' ? '1px solid #F59E0B' : '1px solid rgba(255,255,255,0.1)',
-                              background: currentStatus === 'EXCUSED' ? 'rgba(245, 158, 11, 0.25)' : 'rgba(255,255,255,0.05)',
-                              color: currentStatus === 'EXCUSED' ? '#FBBF24' : '#94A3B8',
-                              fontWeight: currentStatus === 'EXCUSED' ? 700 : 500,
-                              fontSize: '0.8rem',
+                              padding: '6px 14px',
+                              borderRadius: 9,
+                              boxShadow: '0 2px 0 rgba(0, 65, 101, 0.14)',
+                              border: currentStatus === 'EXCUSED' ? '1px solid var(--st-warn)' : '1px solid var(--st-line-2)',
+                              background: currentStatus === 'EXCUSED' ? 'rgba(245, 158, 11, 0.25)' : '#ffffff',
+                              color: currentStatus === 'EXCUSED' ? 'var(--st-warn)' : 'var(--st-blue)',
+                              fontWeight: 700,
+                              fontSize: 'var(--fs-xs)',
                               cursor: isUpdating || !isOfficer ? 'not-allowed' : 'pointer',
                               opacity: isUpdating ? 0.6 : 1,
                               transition: 'all 0.2s'
@@ -533,7 +536,7 @@ export const MeetingDetailPage: React.FC = () => {
 
               {members.filter((m) => m.status === 'ACTIVE').length === 0 && (
                 <tr>
-                  <td colSpan={4} style={{ textAlign: 'center', color: '#64748B', padding: 24 }}>
+                  <td colSpan={4} style={{ textAlign: 'center', color: 'var(--st-text-3)', padding: 24 }}>
                     No active members found in the club roster.
                   </td>
                 </tr>
@@ -548,11 +551,11 @@ export const MeetingDetailPage: React.FC = () => {
         <Card>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18, flexWrap: 'wrap', gap: 12 }}>
           <div>
-            <h3 style={{ fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Sparkles size={20} color="#F2DF74" />
+            <h3 style={{ fontSize: 'var(--fs-lg)', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Sparkles size={20} color="var(--st-maroon)" />
               <span>AI Meeting Summary & Insights</span>
             </h3>
-            <p style={{ fontSize: '0.85rem', color: '#94A3B8' }}>
+            <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--st-text-3)' }}>
               Generates executive summary and participation analysis from meeting backend data.
             </p>
           </div>
@@ -568,25 +571,25 @@ export const MeetingDetailPage: React.FC = () => {
 
         {aiSummary && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginTop: 16 }}>
-            <div style={{ background: 'rgba(255,255,255,0.03)', padding: 18, borderRadius: 12, border: '1px solid rgba(255,255,255,0.06)' }}>
-              <h4 style={{ color: '#F2DF74', marginBottom: 8, fontSize: '0.95rem' }}>Executive Summary</h4>
-              <p style={{ fontSize: '0.95rem', lineHeight: 1.6 }}>{aiSummary.summary}</p>
+            <div style={{ background: 'rgba(0, 65, 101, 0.04)', padding: 18, borderRadius: 12, border: '1px solid rgba(0, 65, 101, 0.07)' }}>
+              <h4 style={{ color: 'var(--st-maroon)', marginBottom: 8, fontSize: 'var(--fs-md)' }}>Executive Summary</h4>
+              <p style={{ fontSize: 'var(--fs-md)', lineHeight: 1.6 }}>{aiSummary.summary}</p>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 16 }}>
               <div style={{ background: 'rgba(59, 130, 246, 0.08)', padding: 16, borderRadius: 12, border: '1px solid rgba(59, 130, 246, 0.2)' }}>
-                <h4 style={{ color: '#60A5FA', marginBottom: 6, fontSize: '0.9rem' }}>Attendance Insights</h4>
-                <p style={{ fontSize: '0.88rem', color: '#CBD5E1' }}>{aiSummary.attendanceInsights}</p>
+                <h4 style={{ color: 'var(--st-blue-hi)', marginBottom: 6, fontSize: 'var(--fs-sm)' }}>Attendance Insights</h4>
+                <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--st-text-2)' }}>{aiSummary.attendanceInsights}</p>
               </div>
 
               <div style={{ background: 'rgba(16, 185, 129, 0.08)', padding: 16, borderRadius: 12, border: '1px solid rgba(16, 185, 129, 0.2)' }}>
-                <h4 style={{ color: '#34D399', marginBottom: 6, fontSize: '0.9rem' }}>Role Participation</h4>
-                <p style={{ fontSize: '0.88rem', color: '#CBD5E1' }}>{aiSummary.roleInsights}</p>
+                <h4 style={{ color: 'var(--st-ok)', marginBottom: 6, fontSize: 'var(--fs-sm)' }}>Role Participation</h4>
+                <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--st-text-2)' }}>{aiSummary.roleInsights}</p>
               </div>
 
               <div style={{ background: 'rgba(245, 158, 11, 0.08)', padding: 16, borderRadius: 12, border: '1px solid rgba(245, 158, 11, 0.2)' }}>
-                <h4 style={{ color: '#FBBF24', marginBottom: 6, fontSize: '0.9rem' }}>Performance Analysis</h4>
-                <p style={{ fontSize: '0.88rem', color: '#CBD5E1' }}>{aiSummary.performanceInsights}</p>
+                <h4 style={{ color: 'var(--st-warn)', marginBottom: 6, fontSize: 'var(--fs-sm)' }}>Performance Analysis</h4>
+                <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--st-text-2)' }}>{aiSummary.performanceInsights}</p>
               </div>
             </div>
           </div>
@@ -631,7 +634,7 @@ export const MeetingDetailPage: React.FC = () => {
                 ))}
             </select>
             {members.filter((m) => m.status === 'ACTIVE').length === 0 && (
-              <p style={{ fontSize: '0.8rem', color: '#EF4444', marginTop: 6 }}>
+              <p style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-danger)', marginTop: 6 }}>
                 No active members available. Please create or activate a member profile first.
               </p>
             )}

@@ -18,19 +18,19 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
           width: 36,
           height: 36,
           borderRadius: 10,
-          background: 'linear-gradient(135deg, #77216F 0%, #F2DF74 100%)',
+          background: 'linear-gradient(135deg, var(--st-maroon) 0%, var(--st-maroon) 100%)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           color: '#FFF',
           fontWeight: 800,
-          fontSize: '1.1rem'
+          fontSize: 'var(--fs-lg)'
         }}>
           RT
         </div>
         <div>
           <div className="brand-title">Rathinam TM</div>
-          <div style={{ fontSize: '0.72rem', color: '#64748B' }}>Toastmasters Digital</div>
+          <div style={{ fontSize: 'var(--fs-2xs)', color: 'var(--st-text-3)' }}>Toastmasters Digital</div>
         </div>
       </div>
 
@@ -73,7 +73,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
         )}
       </nav>
 
-      <div style={{ padding: '16px 12px', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
+      <div style={{ padding: '16px 12px', borderTop: '1px solid rgba(0, 65, 101, 0.09)' }}>
         <button
           onClick={logout}
           className="nav-item"

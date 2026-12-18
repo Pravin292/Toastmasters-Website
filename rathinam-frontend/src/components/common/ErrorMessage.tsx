@@ -13,11 +13,11 @@ export const ErrorMessage: React.FC<ErrorMessageProps> = ({ message }) => {
       gap: 10,
       background: 'rgba(239, 68, 68, 0.15)',
       border: '1px solid rgba(239, 68, 68, 0.4)',
-      color: '#F87171',
+      color: 'var(--st-danger)',
       padding: '12px 16px',
       borderRadius: 8,
       margin: '16px 0',
-      fontSize: '0.9rem'
+      fontSize: 'var(--fs-sm)'
     }}>
       <AlertCircle size={18} />
       <span>{message}</span>

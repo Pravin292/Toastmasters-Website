@@ -248,7 +248,7 @@ export const GlobalNavbar: React.FC = () => {
                 <div className="tm-notif-list">
                   {notifications.length === 0 ? (
                     <div className="tm-notif-empty">
-                      <CheckCircle2 size={24} color="#10B981" />
+                      <CheckCircle2 size={24} color="var(--st-ok)" />
                       <p>You're all caught up!</p>
                     </div>
                   ) : (
@@ -394,7 +394,7 @@ export const GlobalNavbar: React.FC = () => {
         <div className="tm-search-backdrop" onClick={() => setSearchModalOpen(false)}>
           <div className="tm-search-modal" onClick={(e) => e.stopPropagation()}>
             <div className="tm-search-input-wrap">
-              <Search size={20} color="#64748B" />
+              <Search size={20} color="var(--st-text-3)" />
               <input 
                 type="text"
                 autoFocus

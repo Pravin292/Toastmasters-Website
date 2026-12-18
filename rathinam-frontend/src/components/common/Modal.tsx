@@ -15,8 +15,8 @@ export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children }
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-body" onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-          <h3 style={{ fontSize: '1.2rem', fontWeight: 700 }}>{title}</h3>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', color: '#94A3B8', cursor: 'pointer' }}>
+          <h3 style={{ fontSize: 'var(--fs-lg)', fontWeight: 700 }}>{title}</h3>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--st-text-3)', cursor: 'pointer' }}>
             <X size={20} />
           </button>
         </div>

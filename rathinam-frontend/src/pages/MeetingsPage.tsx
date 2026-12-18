@@ -86,7 +86,7 @@ export const MeetingsPage: React.FC = () => {
     <AppLayout title="Meetings & Roles">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, flexWrap: 'wrap', gap: 16 }}>
         {/* Status Filter Tabs */}
-        <div style={{ display: 'flex', gap: 8, background: 'rgba(255, 255, 255, 0.05)', padding: 4, borderRadius: 10 }}>
+        <div style={{ display: 'flex', gap: 8, background: 'rgba(0, 65, 101, 0.06)', padding: 4, borderRadius: 10 }}>
           {['ALL', 'SCHEDULED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'].map((st) => (
             <button
               key={st}
@@ -96,9 +96,9 @@ export const MeetingsPage: React.FC = () => {
                 borderRadius: 8,
                 border: 'none',
                 background: filterStatus === st ? 'var(--tm-maroon)' : 'transparent',
-                color: filterStatus === st ? '#FFF' : '#94A3B8',
+                color: filterStatus === st ? '#FFF' : 'var(--st-text-3)',
                 fontWeight: 600,
-                fontSize: '0.85rem',
+                fontSize: 'var(--fs-sm)',
                 cursor: 'pointer'
               }}
             >
@@ -124,7 +124,7 @@ export const MeetingsPage: React.FC = () => {
             <Card key={m.id} style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                  <span style={{ fontSize: '1.2rem', fontWeight: 800, color: '#F2DF74' }}>
+                  <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 800, color: 'var(--st-maroon)' }}>
                     Meeting #{m.meetingNumber}
                   </span>
                   <Badge variant={m.status.toLowerCase() as any}>
@@ -132,25 +132,25 @@ export const MeetingsPage: React.FC = () => {
                   </Badge>
                 </div>
 
-                <h3 style={{ fontSize: '1.15rem', marginBottom: 8 }}>
+                <h3 style={{ fontSize: 'var(--fs-lg)', marginBottom: 8 }}>
                   {m.theme || 'Regular Meeting'}
                 </h3>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: '0.88rem', color: '#94A3B8', marginBottom: 16 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-sm)', color: 'var(--st-text-3)', marginBottom: 16 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <Calendar size={15} color="#A9B2B1" />
+                    <Calendar size={15} color="var(--st-gray)" />
                     <span>{new Date(m.meetingStart).toLocaleString()}</span>
                   </div>
                   {m.location && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <MapPin size={15} color="#A9B2B1" />
+                      <MapPin size={15} color="var(--st-gray)" />
                       <span>{m.location}</span>
                     </div>
                   )}
                   {m.meetingUrl && /^https?:\/\//i.test(m.meetingUrl) && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <LinkIcon size={15} color="#A9B2B1" />
-                      <a href={m.meetingUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.82rem' }}>
+                      <LinkIcon size={15} color="var(--st-gray)" />
+                      <a href={m.meetingUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: 'var(--fs-xs)' }}>
                         Online Join Link
                       </a>
                     </div>
@@ -158,11 +158,11 @@ export const MeetingsPage: React.FC = () => {
                 </div>
               </div>
 
-              <div style={{ paddingTop: 14, borderTop: '1px solid rgba(255, 255, 255, 0.08)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span className="badge" style={{ background: 'rgba(255,255,255,0.05)', color: '#CBD5E1' }}>
+              <div style={{ paddingTop: 14, borderTop: '1px solid rgba(0, 65, 101, 0.09)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span className="badge" style={{ background: 'rgba(0, 65, 101, 0.06)', color: 'var(--st-text-2)' }}>
                   {m.meetingType}
                 </span>
-                <Button variant="primary" style={{ padding: '6px 14px', fontSize: '0.85rem' }} onClick={() => navigate(`/meetings/${m.id}`)}>
+                <Button variant="primary" style={{ padding: '6px 14px', fontSize: 'var(--fs-sm)' }} onClick={() => navigate(`/meetings/${m.id}`)}>
                   View Workflow & Roles
                 </Button>
               </div>
@@ -170,7 +170,7 @@ export const MeetingsPage: React.FC = () => {
           ))}
 
           {filteredMeetings.length === 0 && (
-            <Card style={{ gridColumn: '1 / -1', textAlign: 'center', padding: 40, color: '#64748B' }}>
+            <Card style={{ gridColumn: '1 / -1', textAlign: 'center', padding: 40, color: 'var(--st-text-3)' }}>
               No meetings found for the selected status.
             </Card>
           )}

@@ -4,8 +4,8 @@ import { Modal } from '../common/Modal';
 import { Button } from '../common/Button';
 
 const inputStyle: React.CSSProperties = {
-  width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid rgba(148,163,184,0.35)',
-  background: 'rgba(15,23,42,0.6)', color: '#F8FAFC', fontSize: '0.95rem',
+  width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid rgba(0, 65, 101, 0.28)',
+  background: '#ffffff', color: 'var(--st-text)', fontSize: 'var(--fs-md)',
 };
 
 /** Lets a signed-in person change their own password. */
@@ -41,21 +41,21 @@ export const ChangePasswordModal: React.FC<{ isOpen: boolean; onClose: () => voi
     <Modal isOpen={isOpen} onClose={close} title="Change password">
       {done ? (
         <div>
-          <p style={{ color: '#34D399', marginBottom: 16 }}>Your password has been changed.</p>
+          <p style={{ color: 'var(--st-ok)', marginBottom: 16 }}>Your password has been changed.</p>
           <Button variant="primary" onClick={close}>Close</Button>
         </div>
       ) : (
         <form onSubmit={submit} style={{ display: 'grid', gap: 14 }}>
-          {error && <div role="alert" style={{ color: '#FCA5A5', fontSize: '0.9rem' }}>{error}</div>}
-          <label style={{ display: 'grid', gap: 6, fontSize: '0.85rem' }}>
+          {error && <div role="alert" style={{ color: 'var(--st-danger)', fontSize: 'var(--fs-sm)' }}>{error}</div>}
+          <label style={{ display: 'grid', gap: 6, fontSize: 'var(--fs-sm)' }}>
             Current password
             <input type="password" required autoComplete="current-password" style={inputStyle} value={current} onChange={(e) => setCurrent(e.target.value)} />
           </label>
-          <label style={{ display: 'grid', gap: 6, fontSize: '0.85rem' }}>
+          <label style={{ display: 'grid', gap: 6, fontSize: 'var(--fs-sm)' }}>
             New password (8+ characters, letters and numbers)
             <input type="password" required minLength={8} maxLength={72} autoComplete="new-password" style={inputStyle} value={next} onChange={(e) => setNext(e.target.value)} />
           </label>
-          <label style={{ display: 'grid', gap: 6, fontSize: '0.85rem' }}>
+          <label style={{ display: 'grid', gap: 6, fontSize: 'var(--fs-sm)' }}>
             Confirm new password
             <input type="password" required minLength={8} maxLength={72} autoComplete="new-password" style={inputStyle} value={confirm} onChange={(e) => setConfirm(e.target.value)} />
           </label>

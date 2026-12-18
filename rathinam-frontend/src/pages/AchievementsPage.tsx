@@ -138,14 +138,14 @@ export const AchievementsPage: React.FC = () => {
         <div style={{
           background: 'rgba(16, 185, 129, 0.15)',
           border: '1px solid rgba(16, 185, 129, 0.4)',
-          color: '#10B981',
+          color: 'var(--st-ok)',
           padding: '12px 18px',
           borderRadius: 12,
           marginBottom: 20,
           display: 'flex',
           alignItems: 'center',
           gap: 10,
-          fontSize: '0.9rem'
+          fontSize: 'var(--fs-sm)'
         }}>
           <CheckCircle size={18} />
           <span>{successMessage}</span>
@@ -155,11 +155,11 @@ export const AchievementsPage: React.FC = () => {
       {/* Header Actions */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 28, flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <h2 style={{ fontSize: '1.4rem', color: '#FFF', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Sparkles size={22} color="#F2DF74" />
+          <h2 style={{ fontSize: 'var(--fs-xl)', color: 'var(--st-blue)', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Sparkles size={22} color="var(--st-maroon)" />
             <span>Club Performance Recognitions</span>
           </h2>
-          <p style={{ fontSize: '0.85rem', color: '#94A3B8' }}>
+          <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--st-text-3)' }}>
             Earn club-level badges and certificates based on your meeting attendance, role participation, and points achievements.
           </p>
         </div>
@@ -170,7 +170,7 @@ export const AchievementsPage: React.FC = () => {
             className="btn btn-secondary"
             onClick={handleEvaluate}
             disabled={evaluating}
-            style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', fontSize: '0.85rem' }}
+            style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', fontSize: 'var(--fs-sm)' }}
           >
             <RefreshCw size={16} className={evaluating ? 'spin' : ''} />
             <span>{evaluating ? 'Evaluating...' : 'Evaluate Achievements'}</span>
@@ -181,7 +181,7 @@ export const AchievementsPage: React.FC = () => {
               type="button"
               className="btn btn-primary"
               onClick={handleOpenIssueModal}
-              style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', fontSize: '0.85rem' }}
+              style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', fontSize: 'var(--fs-sm)' }}
             >
               <Plus size={16} />
               <span>Issue Certificate</span>
@@ -192,8 +192,8 @@ export const AchievementsPage: React.FC = () => {
 
       {/* PHASE 2: Visual Badges Grid */}
       <div style={{ marginBottom: 36 }}>
-        <h3 style={{ fontSize: '1.15rem', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <ShieldCheck size={20} color="#F2DF74" />
+        <h3 style={{ fontSize: 'var(--fs-lg)', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <ShieldCheck size={20} color="var(--st-maroon)" />
           <span>Visual Badges ({badges.length})</span>
         </h3>
 
@@ -204,18 +204,18 @@ export const AchievementsPage: React.FC = () => {
                 width: 60,
                 height: 60,
                 borderRadius: '50%',
-                background: 'linear-gradient(135deg, rgba(242, 223, 116, 0.2) 0%, rgba(119, 33, 111, 0.3) 100%)',
+                background: 'linear-gradient(135deg, rgba(242, 223, 116, 0.2) 0%, rgba(119, 36, 50, 0.15) 100%)',
                 border: '1px solid rgba(242, 223, 116, 0.5)',
                 margin: '0 auto 12px auto',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '2rem'
+                fontSize: 'var(--fs-2xl)'
               }}>
                 {b.icon || '🏅'}
               </div>
-              <h4 style={{ fontSize: '1.05rem', color: '#FFF', marginBottom: 4 }}>{b.badgeName}</h4>
-              <p style={{ fontSize: '0.82rem', color: '#94A3B8', marginBottom: 12, minHeight: 36 }}>
+              <h4 style={{ fontSize: 'var(--fs-lg)', color: 'var(--st-blue)', marginBottom: 4 }}>{b.badgeName}</h4>
+              <p style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)', marginBottom: 12, minHeight: 36 }}>
                 {b.description}
               </p>
               <div style={{ display: 'flex', justifyContent: 'center', gap: 6, flexWrap: 'wrap' }}>
@@ -223,7 +223,7 @@ export const AchievementsPage: React.FC = () => {
                   {b.category || 'CLUB PERFORMANCE'}
                 </UIBadge>
                 {b.earnedAt && (
-                  <span style={{ fontSize: '0.75rem', color: '#60A5FA', display: 'block', width: '100%', marginTop: 4 }}>
+                  <span style={{ fontSize: 'var(--fs-2xs)', color: 'var(--st-blue-hi)', display: 'block', width: '100%', marginTop: 4 }}>
                     Unlocked {new Date(b.earnedAt).toLocaleDateString()}
                   </span>
                 )}
@@ -232,7 +232,7 @@ export const AchievementsPage: React.FC = () => {
           ))}
 
           {badges.length === 0 && (
-            <Card style={{ gridColumn: '1 / -1', textAlign: 'center', padding: 28, color: '#64748B' }}>
+            <Card style={{ gridColumn: '1 / -1', textAlign: 'center', padding: 28, color: 'var(--st-text-3)' }}>
               No visual badges unlocked yet. Attend club meetings and perform meeting roles to earn badges!
             </Card>
           )}
@@ -241,8 +241,8 @@ export const AchievementsPage: React.FC = () => {
 
       {/* PHASE 1: Club Performance Achievements List */}
       <div style={{ marginBottom: 36 }}>
-        <h3 style={{ fontSize: '1.15rem', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Award size={20} color="#10B981" />
+        <h3 style={{ fontSize: 'var(--fs-lg)', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Award size={20} color="var(--st-ok)" />
           <span>Unlocked Achievements ({achievements.length})</span>
         </h3>
 
@@ -260,17 +260,17 @@ export const AchievementsPage: React.FC = () => {
             <tbody>
               {achievements.map((ach) => (
                 <tr key={ach.id}>
-                  <td style={{ fontSize: '1.6rem', textAlign: 'center', width: 60 }}>{ach.icon || '🏅'}</td>
-                  <td style={{ fontWeight: 700, color: '#F2DF74' }}>
+                  <td style={{ fontSize: 'var(--fs-xl)', textAlign: 'center', width: 60 }}>{ach.icon || '🏅'}</td>
+                  <td style={{ fontWeight: 700, color: 'var(--st-maroon)' }}>
                     {ach.achievementName || ach.name || 'Club Achievement'}
                   </td>
                   <td>
                     <UIBadge variant="in_progress">{ach.category || 'CLUB'}</UIBadge>
                   </td>
-                  <td style={{ fontSize: '0.88rem', color: '#94A3B8' }}>
+                  <td style={{ fontSize: 'var(--fs-sm)', color: 'var(--st-text-3)' }}>
                     {ach.reason || ach.description || 'Recognized for active participation'}
                   </td>
-                  <td style={{ fontSize: '0.85rem', color: '#60A5FA' }}>
+                  <td style={{ fontSize: 'var(--fs-sm)', color: 'var(--st-blue-hi)' }}>
                     {ach.earnedAt ? new Date(ach.earnedAt).toLocaleDateString() : '-'}
                   </td>
                 </tr>
@@ -278,7 +278,7 @@ export const AchievementsPage: React.FC = () => {
 
               {achievements.length === 0 && (
                 <tr>
-                  <td colSpan={5} style={{ textAlign: 'center', color: '#64748B', padding: 24 }}>
+                  <td colSpan={5} style={{ textAlign: 'center', color: 'var(--st-text-3)', padding: 24 }}>
                     No achievements recorded for your account yet. Click "Evaluate Achievements" above to scan for unlocked milestones!
                   </td>
                 </tr>
@@ -290,8 +290,8 @@ export const AchievementsPage: React.FC = () => {
 
       {/* PHASE 3: Club Performance Certificates */}
       <div>
-        <h3 style={{ fontSize: '1.15rem', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <FileCheck size={20} color="#60A5FA" />
+        <h3 style={{ fontSize: 'var(--fs-lg)', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <FileCheck size={20} color="var(--st-blue-hi)" />
           <span>Club Performance Certificates ({certificates.length})</span>
         </h3>
 
@@ -310,23 +310,23 @@ export const AchievementsPage: React.FC = () => {
             <tbody>
               {certificates.map((cert) => (
                 <tr key={cert.id}>
-                  <td style={{ fontWeight: 700, color: '#60A5FA', fontFamily: 'monospace' }}>
+                  <td style={{ fontWeight: 700, color: 'var(--st-blue-hi)', fontFamily: 'monospace' }}>
                     {cert.certificateNumber}
                   </td>
-                  <td style={{ fontWeight: 600, color: '#FFF' }}>{cert.title}</td>
+                  <td style={{ fontWeight: 600, color: 'var(--st-text)' }}>{cert.title}</td>
                   <td>
                     <UIBadge variant="scheduled">{cert.certificateType}</UIBadge>
                   </td>
-                  <td style={{ fontSize: '0.85rem', color: '#94A3B8' }}>
+                  <td style={{ fontSize: 'var(--fs-sm)', color: 'var(--st-text-3)' }}>
                     {cert.description || 'Awarded for club milestone performance'}
                   </td>
-                  <td style={{ fontSize: '0.85rem', color: '#94A3B8' }}>
+                  <td style={{ fontSize: 'var(--fs-sm)', color: 'var(--st-text-3)' }}>
                     {cert.issuedDate ? new Date(cert.issuedDate).toLocaleDateString() : '-'}
                   </td>
                   <td>
                     <button
                       className="btn btn-secondary"
-                      style={{ padding: '6px 12px', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: 4 }}
+                      style={{ padding: '6px 12px', fontSize: 'var(--fs-xs)', display: 'flex', alignItems: 'center', gap: 4 }}
                       onClick={() => setSelectedCertificate(cert)}
                     >
                       <Eye size={14} /> View Certificate
@@ -337,7 +337,7 @@ export const AchievementsPage: React.FC = () => {
 
               {certificates.length === 0 && (
                 <tr>
-                  <td colSpan={6} style={{ textAlign: 'center', color: '#64748B', padding: 24 }}>
+                  <td colSpan={6} style={{ textAlign: 'center', color: 'var(--st-text-3)', padding: 24 }}>
                     No club performance certificates issued to your account yet.
                   </td>
                 </tr>
@@ -363,8 +363,8 @@ export const AchievementsPage: React.FC = () => {
           padding: 20
         }}>
           <div style={{
-            background: '#0F172A',
-            border: '2px solid #F2DF74',
+            background: '#ffffff',
+            border: '2px solid var(--st-maroon)',
             borderRadius: 16,
             maxWidth: 650,
             width: '100%',
@@ -374,7 +374,7 @@ export const AchievementsPage: React.FC = () => {
           }}>
             <button
               onClick={() => setSelectedCertificate(null)}
-              style={{ position: 'absolute', top: 16, right: 16, background: 'none', border: 'none', color: '#94A3B8', cursor: 'pointer' }}
+              style={{ position: 'absolute', top: 16, right: 16, background: 'none', border: 'none', color: 'var(--st-text-3)', cursor: 'pointer' }}
             >
               <X size={24} />
             </button>
@@ -387,29 +387,29 @@ export const AchievementsPage: React.FC = () => {
               textAlign: 'center',
               background: 'linear-gradient(135deg, rgba(242, 223, 116, 0.05) 0%, rgba(119, 33, 111, 0.1) 100%)'
             }}>
-              <div style={{ fontSize: '0.8rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: '#F2DF74', fontWeight: 700, marginBottom: 8 }}>
+              <div style={{ fontSize: 'var(--fs-xs)', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--st-maroon)', fontWeight: 700, marginBottom: 8 }}>
                 Rathinam Toastmasters Club Recognition
               </div>
-              <h2 style={{ fontSize: '1.8rem', color: '#FFF', fontFamily: 'serif', marginBottom: 12 }}>
+              <h2 style={{ fontSize: 'var(--fs-2xl)', color: 'var(--st-blue)', fontFamily: 'serif', marginBottom: 12 }}>
                 {selectedCertificate.title}
               </h2>
-              <div style={{ fontSize: '0.9rem', color: '#94A3B8', marginBottom: 16 }}>
+              <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--st-text-3)', marginBottom: 16 }}>
                 This Club Performance Certificate is proudly presented to
               </div>
-              <h3 style={{ fontSize: '1.6rem', color: '#F2DF74', marginBottom: 16 }}>
+              <h3 style={{ fontSize: 'var(--fs-xl)', color: 'var(--st-maroon)', marginBottom: 16 }}>
                 {selectedCertificate.memberDisplayName || (user?.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : 'Club Member')}
               </h3>
-              <p style={{ fontSize: '0.92rem', color: '#E2E8F0', lineHeight: 1.5, marginBottom: 24 }}>
+              <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--st-line-2)', lineHeight: 1.5, marginBottom: 24 }}>
                 {selectedCertificate.description || 'In recognition of outstanding performance, participation, and contribution to Rathinam Toastmasters.'}
               </p>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 24, paddingTop: 16, borderTop: '1px solid rgba(255,255,255,0.1)', fontSize: '0.8rem', color: '#94A3B8' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 24, paddingTop: 16, borderTop: '1px solid rgba(0, 65, 101, 0.12)', fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)' }}>
                 <div>
-                  <div>Certificate #: <strong style={{ color: '#60A5FA', fontFamily: 'monospace' }}>{selectedCertificate.certificateNumber}</strong></div>
+                  <div>Certificate #: <strong style={{ color: 'var(--st-blue-hi)', fontFamily: 'monospace' }}>{selectedCertificate.certificateNumber}</strong></div>
                   <div>Issued Date: {new Date(selectedCertificate.issuedDate).toLocaleDateString()}</div>
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ borderBottom: '1px solid #94A3B8', paddingBottom: 4, marginBottom: 4, fontWeight: 700, color: '#FFF' }}>
+                  <div style={{ borderBottom: '1px solid var(--st-text-3)', paddingBottom: 4, marginBottom: 4, fontWeight: 700, color: 'var(--st-text)' }}>
                     Rathinam Toastmasters Executive
                   </div>
                   <div>Club Performance Award</div>
@@ -445,7 +445,7 @@ export const AchievementsPage: React.FC = () => {
           padding: 20
         }}>
           <div style={{
-            background: '#0F172A',
+            background: '#ffffff',
             border: '1px solid var(--bg-card-border)',
             borderRadius: 16,
             maxWidth: 500,
@@ -455,13 +455,13 @@ export const AchievementsPage: React.FC = () => {
           }}>
             <button
               onClick={() => setShowIssueModal(false)}
-              style={{ position: 'absolute', top: 16, right: 16, background: 'none', border: 'none', color: '#94A3B8', cursor: 'pointer' }}
+              style={{ position: 'absolute', top: 16, right: 16, background: 'none', border: 'none', color: 'var(--st-text-3)', cursor: 'pointer' }}
             >
               <X size={20} />
             </button>
 
-            <h3 style={{ fontSize: '1.2rem', color: '#FFF', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <FileCheck size={20} color="#F2DF74" />
+            <h3 style={{ fontSize: 'var(--fs-lg)', color: 'var(--st-blue)', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
+              <FileCheck size={20} color="var(--st-maroon)" />
               <span>Issue Club Performance Certificate</span>
             </h3>
 

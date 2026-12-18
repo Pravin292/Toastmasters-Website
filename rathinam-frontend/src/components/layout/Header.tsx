@@ -32,8 +32,8 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileSidebar, title }) 
 
         {user && (
           <div className="user-badge-container">
-            <UserIcon size={16} color="#F2DF74" />
-            <span style={{ fontSize: '0.9rem', fontWeight: 600 }}>{user.email}</span>
+            <UserIcon size={16} color="var(--st-maroon)" />
+            <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 600 }}>{user.email}</span>
             <Badge variant={user.role === 'ADMIN' ? 'admin' : user.role === 'OFFICER' || user.role === 'PRESIDENT' ? 'officer' : 'default'}>
               {user.role}
             </Badge>

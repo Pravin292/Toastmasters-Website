@@ -195,7 +195,7 @@ export const AdminPage: React.FC = () => {
     <AppLayout title="ExCom Administration Panel">
       {error && <ErrorMessage message={error} />}
       {successMsg && (
-        <div style={{ background: 'rgba(16, 185, 129, 0.15)', border: '1px solid rgba(16, 185, 129, 0.4)', color: '#34D399', padding: '12px 16px', borderRadius: 8, marginBottom: 20 }}>
+        <div style={{ background: 'rgba(16, 185, 129, 0.15)', border: '1px solid rgba(16, 185, 129, 0.4)', color: 'var(--st-ok)', padding: '12px 16px', borderRadius: 8, marginBottom: 20 }}>
           {successMsg}
         </div>
       )}
@@ -222,7 +222,7 @@ export const AdminPage: React.FC = () => {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 460px), 1fr))', gap: 24 }}>
           {/* Role Definitions Table */}
           <Card>
-            <h3 style={{ fontSize: '1.1rem', marginBottom: 16 }}>Configured Role Definitions</h3>
+            <h3 style={{ fontSize: 'var(--fs-lg)', marginBottom: 16 }}>Configured Role Definitions</h3>
             <div className="table-container">
               <table>
                 <thead>
@@ -234,7 +234,7 @@ export const AdminPage: React.FC = () => {
                 <tbody>
                   {roleDefs.map((rd) => (
                     <tr key={rd.id}>
-                      <td style={{ fontWeight: 700, color: '#77216F' }}>{rd.name}</td>
+                      <td style={{ fontWeight: 700, color: 'var(--st-maroon)' }}>{rd.name}</td>
                       <td>
                         <Badge variant={rd.active ? 'completed' : 'cancelled'}>
                           {rd.active ? 'ACTIVE' : 'INACTIVE'}
@@ -249,7 +249,7 @@ export const AdminPage: React.FC = () => {
 
           {/* Point Rules Table */}
           <Card>
-            <h3 style={{ fontSize: '1.1rem', marginBottom: 16 }}>Configured Point Rules</h3>
+            <h3 style={{ fontSize: 'var(--fs-lg)', marginBottom: 16 }}>Configured Point Rules</h3>
             <div className="table-container">
               <table>
                 <thead>
@@ -262,9 +262,9 @@ export const AdminPage: React.FC = () => {
                 <tbody>
                   {pointRules.map((pr) => (
                     <tr key={pr.id}>
-                      <td style={{ fontFamily: 'monospace', color: '#60A5FA' }}>{pr.code}</td>
+                      <td style={{ fontFamily: 'monospace', color: 'var(--st-blue-hi)' }}>{pr.code}</td>
                       <td style={{ fontWeight: 600 }}>{pr.name}</td>
-                      <td style={{ fontWeight: 800, color: '#10B981' }}>+{pr.points} pts</td>
+                      <td style={{ fontWeight: 800, color: 'var(--st-ok)' }}>+{pr.points} pts</td>
                     </tr>
                   ))}
                 </tbody>
@@ -274,7 +274,7 @@ export const AdminPage: React.FC = () => {
 
           {/* Registered Club Members Table */}
           <Card style={{ gridColumn: '1 / -1' }}>
-            <h3 style={{ fontSize: '1.1rem', marginBottom: 16 }}>Registered Club Members ({members.length})</h3>
+            <h3 style={{ fontSize: 'var(--fs-lg)', marginBottom: 16 }}>Registered Club Members ({members.length})</h3>
             <div className="table-container">
               <table>
                 <thead>
@@ -291,13 +291,13 @@ export const AdminPage: React.FC = () => {
                 <tbody>
                   {members.map((m) => (
                     <tr key={m.id}>
-                      <td style={{ fontFamily: 'monospace', fontSize: '0.85rem', color: '#9CA3AF' }}>
+                      <td style={{ fontFamily: 'monospace', fontSize: 'var(--fs-sm)', color: 'var(--st-text-3)' }}>
                         {m.id}
                       </td>
-                      <td style={{ fontWeight: 600, color: '#77216F' }}>
+                      <td style={{ fontWeight: 600, color: 'var(--st-maroon)' }}>
                         {m.displayName || `${m.firstName} ${m.lastName}`}
                       </td>
-                      <td style={{ color: '#60A5FA' }}>{m.email}</td>
+                      <td style={{ color: 'var(--st-blue-hi)' }}>{m.email}</td>
                       <td>{m.joinDate}</td>
                       <td>
                         <Badge variant={
@@ -308,15 +308,15 @@ export const AdminPage: React.FC = () => {
                           {m.status}
                         </Badge>
                       </td>
-                      <td style={{ fontFamily: 'monospace', fontSize: '0.85rem', color: '#9CA3AF' }}>
+                      <td style={{ fontFamily: 'monospace', fontSize: 'var(--fs-sm)', color: 'var(--st-text-3)' }}>
                         {m.accountId ? m.accountId : 'N/A'}
                       </td>
                       <td style={{ textAlign: 'right' }}>
                         <div style={{ display: 'inline-flex', gap: 8 }}>
-                          <Button variant="secondary" onClick={() => handleOpenViewModal(m)} style={{ padding: '4px 10px', fontSize: '0.8rem' }}>
+                          <Button variant="secondary" onClick={() => handleOpenViewModal(m)} style={{ padding: '4px 10px', fontSize: 'var(--fs-xs)' }}>
                             <Eye size={14} /> View
                           </Button>
-                          <Button variant="primary" onClick={() => handleOpenEditModal(m)} style={{ padding: '4px 10px', fontSize: '0.8rem' }}>
+                          <Button variant="primary" onClick={() => handleOpenEditModal(m)} style={{ padding: '4px 10px', fontSize: 'var(--fs-xs)' }}>
                             <Edit size={14} /> Edit
                           </Button>
                         </div>
@@ -325,7 +325,7 @@ export const AdminPage: React.FC = () => {
                   ))}
                   {members.length === 0 && (
                     <tr>
-                      <td colSpan={7} style={{ textAlign: 'center', color: '#9CA3AF', padding: 20 }}>
+                      <td colSpan={7} style={{ textAlign: 'center', color: 'var(--st-text-3)', padding: 20 }}>
                         No members found. Use "Create Member Profile" above to add one.
                       </td>
                     </tr>
@@ -493,19 +493,19 @@ export const AdminPage: React.FC = () => {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
               <div>
-                <span style={{ fontSize: '0.8rem', color: '#9CA3AF', display: 'block' }}>First Name</span>
-                <strong style={{ fontSize: '0.95rem' }}>{selectedMember.firstName}</strong>
+                <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)', display: 'block' }}>First Name</span>
+                <strong style={{ fontSize: 'var(--fs-md)' }}>{selectedMember.firstName}</strong>
               </div>
               <div>
-                <span style={{ fontSize: '0.8rem', color: '#9CA3AF', display: 'block' }}>Last Name</span>
-                <strong style={{ fontSize: '0.95rem' }}>{selectedMember.lastName}</strong>
+                <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)', display: 'block' }}>Last Name</span>
+                <strong style={{ fontSize: 'var(--fs-md)' }}>{selectedMember.lastName}</strong>
               </div>
               <div>
-                <span style={{ fontSize: '0.8rem', color: '#9CA3AF', display: 'block' }}>Display Name</span>
-                <strong style={{ fontSize: '0.95rem', color: '#F2DF74' }}>{selectedMember.displayName || `${selectedMember.firstName} ${selectedMember.lastName}`}</strong>
+                <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)', display: 'block' }}>Display Name</span>
+                <strong style={{ fontSize: 'var(--fs-md)', color: 'var(--st-maroon)' }}>{selectedMember.displayName || `${selectedMember.firstName} ${selectedMember.lastName}`}</strong>
               </div>
               <div>
-                <span style={{ fontSize: '0.8rem', color: '#9CA3AF', display: 'block' }}>Status</span>
+                <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)', display: 'block' }}>Status</span>
                 <Badge variant={
                   selectedMember.status === 'ACTIVE' ? 'completed' :
                   selectedMember.status === 'INACTIVE' ? 'cancelled' :
@@ -515,43 +515,43 @@ export const AdminPage: React.FC = () => {
                 </Badge>
               </div>
               <div>
-                <span style={{ fontSize: '0.8rem', color: '#9CA3AF', display: 'block' }}>Email Address</span>
-                <span style={{ color: '#60A5FA' }}>{selectedMember.email}</span>
+                <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)', display: 'block' }}>Email Address</span>
+                <span style={{ color: 'var(--st-blue-hi)' }}>{selectedMember.email}</span>
               </div>
               <div>
-                <span style={{ fontSize: '0.8rem', color: '#9CA3AF', display: 'block' }}>Phone Number</span>
+                <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)', display: 'block' }}>Phone Number</span>
                 <span>{selectedMember.phoneNumber || 'Not provided'}</span>
               </div>
               <div>
-                <span style={{ fontSize: '0.8rem', color: '#9CA3AF', display: 'block' }}>Join Date</span>
+                <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)', display: 'block' }}>Join Date</span>
                 <span>{selectedMember.joinDate}</span>
               </div>
               <div>
-                <span style={{ fontSize: '0.8rem', color: '#9CA3AF', display: 'block' }}>Account ID</span>
-                <span style={{ fontFamily: 'monospace', fontSize: '0.85rem' }}>{selectedMember.accountId || 'N/A (No User Account Linked)'}</span>
+                <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)', display: 'block' }}>Account ID</span>
+                <span style={{ fontFamily: 'monospace', fontSize: 'var(--fs-sm)' }}>{selectedMember.accountId || 'N/A (No User Account Linked)'}</span>
               </div>
             </div>
 
-            <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: 10 }}>
-              <span style={{ fontSize: '0.8rem', color: '#9CA3AF', display: 'block' }}>Member UUID</span>
-              <span style={{ fontFamily: 'monospace', fontSize: '0.85rem', color: '#9CA3AF' }}>{selectedMember.id}</span>
+            <div style={{ borderTop: '1px solid rgba(0, 65, 101, 0.12)', paddingTop: 10 }}>
+              <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)', display: 'block' }}>Member UUID</span>
+              <span style={{ fontFamily: 'monospace', fontSize: 'var(--fs-sm)', color: 'var(--st-text-3)' }}>{selectedMember.id}</span>
             </div>
 
             {selectedMember.bio && (
               <div>
-                <span style={{ fontSize: '0.8rem', color: '#9CA3AF', display: 'block' }}>Bio</span>
-                <p style={{ fontSize: '0.9rem', color: '#D1D5DB', marginTop: 4 }}>{selectedMember.bio}</p>
+                <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)', display: 'block' }}>Bio</span>
+                <p style={{ fontSize: 'var(--fs-sm)', color: '#D1D5DB', marginTop: 4 }}>{selectedMember.bio}</p>
               </div>
             )}
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: 10 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, borderTop: '1px solid rgba(0, 65, 101, 0.12)', paddingTop: 10 }}>
               <div>
-                <span style={{ fontSize: '0.75rem', color: '#6B7280', display: 'block' }}>Created Date</span>
-                <span style={{ fontSize: '0.8rem', color: '#9CA3AF' }}>{selectedMember.createdAt ? new Date(selectedMember.createdAt).toLocaleString() : 'N/A'}</span>
+                <span style={{ fontSize: 'var(--fs-2xs)', color: 'var(--st-text-3)', display: 'block' }}>Created Date</span>
+                <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)' }}>{selectedMember.createdAt ? new Date(selectedMember.createdAt).toLocaleString() : 'N/A'}</span>
               </div>
               <div>
-                <span style={{ fontSize: '0.75rem', color: '#6B7280', display: 'block' }}>Last Updated</span>
-                <span style={{ fontSize: '0.8rem', color: '#9CA3AF' }}>{selectedMember.updatedAt ? new Date(selectedMember.updatedAt).toLocaleString() : 'N/A'}</span>
+                <span style={{ fontSize: 'var(--fs-2xs)', color: 'var(--st-text-3)', display: 'block' }}>Last Updated</span>
+                <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)' }}>{selectedMember.updatedAt ? new Date(selectedMember.updatedAt).toLocaleString() : 'N/A'}</span>
               </div>
             </div>
 
@@ -641,7 +641,7 @@ export const AdminPage: React.FC = () => {
               <label className="form-label">Member Status</label>
               <select
                 className="form-input"
-                style={{ background: '#1E293B', color: '#F8FAFC' }}
+                style={{ background: '#ffffff', color: 'var(--st-text)' }}
                 value={editForm.status}
                 onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}
               >

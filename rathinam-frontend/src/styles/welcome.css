@@ -1,0 +1,146 @@
+/* The opening scene. Self-contained: it does not use the app theme, so it looks the same wherever it plays. */
+.welcome3d {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #d6edf9;
+  color: #004165;
+  font-family: 'Source Sans 3 Variable', 'Source Sans 3', system-ui, sans-serif;
+  transition: opacity 0.8s cubic-bezier(0.2, 0.75, 0.25, 1), transform 0.8s cubic-bezier(0.2, 0.75, 0.25, 1), filter 0.8s;
+  animation: welcome-in 1.1s ease both;
+}
+
+.welcome3d.is-leaving {
+  opacity: 0;
+  transform: scale(1.12);
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+@keyframes welcome-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.welcome3d canvas { display: block; }
+
+.welcome3d-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* The two logos sit on a Loyal Blue plate, because the Rathinam lettering is white */
+.welcome3d-brand {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 10px 26px;
+  border-radius: 999px;
+  background: #004165;
+  box-shadow: 0 6px 0 #00263b, 0 22px 30px -12px rgba(0, 38, 59, 0.55);
+  opacity: 0;
+  animation: rise-fade 1s 3.4s ease forwards;
+  pointer-events: none;
+}
+
+.welcome3d-brand img { height: 38px; width: auto; }
+.welcome3d-brand img:last-child { height: 28px; }
+.welcome3d-brand span { width: 1px; height: 28px; background: rgba(255, 255, 255, 0.4); }
+
+.welcome3d-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.welcome3d-tag {
+  margin: 0;
+  font-family: 'Montserrat Variable', 'Montserrat', system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: #772432;
+  opacity: 0;
+  animation: rise-fade 1s 4.1s ease forwards;
+}
+
+.welcome3d-enter {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 14px;
+  padding: 14px 38px;
+  font: 800 1rem/1 'Montserrat Variable', 'Montserrat', system-ui, sans-serif;
+  letter-spacing: 0.03em;
+  color: #004165;
+  background: linear-gradient(180deg, #ffe84d, #f2df74);
+  box-shadow: 0 5px 0 #c9b232, 0 20px 26px -10px rgba(0, 65, 101, 0.55);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 0.6s ease, transform 0.6s ease, filter 0.2s, box-shadow 0.15s;
+}
+
+.welcome3d-enter.is-ready { opacity: 1; transform: none; pointer-events: auto; }
+.welcome3d-enter:hover { filter: brightness(1.05); }
+.welcome3d-enter:active { transform: translateY(4px); box-shadow: 0 1px 0 #c9b232, 0 8px 12px -6px rgba(0, 65, 101, 0.6); }
+
+.welcome3d-bar {
+  width: min(320px, 60vw);
+  height: 4px;
+  background: rgba(0, 65, 101, 0.16);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.welcome3d-bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #004165, #2aa0e0, #772432);
+  transform-origin: left;
+}
+
+.welcome3d-skip {
+  position: absolute;
+  top: 26px;
+  right: 26px;
+  appearance: none;
+  background: #fff;
+  border: 1px solid rgba(0, 65, 101, 0.25);
+  color: #004165;
+  border-radius: 999px;
+  padding: 8px 20px;
+  font: 700 0.85rem/1 'Montserrat Variable', 'Montserrat', system-ui, sans-serif;
+  box-shadow: 0 3px 0 rgba(0, 65, 101, 0.16);
+  cursor: pointer;
+}
+
+.welcome3d-skip:hover { border-color: #004165; }
+
+@keyframes rise-fade {
+  from { opacity: 0; transform: translateX(var(--x, 0)) translateY(10px); }
+  to { opacity: 1; transform: translateX(var(--x, 0)); }
+}
+
+.welcome3d-brand { --x: -50%; }
+
+@media (max-width: 720px) {
+  .welcome3d-brand { padding: 8px 18px; gap: 12px; }
+  .welcome3d-brand img { height: 28px; }
+  .welcome3d-brand img:last-child { height: 20px; }
+  .welcome3d-tag { letter-spacing: 0.26em; font-size: 0.8rem; }
+  .welcome3d-skip { top: 84px; right: 14px; }
+}

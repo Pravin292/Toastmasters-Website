@@ -34,19 +34,19 @@ export const NotificationBell: React.FC = () => {
         width: 38,
         height: 38,
         borderRadius: '50%',
-        background: 'rgba(255, 255, 255, 0.05)',
-        border: '1px solid rgba(255, 255, 255, 0.08)'
+        background: 'rgba(0, 65, 101, 0.06)',
+        border: '1px solid rgba(0, 65, 101, 0.09)'
       }}
     >
-      <Bell size={18} color="#94A3B8" />
+      <Bell size={18} color="var(--st-text-3)" />
       {unreadCount > 0 && (
         <span style={{
           position: 'absolute',
           top: -2,
           right: -2,
-          background: '#EF4444',
+          background: 'var(--st-danger)',
           color: '#FFF',
-          fontSize: '0.7rem',
+          fontSize: 'var(--fs-2xs)',
           fontWeight: 700,
           borderRadius: '50%',
           width: 18,

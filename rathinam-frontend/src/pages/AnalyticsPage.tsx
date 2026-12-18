@@ -132,66 +132,66 @@ export const AnalyticsPage: React.FC = () => {
       {/* PHASE 1: Personal Performance Analytics (For Logged-In Member) */}
       {memberAnalytics && (
         <div style={{ marginBottom: 36 }}>
-          <h3 style={{ fontSize: '1.2rem', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Activity size={20} color="#10B981" />
+          <h3 style={{ fontSize: 'var(--fs-lg)', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Activity size={20} color="var(--st-ok)" />
             <span>My Performance Analytics ({memberAnalytics.displayName})</span>
           </h3>
 
           <div className="card-grid" style={{ marginBottom: 20 }}>
             <Card>
               <div className="card-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Trophy size={18} color="#F2DF74" />
+                <Trophy size={18} color="var(--st-maroon)" />
                 <span>Total Club Points</span>
               </div>
-              <div className="card-value" style={{ color: '#F2DF74' }}>
+              <div className="card-value" style={{ color: 'var(--st-maroon)' }}>
                 {memberAnalytics.totalPoints} pts
               </div>
-              <div style={{ fontSize: '0.8rem', color: '#94A3B8' }}>
+              <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)' }}>
                 Rank #{memberAnalytics.currentRank || 'N/A'}
               </div>
             </Card>
 
             <Card>
               <div className="card-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Calendar size={18} color="#60A5FA" />
+                <Calendar size={18} color="var(--st-blue-hi)" />
                 <span>Meetings Attended</span>
               </div>
-              <div className="card-value" style={{ color: '#60A5FA' }}>
+              <div className="card-value" style={{ color: 'var(--st-blue-hi)' }}>
                 {memberAnalytics.totalMeetingsAttended}
               </div>
-              <div style={{ fontSize: '0.8rem', color: '#94A3B8' }}>
+              <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)' }}>
                 {Math.round(memberAnalytics.attendancePercentage || 0)}% Attendance Rate
               </div>
             </Card>
 
             <Card>
               <div className="card-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <UserCheck size={18} color="#10B981" />
+                <UserCheck size={18} color="var(--st-ok)" />
                 <span>Meeting Roles Taken</span>
               </div>
-              <div className="card-value" style={{ color: '#10B981' }}>
+              <div className="card-value" style={{ color: 'var(--st-ok)' }}>
                 {memberAnalytics.totalRolesPerformed}
               </div>
-              <div style={{ fontSize: '0.8rem', color: '#94A3B8' }}>Role Assignments</div>
+              <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)' }}>Role Assignments</div>
             </Card>
 
             <Card>
               <div className="card-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Award size={18} color="#E9D5FF" />
+                <Award size={18} color="var(--st-maroon-hi)" />
                 <span>Achievements Unlocked</span>
               </div>
-              <div className="card-value" style={{ color: '#E9D5FF' }}>
+              <div className="card-value" style={{ color: 'var(--st-maroon-hi)' }}>
                 {memberAnalytics.achievementsEarned}
               </div>
-              <div style={{ fontSize: '0.8rem', color: '#94A3B8' }}>Club Performance Milestones</div>
+              <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)' }}>Club Performance Milestones</div>
             </Card>
           </div>
 
           {/* Member 6-Month Performance Trend Table */}
           {performanceTrend.length > 0 && (
             <Card style={{ padding: 20 }}>
-              <h4 style={{ fontSize: '1rem', color: '#FFF', marginBottom: 14, display: 'flex', alignItems: 'center', gap: 8 }}>
-                <TrendingUp size={18} color="#60A5FA" />
+              <h4 style={{ fontSize: 'var(--fs-md)', color: 'var(--st-blue)', marginBottom: 14, display: 'flex', alignItems: 'center', gap: 8 }}>
+                <TrendingUp size={18} color="var(--st-blue-hi)" />
                 <span>Historical Monthly Performance Trend (Last 6 Months)</span>
               </h4>
               <div className="table-container">
@@ -207,10 +207,10 @@ export const AnalyticsPage: React.FC = () => {
                   <tbody>
                     {performanceTrend.map((pt, idx) => (
                       <tr key={`${pt.year}-${pt.month}-${idx}`}>
-                        <td style={{ fontWeight: 700, color: '#FFF' }}>
+                        <td style={{ fontWeight: 700, color: 'var(--st-text)' }}>
                           {MONTHS.find((m) => m.value === pt.month)?.label} {pt.year}
                         </td>
-                        <td style={{ fontWeight: 800, color: '#10B981' }}>+{pt.points} pts</td>
+                        <td style={{ fontWeight: 800, color: 'var(--st-ok)' }}>+{pt.points} pts</td>
                         <td>{pt.attendanceCount} meetings</td>
                         <td>{pt.rolesCount} roles</td>
                       </tr>
@@ -225,58 +225,58 @@ export const AnalyticsPage: React.FC = () => {
 
       {/* PHASE 2: Club Overview Analytics */}
       <div style={{ marginBottom: 36 }}>
-        <h3 style={{ fontSize: '1.2rem', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Users size={20} color="#60A5FA" />
+        <h3 style={{ fontSize: 'var(--fs-lg)', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Users size={20} color="var(--st-blue-hi)" />
           <span>Club Performance Overview (Rathinam Toastmasters)</span>
         </h3>
 
         <div className="card-grid">
           <Card>
             <div className="card-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Users size={18} color="#60A5FA" />
+              <Users size={18} color="var(--st-blue-hi)" />
               <span>Active Club Members</span>
             </div>
-            <div className="card-value" style={{ color: '#60A5FA' }}>
+            <div className="card-value" style={{ color: 'var(--st-blue-hi)' }}>
               {clubOverview?.activeMembers || 0}
             </div>
-            <div style={{ fontSize: '0.8rem', color: '#94A3B8' }}>
+            <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)' }}>
               Total Registered: {clubOverview?.totalMembers || 0}
             </div>
           </Card>
 
           <Card>
             <div className="card-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Calendar size={18} color="#F2DF74" />
+              <Calendar size={18} color="var(--st-maroon)" />
               <span>Total Meetings Hosted</span>
             </div>
-            <div className="card-value" style={{ color: '#F2DF74' }}>
+            <div className="card-value" style={{ color: 'var(--st-maroon)' }}>
               {clubOverview?.totalMeetings || 0}
             </div>
-            <div style={{ fontSize: '0.8rem', color: '#94A3B8' }}>
+            <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)' }}>
               {clubOverview?.totalAttendanceRecords || 0} Total Attendance Records
             </div>
           </Card>
 
           <Card>
             <div className="card-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <TrendingUp size={18} color="#10B981" />
+              <TrendingUp size={18} color="var(--st-ok)" />
               <span>Avg Attendance / Meeting</span>
             </div>
-            <div className="card-value" style={{ color: '#10B981' }}>
+            <div className="card-value" style={{ color: 'var(--st-ok)' }}>
               {clubOverview ? Math.round(clubOverview.averageAttendancePerMeeting * 10) / 10 : 0}
             </div>
-            <div style={{ fontSize: '0.8rem', color: '#94A3B8' }}>Members Per Meeting</div>
+            <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)' }}>Members Per Meeting</div>
           </Card>
 
           <Card>
             <div className="card-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Award size={18} color="#E9D5FF" />
+              <Award size={18} color="var(--st-maroon-hi)" />
               <span>Total Club Points Awarded</span>
             </div>
-            <div className="card-value" style={{ color: '#E9D5FF' }}>
+            <div className="card-value" style={{ color: 'var(--st-maroon-hi)' }}>
               {clubOverview?.totalPointsAwarded || 0} pts
             </div>
-            <div style={{ fontSize: '0.8rem', color: '#94A3B8' }}>
+            <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)' }}>
               {clubOverview?.totalAchievementsEarned || 0} Achievements Awarded
             </div>
           </Card>
@@ -294,16 +294,16 @@ export const AnalyticsPage: React.FC = () => {
             alignItems: 'center',
             gap: 16
           }}>
-            <Crown size={32} color="#F2DF74" />
+            <Crown size={32} color="var(--st-maroon)" />
             <div>
-              <div style={{ fontSize: '0.8rem', color: '#F2DF74', fontWeight: 700, textTransform: 'uppercase' }}>
+              <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-maroon)', fontWeight: 700, textTransform: 'uppercase' }}>
                 Active Monthly Champion ({clubOverview.currentMonthlyChampion.year}-{String(clubOverview.currentMonthlyChampion.month).padStart(2, '0')})
               </div>
-              <div style={{ fontSize: '1.3rem', color: '#FFF', fontWeight: 700 }}>
+              <div style={{ fontSize: 'var(--fs-xl)', color: 'var(--st-text)', fontWeight: 700 }}>
                 {clubOverview.currentMonthlyChampion.displayName}
               </div>
-              <div style={{ fontSize: '0.85rem', color: '#94A3B8' }}>
-                Leading with <strong style={{ color: '#10B981' }}>{clubOverview.currentMonthlyChampion.points} pts</strong> ({clubOverview.currentMonthlyChampion.email})
+              <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--st-text-3)' }}>
+                Leading with <strong style={{ color: 'var(--st-ok)' }}>{clubOverview.currentMonthlyChampion.points} pts</strong> ({clubOverview.currentMonthlyChampion.email})
               </div>
             </div>
           </div>
@@ -320,17 +320,17 @@ export const AnalyticsPage: React.FC = () => {
           flexWrap: 'wrap',
           gap: 12
         }}>
-          <h3 style={{ fontSize: '1.2rem', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <BarChart3 size={20} color="#F2DF74" />
+          <h3 style={{ fontSize: 'var(--fs-lg)', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <BarChart3 size={20} color="var(--st-maroon)" />
             <span>Monthly Executive Report</span>
           </h3>
 
           {/* Month / Year Selector Controls */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <label style={{ fontSize: '0.9rem', color: '#94A3B8', fontWeight: 600 }}>Report Period:</label>
+            <label style={{ fontSize: 'var(--fs-sm)', color: 'var(--st-text-3)', fontWeight: 600 }}>Report Period:</label>
             <select
               className="form-select"
-              style={{ width: 140, padding: '6px 12px', fontSize: '0.85rem' }}
+              style={{ width: 140, padding: '6px 12px', fontSize: 'var(--fs-sm)' }}
               value={selectedMonth}
               onChange={(e) => setSelectedMonth(parseInt(e.target.value))}
             >
@@ -341,7 +341,7 @@ export const AnalyticsPage: React.FC = () => {
 
             <select
               className="form-select"
-              style={{ width: 100, padding: '6px 12px', fontSize: '0.85rem' }}
+              style={{ width: 100, padding: '6px 12px', fontSize: 'var(--fs-sm)' }}
               value={selectedYear}
               onChange={(e) => setSelectedYear(parseInt(e.target.value))}
             >
@@ -356,40 +356,40 @@ export const AnalyticsPage: React.FC = () => {
           <LoadingSpinner />
         ) : (
           <Card style={{ padding: 24 }}>
-            <h4 style={{ fontSize: '1.1rem', color: '#F2DF74', marginBottom: 18 }}>
+            <h4 style={{ fontSize: 'var(--fs-lg)', color: 'var(--st-maroon)', marginBottom: 18 }}>
               Executive Report Summary — {selectedMonthLabel} {selectedYear}
             </h4>
 
             {monthlyAnalytics ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
-                  <div style={{ background: 'rgba(255, 255, 255, 0.03)', padding: 16, borderRadius: 12, border: '1px solid rgba(255,255,255,0.06)' }}>
-                    <div style={{ fontSize: '0.8rem', color: '#94A3B8' }}>Meetings Held</div>
-                    <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#60A5FA' }}>
+                  <div style={{ background: 'rgba(0, 65, 101, 0.04)', padding: 16, borderRadius: 12, border: '1px solid rgba(0, 65, 101, 0.07)' }}>
+                    <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)' }}>Meetings Held</div>
+                    <div style={{ fontSize: 'var(--fs-xl)', fontWeight: 800, color: 'var(--st-blue-hi)' }}>
                       {monthlyAnalytics.totalMeetings}
                     </div>
                   </div>
 
-                  <div style={{ background: 'rgba(255, 255, 255, 0.03)', padding: 16, borderRadius: 12, border: '1px solid rgba(255,255,255,0.06)' }}>
-                    <div style={{ fontSize: '0.8rem', color: '#94A3B8' }}>Total Attendance</div>
-                    <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#10B981' }}>
+                  <div style={{ background: 'rgba(0, 65, 101, 0.04)', padding: 16, borderRadius: 12, border: '1px solid rgba(0, 65, 101, 0.07)' }}>
+                    <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)' }}>Total Attendance</div>
+                    <div style={{ fontSize: 'var(--fs-xl)', fontWeight: 800, color: 'var(--st-ok)' }}>
                       {monthlyAnalytics.totalAttendance}
                     </div>
-                    <div style={{ fontSize: '0.75rem', color: '#64748B' }}>
+                    <div style={{ fontSize: 'var(--fs-2xs)', color: 'var(--st-text-3)' }}>
                       Avg {Math.round(monthlyAnalytics.averageAttendance * 10) / 10} / meeting
                     </div>
                   </div>
 
-                  <div style={{ background: 'rgba(255, 255, 255, 0.03)', padding: 16, borderRadius: 12, border: '1px solid rgba(255,255,255,0.06)' }}>
-                    <div style={{ fontSize: '0.8rem', color: '#94A3B8' }}>Points Awarded</div>
-                    <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#F2DF74' }}>
+                  <div style={{ background: 'rgba(0, 65, 101, 0.04)', padding: 16, borderRadius: 12, border: '1px solid rgba(0, 65, 101, 0.07)' }}>
+                    <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)' }}>Points Awarded</div>
+                    <div style={{ fontSize: 'var(--fs-xl)', fontWeight: 800, color: 'var(--st-maroon)' }}>
                       {monthlyAnalytics.totalPointsAwarded} pts
                     </div>
                   </div>
 
-                  <div style={{ background: 'rgba(255, 255, 255, 0.03)', padding: 16, borderRadius: 12, border: '1px solid rgba(255,255,255,0.06)' }}>
-                    <div style={{ fontSize: '0.8rem', color: '#94A3B8' }}>Active Participants</div>
-                    <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#E9D5FF' }}>
+                  <div style={{ background: 'rgba(0, 65, 101, 0.04)', padding: 16, borderRadius: 12, border: '1px solid rgba(0, 65, 101, 0.07)' }}>
+                    <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)' }}>Active Participants</div>
+                    <div style={{ fontSize: 'var(--fs-xl)', fontWeight: 800, color: 'var(--st-maroon-hi)' }}>
                       {monthlyAnalytics.activeMembersCount}
                     </div>
                   </div>
@@ -406,21 +406,21 @@ export const AnalyticsPage: React.FC = () => {
                     alignItems: 'center',
                     gap: 14
                   }}>
-                    <Crown size={28} color="#F2DF74" />
+                    <Crown size={28} color="var(--st-maroon)" />
                     <div>
-                      <div style={{ fontSize: '0.8rem', color: '#F2DF74', fontWeight: 700 }}>
+                      <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-maroon)', fontWeight: 700 }}>
                         Monthly Champion ({selectedMonthLabel} {selectedYear})
                       </div>
-                      <div style={{ fontSize: '1.2rem', color: '#FFF', fontWeight: 700 }}>
+                      <div style={{ fontSize: 'var(--fs-lg)', color: 'var(--st-text)', fontWeight: 700 }}>
                         {monthlyAnalytics.monthlyChampion.displayName}
                       </div>
-                      <div style={{ fontSize: '0.85rem', color: '#94A3B8' }}>
-                        Points: <strong style={{ color: '#10B981' }}>{monthlyAnalytics.monthlyChampion.points} pts</strong> ({monthlyAnalytics.monthlyChampion.email})
+                      <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--st-text-3)' }}>
+                        Points: <strong style={{ color: 'var(--st-ok)' }}>{monthlyAnalytics.monthlyChampion.points} pts</strong> ({monthlyAnalytics.monthlyChampion.email})
                       </div>
                     </div>
                   </div>
                 ) : (
-                  <div style={{ color: '#94A3B8', fontSize: '0.9rem', fontStyle: 'italic' }}>
+                  <div style={{ color: 'var(--st-text-3)', fontSize: 'var(--fs-sm)', fontStyle: 'italic' }}>
                     No Monthly Champion declared for {selectedMonthLabel} {selectedYear}.
                   </div>
                 )}
@@ -428,7 +428,7 @@ export const AnalyticsPage: React.FC = () => {
                 {/* Top Performers Table */}
                 {(monthlyAnalytics.topPerformers || []).length > 0 && (
                   <div>
-                    <h5 style={{ fontSize: '1rem', color: '#FFF', marginBottom: 12 }}>
+                    <h5 style={{ fontSize: 'var(--fs-md)', color: 'var(--st-blue)', marginBottom: 12 }}>
                       Top Performers Leaderboard — {selectedMonthLabel} {selectedYear}
                     </h5>
                     <div className="table-container">
@@ -445,13 +445,13 @@ export const AnalyticsPage: React.FC = () => {
                           {monthlyAnalytics.topPerformers?.map((tp, idx) => (
                             <tr key={tp.memberId}>
                               <td style={{ fontWeight: 800 }}>
-                                {idx === 0 && <Crown size={16} color="#F2DF74" style={{ marginRight: 4 }} />}
-                                {idx === 1 && <Medal size={16} color="#A9B2B1" style={{ marginRight: 4 }} />}
+                                {idx === 0 && <Crown size={16} color="var(--st-maroon)" style={{ marginRight: 4 }} />}
+                                {idx === 1 && <Medal size={16} color="var(--st-gray)" style={{ marginRight: 4 }} />}
                                 #{tp.rank || idx + 1}
                               </td>
-                              <td style={{ fontWeight: 600, color: '#F2DF74' }}>{tp.displayName}</td>
-                              <td style={{ color: '#60A5FA', fontSize: '0.85rem' }}>{tp.email || '-'}</td>
-                              <td style={{ fontWeight: 800, color: '#10B981' }}>{tp.points} pts</td>
+                              <td style={{ fontWeight: 600, color: 'var(--st-maroon)' }}>{tp.displayName}</td>
+                              <td style={{ color: 'var(--st-blue-hi)', fontSize: 'var(--fs-sm)' }}>{tp.email || '-'}</td>
+                              <td style={{ fontWeight: 800, color: 'var(--st-ok)' }}>{tp.points} pts</td>
                             </tr>
                           ))}
                         </tbody>
@@ -461,7 +461,7 @@ export const AnalyticsPage: React.FC = () => {
                 )}
               </div>
             ) : (
-              <div style={{ color: '#64748B', textAlign: 'center', padding: 28 }}>
+              <div style={{ color: 'var(--st-text-3)', textAlign: 'center', padding: 28 }}>
                 No analytics recorded for {selectedMonthLabel} {selectedYear} yet.
               </div>
             )}

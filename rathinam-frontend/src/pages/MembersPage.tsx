@@ -3,6 +3,7 @@ import { AppLayout } from '../components/layout/AppLayout';
 import { memberApi } from '../api/memberApi';
 import { Member } from '../types';
 import { useAuth } from '../context/AuthContext';
+import { ExcomHero } from '../components/stage/ExcomHero';
 import { 
   Users, 
   GraduationCap, 
@@ -38,6 +39,17 @@ const ROLE_LABELS: Record<string, string> = {
   OFFICER: 'Officer',
   MEMBER: 'Member',
 };
+
+/** The committee named on the ExComm poster. */
+const EXCOM = [
+  { role: 'President', name: 'TM Pravin Lenin Naidu', tone: 'maroon' },
+  { role: 'VP Education', name: 'TM Dharsini', tone: 'blue' },
+  { role: 'VP Public Relations', name: 'TM Swaathy Sahaana', tone: 'sky' },
+  { role: 'VP Membership', name: 'TM Benita Biju', tone: 'maroon' },
+  { role: 'Secretary', name: 'TM Ashleenin Shamma', tone: 'blue' },
+  { role: 'Treasurer', name: 'TM Boomika', tone: 'yellow' },
+  { role: 'Sergeant at Arms', name: 'TM Kalvin Paul', tone: 'sky' },
+] as const;
 
 export const MembersPage: React.FC = () => {
   const { isOfficer } = useAuth();
@@ -166,85 +178,39 @@ export const MembersPage: React.FC = () => {
     <AppLayout fluid={true}>
       <div className="members-page-wrapper">
         
-        {/* ==================================================================
-            1. FULL-BLEED PANORAMIC HERO BANNER (BLENDED EXCOMM BACKGROUND)
-            ================================================================== */}
-        {/* ==================================================================
-            1. FULL-BLEED PANORAMIC HERO BANNER (BLENDED EXCOMM BACKGROUND & REAL HTML TEXT)
-            ================================================================== */}
-        <section className="members-hero-banner" aria-label="Rathinam Toastmasters Club ExComm Banner">
-          <div className="members-hero-inner">
-            
-            {/* Left Column: Heading, Subtitle, and Tag */}
-            <div className="members-hero-left">
-              <span className="members-hero-tag">MEMBERS</span>
-              <h1 className="members-hero-title">
-                People Make<br />Great Clubs
-              </h1>
-              <p className="members-hero-subtitle">
-                Meet our members — a community of learners, leaders and changemakers.
-              </p>
-              <div className="members-hero-accent-bar" />
+        <div className="members-stage-top">
+          <ExcomHero
+            kicker="Rathinam Toastmasters Club · Club No. 28679922 · District 230"
+            title={<>People make<br />great clubs</>}
+            subtitle="Meet our members: a community of learners, leaders and changemakers."
+            quote="“Better Speakers, A Better World”"
+          />
+
+          <section className="members-roster" aria-label="Meet the ExComm, July to December">
+            <figure className="members-poster">
+              <img src="/assets/excomm-banner.png" alt="Meet the ExComm, July to December: the Rathinam Toastmasters Club executive committee" />
+            </figure>
+            <div className="members-roster-list">
+              <h2>Meet the ExComm</h2>
+              <p className="members-roster-term">July to December</p>
+              <ul>
+                {EXCOM.map((o) => (
+                  <li key={o.role}>
+                    <span className="members-roster-role" data-tone={o.tone}>{o.role}</span>
+                    <span className="members-roster-name">{o.name}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-
-            {/* Center Column: Rathinam Club Metadata & The 7 Persons Image Cutout */}
-            <div className="members-hero-center">
-              <div className="members-hero-club-meta-block">
-                <h2 className="members-hero-club-name">RATHINAM TOASTMASTERS CLUB</h2>
-                <div className="members-hero-club-divider">
-                  <span className="gold-line" />
-                  <span className="gold-diamond">◆</span>
-                  <span className="gold-line" />
-                </div>
-                <div className="members-hero-club-tags">
-                  <span>CLUB NO: 28679922</span>
-                  <span className="sep">•</span>
-                  <span>AREA B3</span>
-                  <span className="sep">•</span>
-                  <span>DIVISION B</span>
-                  <span className="sep">•</span>
-                  <span>DISTRICT 230</span>
-                </div>
-              </div>
-
-              {/* ExComm Floating Title (Left of Persons) */}
-              <div className="members-hero-excomm-title-block">
-                <div className="excomm-badge-row">
-                  <span className="excomm-prefix">MEET THE</span>
-                  <span className="excomm-main">EXCOMM</span>
-                </div>
-                <span className="excomm-term">JULY - DECEMBER</span>
-              </div>
-
-              {/* The 7 Isolated Persons Cutout resting on the bottom baseline */}
-              <div className="members-hero-persons-stage">
-                <img 
-                  src="/assets/excomm-persons-clean.png" 
-                  alt="Rathinam Toastmasters Executive Committee - Pravin Lenin Naidu, Dharsini, Swaathy Sahaana, Benita Biju, Ashleenin Shamma, Boomika, Kalvin Paul" 
-                  className="members-hero-persons-cutout"
-                />
-              </div>
-            </div>
-
-            {/* Right Column: Inspirational Toastmasters Quote */}
-            <div className="members-hero-right">
-              <div className="members-hero-quote-card">
-                <p className="quote-main-text">“Better Speakers<br />A Better World”</p>
-                <div className="quote-author-line">
-                  <span className="author-dash">—</span> Toastmasters International
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </section>
+          </section>
+        </div>
 
         {/* ==================================================================
             2. INSPIRATIONAL QUOTE STRIP
             ================================================================== */}
         <div className="members-quote-strip">
           <div className="members-quote-strip-inner">
-            <Sparkles size={16} color="#77216F" />
+            <Sparkles size={16} color="var(--st-maroon)" />
             <span>
               “We learn best in moments of enjoyment.” — <strong>Dr. Ralph C. Smedley</strong>, Founder of Toastmasters International
             </span>
@@ -279,7 +245,7 @@ export const MembersPage: React.FC = () => {
           <div className="members-kpi-grid">
             {/* KPI 1 */}
             <div className="members-kpi-card">
-              <div className="members-kpi-icon-box" style={{ background: '#FDF2F8' }}>
+              <div className="members-kpi-icon-box" style={{ background: 'var(--st-rose-soft)' }}>
                 <Users size={24} color="#BE185D" />
               </div>
               <div className="members-kpi-info">
@@ -291,7 +257,7 @@ export const MembersPage: React.FC = () => {
 
             {/* KPI 2 */}
             <div className="members-kpi-card">
-              <div className="members-kpi-icon-box" style={{ background: '#F5F3FF' }}>
+              <div className="members-kpi-icon-box" style={{ background: 'var(--st-rose-soft)' }}>
                 <GraduationCap size={24} color="#7C3AED" />
               </div>
               <div className="members-kpi-info">
@@ -305,7 +271,7 @@ export const MembersPage: React.FC = () => {
 
             {/* KPI 3 */}
             <div className="members-kpi-card">
-              <div className="members-kpi-icon-box" style={{ background: '#ECFDF5' }}>
+              <div className="members-kpi-icon-box" style={{ background: '#dff5ea' }}>
                 <TrendingUp size={24} color="#059669" />
               </div>
               <div className="members-kpi-info">
@@ -319,7 +285,7 @@ export const MembersPage: React.FC = () => {
 
             {/* KPI 4 */}
             <div className="members-kpi-card">
-              <div className="members-kpi-icon-box" style={{ background: '#FFFBEB' }}>
+              <div className="members-kpi-icon-box" style={{ background: 'var(--st-yellow-soft)' }}>
                 <Trophy size={24} color="#D97706" />
               </div>
               <div className="members-kpi-info">
@@ -414,13 +380,13 @@ export const MembersPage: React.FC = () => {
                 <tbody>
                   {loading ? (
                     <tr>
-                      <td colSpan={8} style={{ textAlign: 'center', padding: '40px 20px', color: '#64748B' }}>
+                      <td colSpan={8} style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--st-text-3)' }}>
                         Loading members...
                       </td>
                     </tr>
                   ) : displayedMembers.length === 0 ? (
                     <tr>
-                      <td colSpan={8} style={{ textAlign: 'center', padding: '40px 20px', color: '#64748B' }}>
+                      <td colSpan={8} style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--st-text-3)' }}>
                         No members found matching your search and filter criteria.
                       </td>
                     </tr>
@@ -553,7 +519,7 @@ export const MembersPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  style={{ background: 'none', border: 'none', color: '#64748B', cursor: 'pointer' }}
+                  style={{ background: 'none', border: 'none', color: 'var(--st-text-3)', cursor: 'pointer' }}
                 >
                   <X size={20} />
                 </button>

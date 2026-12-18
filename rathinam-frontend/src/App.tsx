@@ -1,5 +1,5 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import React, { Suspense, lazy, useState } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { LoginPage } from './pages/LoginPage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -13,6 +13,25 @@ import { CertificatesPage } from './pages/CertificatesPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { AdminPage } from './pages/AdminPage';
 import { LoadingSpinner } from './components/common/LoadingSpinner';
+import { shouldShowWelcome } from './components/stage/welcomeSeen';
+import { Boundary } from './components/stage/Boundary';
+
+// The 3D scenes load on demand, so the login page and the rest of the app do not wait for the 3D library.
+const Welcome3D = lazy(() => import('./components/stage/Welcome3D'));
+const StageBackdrop = lazy(() => import('./components/stage/StageBackdrop'));
+
+/** The moving 3D background shows on every signed-in page, never on the login page. */
+const BackdropGate: React.FC = () => {
+  const { pathname } = useLocation();
+  if (pathname.startsWith('/login')) return null;
+  return (
+    <Boundary>
+      <Suspense fallback={null}>
+        <StageBackdrop />
+      </Suspense>
+    </Boundary>
+  );
+};
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { token, loading } = useAuth();
@@ -29,9 +48,19 @@ const OfficerRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => 
 };
 
 export const App: React.FC = () => {
+  // The 3D welcome plays first, then the login page (or the dashboard, for someone already signed in) appears.
+  const [welcome, setWelcome] = useState(shouldShowWelcome);
   return (
     <AuthProvider>
       <Router>
+        {welcome && (
+          <Boundary onError={() => setWelcome(false)}>
+            <Suspense fallback={<div style={{ position: 'fixed', inset: 0, background: '#d6edf9', zIndex: 9999 }} />}>
+              <Welcome3D onDone={() => setWelcome(false)} />
+            </Suspense>
+          </Boundary>
+        )}
+        <BackdropGate />
         <Routes>
           <Route path="/login" element={<LoginPage />} />
 
