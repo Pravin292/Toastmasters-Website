@@ -32,3 +32,7 @@ Thumbs.db
 
 # H2 Database files
 *.db
+
+# Build logs and classpath dumps
+backend-error.txt
+cp.txt

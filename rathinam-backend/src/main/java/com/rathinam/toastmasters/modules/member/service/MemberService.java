@@ -20,16 +20,22 @@ public class MemberService {
 
     private final MemberRepository memberRepository;
     private final MemberMapper memberMapper;
+    private final com.rathinam.toastmasters.modules.account.repository.AccountRepository accountRepository;
 
-    public MemberService(MemberRepository memberRepository, MemberMapper memberMapper) {
+    public MemberService(MemberRepository memberRepository, MemberMapper memberMapper,
+                         com.rathinam.toastmasters.modules.account.repository.AccountRepository accountRepository) {
         this.memberRepository = memberRepository;
         this.memberMapper = memberMapper;
+        this.accountRepository = accountRepository;
     }
 
     @Transactional(readOnly = true)
     public List<MemberResponse> getAllMembers() {
+        var roles = new java.util.HashMap<UUID, com.rathinam.toastmasters.modules.account.entity.AccountRole>();
+        accountRepository.findAll().forEach(a -> roles.put(a.getId(), a.getRole()));
         return memberRepository.findAll().stream()
             .map(memberMapper::toResponse)
+            .peek(r -> r.setAccountRole(r.getAccountId() == null ? null : roles.get(r.getAccountId())))
             .collect(Collectors.toList());
     }
 
@@ -49,24 +55,48 @@ public class MemberService {
     public MemberResponse getMemberById(UUID id) {
         MemberEntity entity = memberRepository.findById(id)
             .orElseThrow(() -> new MemberNotFoundException(id));
-        return memberMapper.toResponse(entity);
+        MemberResponse response = memberMapper.toResponse(entity);
+        if (entity.getAccountId() != null) {
+            accountRepository.findById(entity.getAccountId()).ifPresent(a -> response.setAccountRole(a.getRole()));
+        }
+        return response;
     }
 
     @Transactional
-    public MemberResponse updateMember(UUID id, UpdateMemberRequest request) {
+    public MemberResponse updateMember(UUID id, UpdateMemberRequest request, boolean officer) {
         MemberEntity entity = memberRepository.findById(id)
             .orElseThrow(() -> new MemberNotFoundException(id));
 
+        if (!officer) {
+            // Members can not change what they are allowed to do or who they sign in as.
+            request.setEmail(null);
+            request.setStatus(null);
+            request.setJoinDate(null);
+        }
+
+        String newEmail = null;
         if (request.getEmail() != null && !request.getEmail().trim().isEmpty()) {
-            String normalizedNewEmail = request.getEmail().trim().toLowerCase();
-            if (!normalizedNewEmail.equalsIgnoreCase(entity.getEmail()) &&
-                memberRepository.existsByEmailIgnoreCase(normalizedNewEmail)) {
-                throw new DuplicateEmailException(normalizedNewEmail);
+            newEmail = request.getEmail().trim().toLowerCase();
+            boolean changed = !newEmail.equalsIgnoreCase(entity.getEmail());
+            if (changed && (memberRepository.existsByEmailIgnoreCase(newEmail) || accountRepository.existsByEmail(newEmail))) {
+                throw new DuplicateEmailException(newEmail);
+            }
+            if (!changed) {
+                newEmail = null;
             }
         }
 
         memberMapper.updateEntityFromRequest(entity, request);
         MemberEntity updatedEntity = memberRepository.save(entity);
+
+        // The email is also the sign-in name, so the account follows the member.
+        if (newEmail != null && updatedEntity.getAccountId() != null) {
+            String email = newEmail;
+            accountRepository.findById(updatedEntity.getAccountId()).ifPresent(account -> {
+                account.setEmail(email);
+                accountRepository.save(account);
+            });
+        }
         return memberMapper.toResponse(updatedEntity);
     }
 }

@@ -42,6 +42,10 @@ public class MemberAchievementEntity extends BaseEntity {
     @Column(columnDefinition = "TEXT")
     private String reason;
 
+    /** For repeatable achievements earned per period, for example "2026-12"; null otherwise. */
+    @Column(name = "award_period", length = 7)
+    private String awardPeriod;
+
     public MemberAchievementEntity() {
     }
 
@@ -75,6 +79,14 @@ public class MemberAchievementEntity extends BaseEntity {
 
     public void setEarnedAt(OffsetDateTime earnedAt) {
         this.earnedAt = earnedAt;
+    }
+
+    public String getAwardPeriod() {
+        return awardPeriod;
+    }
+
+    public void setAwardPeriod(String awardPeriod) {
+        this.awardPeriod = awardPeriod;
     }
 
     public MeetingEntity getMeeting() {

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { AppLayout } from '../components/layout/AppLayout';
 import { memberApi } from '../api/memberApi';
 import { Member } from '../types';
@@ -22,7 +22,6 @@ interface DisplayMember {
   id: string;
   name: string;
   role: string;
-  pathway: string;
   speeches: number;
   attendance: string;
   status: 'Active' | 'Inactive' | 'Alumni';
@@ -33,13 +32,19 @@ interface DisplayMember {
 
 
 
+const ROLE_LABELS: Record<string, string> = {
+  ADMIN: 'Administrator',
+  PRESIDENT: 'President',
+  OFFICER: 'Officer',
+  MEMBER: 'Member',
+};
+
 export const MembersPage: React.FC = () => {
   const { isOfficer } = useAuth();
 
   const [activeTab, setActiveTab] = useState<'All Members' | 'Executive Committee' | 'Mentors' | 'Alumni'>('All Members');
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState('All');
-  const [pathwayFilter, setPathwayFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 5;
@@ -49,56 +54,50 @@ export const MembersPage: React.FC = () => {
   const [newFirstName, setNewFirstName] = useState('');
   const [newLastName, setNewLastName] = useState('');
   const [newEmail, setNewEmail] = useState('');
-  const [newPathway, setNewPathway] = useState('Dynamic Leadership');
   const [creating, setCreating] = useState(false);
 
   // Backend members list
   const [backendMembers, setBackendMembers] = useState<DisplayMember[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchLiveMembers = async () => {
-      setLoading(true);
-      try {
-        const res = await memberApi.getMembers();
-        if (res && res.length > 0) {
-          const mapped: DisplayMember[] = res.map((m: Member) => {
-            const role: string = m.email?.toLowerCase().includes('admin')
-              ? 'President'
-              : (m.email?.toLowerCase().includes('officer') ? 'VP Education' : 'Member');
-            const isExComm = role === 'President' || role.includes('VP') || role === 'Secretary' || role === 'Treasurer' || role === 'Sergeant At Arms';
-            const statusVal: DisplayMember['status'] = m.status?.toUpperCase() === 'ALUMNI'
-              ? 'Alumni'
-              : (m.status?.toUpperCase() === 'INACTIVE' ? 'Inactive' : 'Active');
-            const category: DisplayMember['category'] = statusVal === 'Alumni'
-              ? 'Alumni'
-              : (isExComm ? 'Executive Committee' : 'All Members');
-
-            return {
-              id: m.id,
-              name: m.displayName || `${m.firstName || ''} ${m.lastName || ''}`.trim() || m.email,
-              role,
-              pathway: 'Presentation Mastery',
-              speeches: 0,
-              attendance: '100%',
-              status: statusVal,
-              category,
-              avatarUrl: m.profilePictureUrl || undefined,
-            };
-          });
-          setBackendMembers(mapped);
-        } else {
-          setBackendMembers([]);
-        }
-      } catch (err) {
-        console.error('Failed to fetch members:', err);
-        setBackendMembers([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchLiveMembers();
+  const fetchLiveMembers = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [res, stats] = await Promise.all([memberApi.getMembers(), memberApi.getStats().catch(() => [])]);
+      const statsById = new Map(stats.map((st) => [st.memberId, st]));
+      const mapped: DisplayMember[] = (res ?? []).map((m: Member) => {
+        const role = ROLE_LABELS[m.accountRole ?? 'MEMBER'] ?? 'Member';
+        const isExComm = m.accountRole === 'ADMIN' || m.accountRole === 'PRESIDENT' || m.accountRole === 'OFFICER';
+        const statusVal: DisplayMember['status'] = m.status?.toUpperCase() === 'ALUMNI'
+          ? 'Alumni'
+          : (m.status?.toUpperCase() === 'INACTIVE' ? 'Inactive' : 'Active');
+        const category: DisplayMember['category'] = statusVal === 'Alumni'
+          ? 'Alumni'
+          : (isExComm ? 'Executive Committee' : 'All Members');
+        const st = statsById.get(m.id);
+        return {
+          id: m.id,
+          name: m.displayName || `${m.firstName || ''} ${m.lastName || ''}`.trim() || 'Member',
+          role,
+          speeches: st?.speechesGiven ?? 0,
+          attendance: st?.attendanceRate != null ? `${Math.round(st.attendanceRate)}%` : '—',
+          status: statusVal,
+          category,
+          avatarUrl: m.profilePictureUrl || undefined,
+        };
+      });
+      setBackendMembers(mapped);
+    } catch (err) {
+      console.error('Failed to fetch members:', err);
+      setBackendMembers([]);
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchLiveMembers();
+  }, [fetchLiveMembers]);
 
   // Real backend members list only (dummy data removed)
   const allMembersList = useMemo(() => {
@@ -123,19 +122,17 @@ export const MembersPage: React.FC = () => {
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const match = m.name.toLowerCase().includes(q) || 
-                      m.role.toLowerCase().includes(q) || 
-                      m.pathway.toLowerCase().includes(q);
+                      m.role.toLowerCase().includes(q);
         if (!match) return false;
       }
 
       // Dropdowns
       if (roleFilter !== 'All' && m.role !== roleFilter) return false;
-      if (pathwayFilter !== 'All' && m.pathway !== pathwayFilter) return false;
       if (statusFilter !== 'All' && m.status !== statusFilter) return false;
 
       return true;
     });
-  }, [allMembersList, activeTab, searchQuery, roleFilter, pathwayFilter, statusFilter]);
+  }, [allMembersList, activeTab, searchQuery, roleFilter, statusFilter]);
 
   // Pagination calculation
   const totalItems = filteredMembers.length;
@@ -153,18 +150,7 @@ export const MembersPage: React.FC = () => {
         joinDate: new Date().toISOString()
       });
 
-      // Append locally
-      const newMemberItem: DisplayMember = {
-        id: `custom-${Date.now()}`,
-        name: `${newFirstName} ${newLastName}`,
-        role: 'Member',
-        pathway: newPathway,
-        speeches: 0,
-        attendance: '100%',
-        status: 'Active',
-        category: 'All Members',
-      };
-      setBackendMembers((prev) => [newMemberItem, ...prev]);
+      await fetchLiveMembers();
       setIsAddModalOpen(false);
       setNewFirstName('');
       setNewLastName('');
@@ -355,7 +341,7 @@ export const MembersPage: React.FC = () => {
               <Search size={18} className="members-search-icon" />
               <input
                 type="text"
-                placeholder="Search members by name, role, or pathway..."
+                placeholder="Search members by name or role..."
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
@@ -377,31 +363,9 @@ export const MembersPage: React.FC = () => {
               >
                 <option value="All">All Roles</option>
                 <option value="Member">Member</option>
-                <option value="VP Education">VP Education</option>
+                <option value="Officer">Officer</option>
                 <option value="President">President</option>
-                <option value="VP PR">VP PR</option>
-                <option value="VP Membership">VP Membership</option>
-                <option value="Secretary">Secretary</option>
-                <option value="Treasurer">Treasurer</option>
-                <option value="Sergeant At Arms">Sergeant At Arms</option>
-                <option value="Mentor">Mentor</option>
-              </select>
-
-              <select
-                value={pathwayFilter}
-                onChange={(e) => {
-                  setPathwayFilter(e.target.value);
-                  setCurrentPage(1);
-                }}
-                className="members-select"
-              >
-                <option value="All">All Pathways</option>
-                <option value="Dynamic Leadership">Dynamic Leadership</option>
-                <option value="Engaging Relational">Engaging Relational</option>
-                <option value="Presentation Mastery">Presentation Mastery</option>
-                <option value="Motivational Strategies">Motivational Strategies</option>
-                <option value="Persuasive Influence">Persuasive Influence</option>
-                <option value="Visionary Communication">Visionary Communication</option>
+                <option value="Administrator">Administrator</option>
               </select>
 
               <select
@@ -441,7 +405,6 @@ export const MembersPage: React.FC = () => {
                     <th style={{ width: '40px' }}>#</th>
                     <th>Member</th>
                     <th>Role</th>
-                    <th>Pathway</th>
                     <th style={{ textAlign: 'center' }}>Speeches</th>
                     <th style={{ textAlign: 'center' }}>Attendance</th>
                     <th>Status</th>
@@ -502,9 +465,6 @@ export const MembersPage: React.FC = () => {
                               {m.role}
                             </span>
                           </td>
-
-                          {/* Pathway */}
-                          <td className="members-pathway-text">{m.pathway}</td>
 
                           {/* Speeches Completed */}
                           <td style={{ textAlign: 'center', fontWeight: 600 }}>{m.speeches}</td>
@@ -637,21 +597,6 @@ export const MembersPage: React.FC = () => {
                     />
                   </div>
 
-                  <div className="members-form-group">
-                    <label className="members-form-label">Pathway Track</label>
-                    <select
-                      value={newPathway}
-                      onChange={(e) => setNewPathway(e.target.value)}
-                      className="members-form-input"
-                    >
-                      <option value="Dynamic Leadership">Dynamic Leadership</option>
-                      <option value="Engaging Relational">Engaging Relational</option>
-                      <option value="Presentation Mastery">Presentation Mastery</option>
-                      <option value="Motivational Strategies">Motivational Strategies</option>
-                      <option value="Persuasive Influence">Persuasive Influence</option>
-                      <option value="Visionary Communication">Visionary Communication</option>
-                    </select>
-                  </div>
                 </div>
 
                 <div className="members-modal-footer">

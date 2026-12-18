@@ -56,7 +56,7 @@ class AiControllerTest {
     }
 
     @Test
-    @WithMockUser(roles = "MEMBER")
+    @WithMockUser(roles = "OFFICER")
     void generateMeetingSummary_Returns200OK() throws Exception {
         MeetingSummaryResponse response = new MeetingSummaryResponse();
         response.setMeetingId(meetingId);
@@ -77,7 +77,7 @@ class AiControllerTest {
     }
 
     @Test
-    @WithMockUser(roles = "MEMBER")
+    @WithMockUser(roles = "OFFICER")
     void generateMeetingSummary_MeetingNotFound_Returns404NotFound() throws Exception {
         when(summaryService.generateMeetingSummary(eq(meetingId), any()))
                 .thenThrow(new MeetingNotFoundException(meetingId));
@@ -88,7 +88,7 @@ class AiControllerTest {
     }
 
     @Test
-    @WithMockUser(roles = "MEMBER")
+    @WithMockUser(roles = "OFFICER")
     void generateMeetingSummary_AiUnavailable_Returns503ServiceUnavailable() throws Exception {
         when(summaryService.generateMeetingSummary(eq(meetingId), any()))
                 .thenThrow(new AiServiceUnavailableException("Gemini service unavailable."));
@@ -99,8 +99,8 @@ class AiControllerTest {
     }
 
     @Test
-    void generateMeetingSummary_Unauthenticated_Returns403Forbidden() throws Exception {
+    void generateMeetingSummary_Unauthenticated_Returns401Unauthorized() throws Exception {
         mockMvc.perform(post("/api/v1/ai/meetings/{meetingId}/summary", meetingId))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
     }
 }

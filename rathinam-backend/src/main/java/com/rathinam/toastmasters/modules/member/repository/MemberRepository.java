@@ -17,4 +17,6 @@ public interface MemberRepository extends JpaRepository<MemberEntity, UUID> {
     Optional<MemberEntity> findByEmailIgnoreCase(String email);
 
     long countByStatus(MemberStatus status);
+
+    Optional<MemberEntity> findByAccountId(UUID accountId);
 }

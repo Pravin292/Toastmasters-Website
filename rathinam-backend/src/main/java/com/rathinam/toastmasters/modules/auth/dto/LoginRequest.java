@@ -10,6 +10,7 @@ public class LoginRequest {
     private String email;
 
     @NotBlank(message = "Password is required")
+    @jakarta.validation.constraints.Size(max = 72, message = "Password is too long")
     private String password;
 
     public String getEmail() {

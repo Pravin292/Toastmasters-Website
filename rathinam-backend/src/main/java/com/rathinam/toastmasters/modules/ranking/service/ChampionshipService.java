@@ -24,10 +24,16 @@ public class ChampionshipService {
     public MonthlyRankingResponse getMonthlyChampionship(int year, int month) {
         MonthlyRankingResponse response = rankingService.getMonthlyRanking(year, month, PageRequest.of(0, 20));
         if (response.getChampion() != null) {
-            achievementEvaluationService.awardMonthlyChampionAchievement(
-                response.getChampion().getMemberId(),
-                "Monthly Champion for " + year + "-" + String.format("%02d", month)
-            );
+            try {
+                achievementEvaluationService.awardMonthlyChampionAchievement(
+                    response.getChampion().getMemberId(),
+                    "Monthly Champion for " + year + "-" + String.format("%02d", month),
+                    year + "-" + String.format("%02d", month)
+                );
+            } catch (org.springframework.dao.DataAccessException | org.springframework.transaction.TransactionException alreadyAwarded) {
+                // Two requests raced to award the same badge; the unique index kept it to one. Viewing the
+                // championship must still succeed.
+            }
         }
         return response;
     }

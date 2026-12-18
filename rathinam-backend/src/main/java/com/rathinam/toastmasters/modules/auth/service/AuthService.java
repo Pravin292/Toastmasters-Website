@@ -2,93 +2,149 @@ package com.rathinam.toastmasters.modules.auth.service;
 
 import com.rathinam.toastmasters.config.security.CustomUserDetails;
 import com.rathinam.toastmasters.config.security.JwtProvider;
+import com.rathinam.toastmasters.config.security.LoginAttemptService;
 import com.rathinam.toastmasters.modules.account.entity.AccountEntity;
 import com.rathinam.toastmasters.modules.account.entity.AccountRole;
 import com.rathinam.toastmasters.modules.account.repository.AccountRepository;
 import com.rathinam.toastmasters.modules.auth.dto.AuthResponse;
+import com.rathinam.toastmasters.modules.auth.dto.ChangePasswordRequest;
 import com.rathinam.toastmasters.modules.auth.dto.LoginRequest;
 import com.rathinam.toastmasters.modules.auth.dto.RegisterRequest;
+import com.rathinam.toastmasters.modules.auth.exception.AccountTemporarilyLockedException;
+import com.rathinam.toastmasters.modules.auth.exception.InvalidPasswordChangeException;
+import com.rathinam.toastmasters.modules.auth.exception.RegistrationClosedException;
 import com.rathinam.toastmasters.modules.member.entity.MemberEntity;
 import com.rathinam.toastmasters.modules.member.entity.MemberStatus;
 import com.rathinam.toastmasters.modules.member.exception.DuplicateEmailException;
 import com.rathinam.toastmasters.modules.member.repository.MemberRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.time.LocalDate;
 
 @Service
 public class AuthService {
+
+    private static final Logger log = LoggerFactory.getLogger(AuthService.class);
 
     private final AuthenticationManager authenticationManager;
     private final JwtProvider jwtProvider;
     private final AccountRepository accountRepository;
     private final MemberRepository memberRepository;
     private final PasswordEncoder passwordEncoder;
+    private final LoginAttemptService loginAttempts;
+    private final String inviteCode;
 
     public AuthService(AuthenticationManager authenticationManager,
                        JwtProvider jwtProvider,
                        AccountRepository accountRepository,
                        MemberRepository memberRepository,
-                       PasswordEncoder passwordEncoder) {
+                       PasswordEncoder passwordEncoder,
+                       LoginAttemptService loginAttempts,
+                       @Value("${app.registration.invite-code:}") String inviteCode) {
         this.authenticationManager = authenticationManager;
         this.jwtProvider = jwtProvider;
         this.accountRepository = accountRepository;
         this.memberRepository = memberRepository;
         this.passwordEncoder = passwordEncoder;
+        this.loginAttempts = loginAttempts;
+        this.inviteCode = inviteCode == null ? "" : inviteCode.trim();
     }
 
     public AuthResponse authenticateUser(LoginRequest loginRequest) {
-        Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                        loginRequest.getEmail(),
-                        loginRequest.getPassword()
-                )
-        );
-
-        SecurityContextHolder.getContext().setAuthentication(authentication);
-
-        String jwt = jwtProvider.generateToken(authentication);
-
+        String email = loginRequest.getEmail().trim().toLowerCase();
+        if (loginAttempts.isLocked(email)) {
+            throw new AccountTemporarilyLockedException(loginAttempts.lockMinutes());
+        }
+        Authentication authentication;
+        try {
+            authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(email, loginRequest.getPassword()));
+        } catch (RuntimeException ex) {
+            loginAttempts.recordFailure(email);
+            throw ex;
+        }
+        loginAttempts.recordSuccess(email);
         CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
-
-        return new AuthResponse(jwt, userDetails.getUsername(), userDetails.getAccount().getRole());
+        return new AuthResponse(jwtProvider.generateToken(authentication), userDetails.getUsername(),
+                userDetails.getAccount().getRole());
     }
 
     @Transactional
-    public AuthResponse registerUser(RegisterRequest registerRequest) {
-        String normalizedEmail = registerRequest.getEmail().trim().toLowerCase();
+    public AuthResponse registerUser(RegisterRequest request) {
+        requireValidInvite(request.getInviteCode());
 
-        if (accountRepository.existsByEmail(normalizedEmail) || memberRepository.existsByEmailIgnoreCase(normalizedEmail)) {
-            throw new DuplicateEmailException(normalizedEmail);
+        String email = request.getEmail().trim().toLowerCase();
+        // An officer may already have created this person's profile. Registering claims it instead of failing,
+        // but only while no account is linked to it yet.
+        MemberEntity existing = memberRepository.findByEmailIgnoreCase(email).orElse(null);
+        if (accountRepository.existsByEmail(email) || (existing != null && existing.getAccountId() != null)) {
+            throw new DuplicateEmailException(email);
         }
 
         AccountEntity account = new AccountEntity();
-        account.setEmail(normalizedEmail);
-        account.setPasswordHash(passwordEncoder.encode(registerRequest.getPassword()));
-        account.setRole(AccountRole.MEMBER);
+        account.setEmail(email);
+        account.setPasswordHash(passwordEncoder.encode(request.getPassword()));
+        account.setRole(AccountRole.MEMBER); // never taken from the request: new people are always plain members
         account.setEnabled(true);
-        AccountEntity savedAccount = accountRepository.save(account);
+        AccountEntity saved = accountRepository.save(account);
 
-        MemberEntity member = new MemberEntity();
-        member.setAccountId(savedAccount.getId());
-        member.setFirstName(registerRequest.getFirstName().trim());
-        member.setLastName(registerRequest.getLastName().trim());
-        member.setDisplayName(member.getFirstName() + " " + member.getLastName());
-        member.setEmail(normalizedEmail);
-        member.setPhoneNumber(registerRequest.getPhoneNumber());
-        member.setJoinDate(LocalDate.now());
-        member.setStatus(MemberStatus.ACTIVE);
-        memberRepository.save(member);
+        if (existing != null) {
+            existing.setAccountId(saved.getId());
+            memberRepository.save(existing);
+        } else {
+            MemberEntity member = new MemberEntity();
+            member.setAccountId(saved.getId());
+            member.setFirstName(request.getFirstName().trim());
+            member.setLastName(request.getLastName().trim());
+            member.setDisplayName(member.getFirstName() + " " + member.getLastName());
+            member.setEmail(email);
+            member.setPhoneNumber(request.getPhoneNumber());
+            member.setJoinDate(LocalDate.now());
+            member.setStatus(MemberStatus.ACTIVE);
+            memberRepository.save(member);
+        }
 
-        LoginRequest loginRequest = new LoginRequest();
-        loginRequest.setEmail(normalizedEmail);
-        loginRequest.setPassword(registerRequest.getPassword());
-        return authenticateUser(loginRequest);
+        LoginRequest login = new LoginRequest();
+        login.setEmail(email);
+        login.setPassword(request.getPassword());
+        return authenticateUser(login);
+    }
+
+    @Transactional
+    public void changePassword(String email, ChangePasswordRequest request) {
+        AccountEntity account = accountRepository.findByEmail(email.trim().toLowerCase())
+                .orElseThrow(() -> new BadCredentialsException("Unknown account"));
+        if (!passwordEncoder.matches(request.getCurrentPassword(), account.getPasswordHash())) {
+            loginAttempts.recordFailure(account.getEmail());
+            throw new InvalidPasswordChangeException("Your current password is not correct");
+        }
+        if (passwordEncoder.matches(request.getNewPassword(), account.getPasswordHash())) {
+            throw new InvalidPasswordChangeException("Choose a new password that is different from the current one");
+        }
+        account.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
+        accountRepository.save(account);
+        log.info("Password changed for account {}", account.getId());
+    }
+
+    private void requireValidInvite(String supplied) {
+        if (inviteCode.isEmpty() || supplied == null) {
+            throw new RegistrationClosedException();
+        }
+        boolean same = MessageDigest.isEqual(
+                inviteCode.getBytes(StandardCharsets.UTF_8), supplied.trim().getBytes(StandardCharsets.UTF_8));
+        if (!same) {
+            throw new RegistrationClosedException();
+        }
     }
 }

@@ -85,6 +85,16 @@ public class AchievementEvaluationService {
     }
 
     public void awardMonthlyChampionAchievement(UUID memberId, String reason) {
+        awardMonthlyChampionAchievement(memberId, reason, null);
+    }
+
+    /**
+     * Gives the Monthly Champion badge for one month. Runs in its own transaction so that, if two requests race to
+     * award the same month, the loser's duplicate-key error surfaces here (and is ignored by the caller) instead of
+     * breaking the page that triggered it.
+     */
+    @org.springframework.transaction.annotation.Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
+    public void awardMonthlyChampionAchievement(UUID memberId, String reason, String period) {
         MemberEntity member = memberRepository.findById(memberId).orElse(null);
         if (member == null) return;
 
@@ -92,15 +102,27 @@ public class AchievementEvaluationService {
                 .orElse(null);
         if (championDef == null || Boolean.FALSE.equals(championDef.getActive())) return;
 
-        awardAchievementIdempotently(member, championDef, null, reason != null ? reason : "Monthly Champion");
+        awardAchievementIdempotently(member, championDef, null, reason != null ? reason : "Monthly Champion", period);
     }
 
     private void awardAchievementIdempotently(MemberEntity member, AchievementDefinitionEntity def, UUID meetingId, String reason) {
+        awardAchievementIdempotently(member, def, meetingId, reason, null);
+    }
+
+    private void awardAchievementIdempotently(MemberEntity member, AchievementDefinitionEntity def, UUID meetingId, String reason, String period) {
+        boolean alreadyEarned = period != null
+                ? memberAchievementRepository.existsByMemberIdAndAchievementDefinitionIdAndAwardPeriod(member.getId(), def.getId(), period)
+                : !Boolean.TRUE.equals(def.getRepeatable())
+                        && memberAchievementRepository.existsByMemberIdAndAchievementDefinitionId(member.getId(), def.getId());
+        if (alreadyEarned) {
+            return;
+        }
         MemberAchievementEntity entity = new MemberAchievementEntity();
         entity.setMember(member);
         entity.setAchievementDefinition(def);
         entity.setEarnedAt(OffsetDateTime.now());
         entity.setReason(reason);
+        entity.setAwardPeriod(period);
 
         try {
             memberAchievementRepository.save(entity);

@@ -12,6 +12,7 @@ import java.util.UUID;
 @Repository
 public interface MemberAchievementRepository extends JpaRepository<MemberAchievementEntity, UUID> {
     boolean existsByMemberIdAndAchievementDefinitionId(UUID memberId, UUID achievementDefinitionId);
+    boolean existsByMemberIdAndAchievementDefinitionIdAndAwardPeriod(UUID memberId, UUID achievementDefinitionId, String awardPeriod);
     boolean existsByMemberIdAndAchievementDefinitionIdAndMeetingId(UUID memberId, UUID achievementDefinitionId, UUID meetingId);
     Optional<MemberAchievementEntity> findByMemberIdAndAchievementDefinitionId(UUID memberId, UUID achievementDefinitionId);
     List<MemberAchievementEntity> findByMemberId(UUID memberId);

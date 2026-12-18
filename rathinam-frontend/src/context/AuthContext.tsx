@@ -1,13 +1,13 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { AccountRole, AuthResponse } from '../types';
-import { authApi } from '../api/authApi';
+import { authApi, RegisterInput } from '../api/authApi';
 
 interface AuthContextType {
   user: AuthResponse | null;
   token: string | null;
   loading: boolean;
   login: (email: string, pass: string) => Promise<void>;
-  register: (data: { firstName: string; lastName: string; email: string; pass: string }) => Promise<void>;
+  register: (data: Omit<RegisterInput, 'password'> & { pass: string }) => Promise<void>;
   logout: () => void;
   hasRole: (roles: AccountRole[]) => boolean;
   isOfficer: boolean;
@@ -63,16 +63,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const register = async (data: { firstName: string; lastName: string; email: string; pass: string }) => {
+  const register = async (data: Omit<RegisterInput, 'password'> & { pass: string }) => {
     setLoading(true);
     try {
-      await authApi.register(data);
-      // Attempt login immediately after registration
-      try {
-        await login(data.email, data.pass);
-      } catch {
-        // If auto-login fails, state remains ready for manual sign in
-      }
+      // The server signs the new member in and returns a token, so there is no second login call.
+      const authRes = await authApi.register({ ...data, password: data.pass });
+      localStorage.setItem('auth_token', authRes.token);
+      setToken(authRes.token);
+      setUser(authRes);
     } finally {
       setLoading(false);
     }

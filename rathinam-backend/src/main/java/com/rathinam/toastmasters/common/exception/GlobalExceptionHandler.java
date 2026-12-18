@@ -217,5 +217,68 @@ public class GlobalExceptionHandler {
         ApiResponse<Void> response = ApiResponse.error("An unexpected internal error occurred. Please try again later.");
         return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
     }
-}
 
+    // ---- authentication, authorization and generic failures -------------------------------------------------
+
+    @ExceptionHandler({org.springframework.security.authentication.DisabledException.class,
+            org.springframework.security.core.userdetails.UsernameNotFoundException.class})
+    public ResponseEntity<ApiResponse<Void>> handleBadCredentials(RuntimeException ex) {
+        // One message for every cause, so the response does not reveal whether an email has an account.
+        return new ResponseEntity<>(ApiResponse.error("Invalid email or password"), HttpStatus.UNAUTHORIZED);
+    }
+
+    @ExceptionHandler(com.rathinam.toastmasters.modules.auth.exception.AccountTemporarilyLockedException.class)
+    public ResponseEntity<ApiResponse<Void>> handleLocked(
+            com.rathinam.toastmasters.modules.auth.exception.AccountTemporarilyLockedException ex) {
+        return new ResponseEntity<>(ApiResponse.error(ex.getMessage()), HttpStatus.TOO_MANY_REQUESTS);
+    }
+
+    @ExceptionHandler(com.rathinam.toastmasters.modules.auth.exception.RegistrationClosedException.class)
+    public ResponseEntity<ApiResponse<Void>> handleRegistrationClosed(
+            com.rathinam.toastmasters.modules.auth.exception.RegistrationClosedException ex) {
+        return new ResponseEntity<>(ApiResponse.error(ex.getMessage()), HttpStatus.FORBIDDEN);
+    }
+
+    @ExceptionHandler(com.rathinam.toastmasters.modules.auth.exception.InvalidPasswordChangeException.class)
+    public ResponseEntity<ApiResponse<Void>> handleInvalidPasswordChange(
+            com.rathinam.toastmasters.modules.auth.exception.InvalidPasswordChangeException ex) {
+        return new ResponseEntity<>(ApiResponse.error(ex.getMessage()), HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(com.rathinam.toastmasters.common.exception.TooManyRequestsException.class)
+    public ResponseEntity<ApiResponse<Void>> handleTooManyRequests(
+            com.rathinam.toastmasters.common.exception.TooManyRequestsException ex) {
+        return new ResponseEntity<>(ApiResponse.error(ex.getMessage()), HttpStatus.TOO_MANY_REQUESTS);
+    }
+
+    @ExceptionHandler(com.rathinam.toastmasters.common.exception.BusinessRuleException.class)
+    public ResponseEntity<ApiResponse<Void>> handleBusinessRule(
+            com.rathinam.toastmasters.common.exception.BusinessRuleException ex) {
+        return new ResponseEntity<>(ApiResponse.error(ex.getMessage()), HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler({org.springframework.http.converter.HttpMessageNotReadableException.class,
+            org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class,
+            org.springframework.web.bind.MissingServletRequestParameterException.class,
+            jakarta.validation.ConstraintViolationException.class})
+    public ResponseEntity<ApiResponse<Void>> handleBadRequest(Exception ex) {
+        return new ResponseEntity<>(ApiResponse.error("The request is malformed or contains an invalid value"), HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(org.springframework.web.HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ApiResponse<Void>> handleMethodNotAllowed(org.springframework.web.HttpRequestMethodNotSupportedException ex) {
+        return new ResponseEntity<>(ApiResponse.error("This method is not supported for this endpoint"), HttpStatus.METHOD_NOT_ALLOWED);
+    }
+
+    @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)
+    public ResponseEntity<ApiResponse<Void>> handleNoResource(org.springframework.web.servlet.resource.NoResourceFoundException ex) {
+        return new ResponseEntity<>(ApiResponse.error("Resource not found"), HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+    public ResponseEntity<ApiResponse<Void>> handleDataIntegrity(org.springframework.dao.DataIntegrityViolationException ex) {
+        log.warn("Data integrity violation: {}", ex.getMostSpecificCause().getMessage());
+        return new ResponseEntity<>(ApiResponse.error("This change conflicts with existing data"), HttpStatus.CONFLICT);
+    }
+
+}

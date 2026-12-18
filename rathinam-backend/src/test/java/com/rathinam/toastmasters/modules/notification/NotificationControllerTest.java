@@ -142,8 +142,8 @@ class NotificationControllerTest {
     }
 
     @Test
-    void getNotifications_Unauthenticated_Returns403Forbidden() throws Exception {
+    void getNotifications_Unauthenticated_Returns401Unauthorized() throws Exception {
         mockMvc.perform(get("/api/v1/notifications"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
     }
 }

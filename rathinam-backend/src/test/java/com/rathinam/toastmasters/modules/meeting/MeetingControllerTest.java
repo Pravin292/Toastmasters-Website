@@ -79,7 +79,7 @@ class MeetingControllerTest {
     }
 
     @Test
-    @WithMockUser
+    @WithMockUser(roles = "OFFICER")
     void createMeeting_WithValidRequest_Returns201Created() throws Exception {
         CreateMeetingRequest request = new CreateMeetingRequest(101, OffsetDateTime.parse("2026-09-01T18:00:00+05:30"), MeetingType.REGULAR);
         request.setTheme("Embracing Change");
@@ -97,7 +97,7 @@ class MeetingControllerTest {
     }
 
     @Test
-    @WithMockUser
+    @WithMockUser(roles = "OFFICER")
     void createMeeting_WithInvalidRequest_Returns400BadRequest() throws Exception {
         CreateMeetingRequest invalidRequest = new CreateMeetingRequest(null, null, null);
 
@@ -110,7 +110,7 @@ class MeetingControllerTest {
     }
 
     @Test
-    @WithMockUser
+    @WithMockUser(roles = "OFFICER")
     void createMeeting_WithDuplicateNumber_Returns409Conflict() throws Exception {
         CreateMeetingRequest request = new CreateMeetingRequest(101, OffsetDateTime.parse("2026-09-01T18:00:00+05:30"), MeetingType.REGULAR);
 
@@ -126,7 +126,7 @@ class MeetingControllerTest {
     }
 
     @Test
-    @WithMockUser
+    @WithMockUser(roles = "OFFICER")
     void getMeetingById_WhenExists_Returns200OK() throws Exception {
         when(meetingService.getMeetingById(meetingId)).thenReturn(meetingResponse);
 
@@ -138,7 +138,7 @@ class MeetingControllerTest {
     }
 
     @Test
-    @WithMockUser
+    @WithMockUser(roles = "OFFICER")
     void getMeetingById_WhenDoesNotExist_Returns404NotFound() throws Exception {
         UUID unknownId = UUID.randomUUID();
         when(meetingService.getMeetingById(unknownId)).thenThrow(new MeetingNotFoundException(unknownId));
@@ -150,7 +150,7 @@ class MeetingControllerTest {
     }
 
     @Test
-    @WithMockUser
+    @WithMockUser(roles = "OFFICER")
     void getMeetings_Paginated_Returns200OK() throws Exception {
         when(meetingService.getMeetings(any(Pageable.class))).thenReturn(new PageImpl<>(List.of(meetingResponse)));
 
@@ -161,7 +161,7 @@ class MeetingControllerTest {
     }
 
     @Test
-    @WithMockUser
+    @WithMockUser(roles = "OFFICER")
     void updateMeeting_WithValidRequest_Returns200OK() throws Exception {
         UpdateMeetingRequest updateRequest = new UpdateMeetingRequest();
         updateRequest.setTheme("Updated Theme");
@@ -178,8 +178,8 @@ class MeetingControllerTest {
     }
 
     @Test
-    void getMeetingById_WithoutAuthentication_Returns403Forbidden() throws Exception {
+    void getMeetingById_WithoutAuthentication_Returns401Unauthorized() throws Exception {
         mockMvc.perform(get("/api/v1/meetings/{id}", meetingId))
-            .andExpect(status().isForbidden());
+            .andExpect(status().isUnauthorized());
     }
 }

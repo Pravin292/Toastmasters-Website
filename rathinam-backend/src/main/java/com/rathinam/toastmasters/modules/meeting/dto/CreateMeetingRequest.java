@@ -32,6 +32,8 @@ public class CreateMeetingRequest {
 
     @Size(max = 500, message = "Meeting URL must not exceed 500 characters")
     @jakarta.validation.constraints.Pattern(regexp = "^(https?://.*)?$", message = "Meeting URL must start with http:// or https://")
+    @jakarta.validation.constraints.Pattern(regexp = "^$|^https?://[^\\s<>\"']+$", message = "Must be an http or https link")
+    @jakarta.validation.constraints.Size(max = 500, message = "Link must not exceed 500 characters")
     private String meetingUrl;
 
     private String description;

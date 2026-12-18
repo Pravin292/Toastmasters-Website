@@ -152,8 +152,8 @@ class MeetingRoleAssignmentControllerTest {
     }
 
     @Test
-    void getMeetingRoleAssignments_WithoutAuthentication_Returns403Forbidden() throws Exception {
+    void getMeetingRoleAssignments_WithoutAuthentication_Returns401Unauthorized() throws Exception {
         mockMvc.perform(get("/api/v1/meetings/{meetingId}/roles", meetingId))
-            .andExpect(status().isForbidden());
+            .andExpect(status().isUnauthorized());
     }
 }

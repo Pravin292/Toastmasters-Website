@@ -103,7 +103,7 @@ class MemberAchievementControllerTest {
     }
 
     @Test
-    @WithMockUser(roles = "MEMBER")
+    @WithMockUser(roles = "OFFICER")
     void evaluateMemberAchievements_Returns200OK() throws Exception {
         doNothing().when(evaluationService).evaluateMemberAchievements(memberId);
 

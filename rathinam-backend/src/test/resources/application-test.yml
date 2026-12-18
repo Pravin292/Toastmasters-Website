@@ -1,8 +1,10 @@
+# Test profile. The unit and controller tests mock their services; the integration tests (*IT) use the
+# real database from scripts/dev-db.sh (TEST_DB_* in .local/dev.env) and skip themselves if it is unreachable.
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/rathinam_test_db
-    username: postgres
-    password: postgres
+    url: ${TEST_DB_URL:jdbc:postgresql://127.0.0.1:5433/rathinam_test}
+    username: ${TEST_DB_USERNAME:rathinam_admin}
+    password: ${TEST_DB_PASSWORD:unset}
     driver-class-name: org.postgresql.Driver
   jpa:
     database-platform: org.hibernate.dialect.PostgreSQLDialect
@@ -13,8 +15,18 @@ spring:
     enabled: false
 
 jwt:
-  secret: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
-  expirationMs: 86400000
+  # A fixed key that exists only for tests and protects nothing.
+  secret: test-only-signing-key-0123456789-abcdefghij-0123456789
+  expirationMs: 3600000
+
+app:
+  registration:
+    invite-code: test-invite
+  security:
+    login-max-failures: 3
+    login-lock-minutes: 15
+    ip-requests-per-minute: 1000
+    ai-requests-per-minute: 3
 
 ai:
   provider: gemini
@@ -22,4 +34,3 @@ ai:
     api-key: test-gemini-key
     model: gemini-1.5-flash
     timeout-seconds: 5
-

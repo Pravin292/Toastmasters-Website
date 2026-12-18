@@ -35,6 +35,9 @@ class MemberServiceTest {
     @Mock
     private MemberRepository memberRepository;
 
+    @Mock
+    private com.rathinam.toastmasters.modules.account.repository.AccountRepository accountRepository;
+
     @Spy
     private MemberMapper memberMapper;
 
@@ -126,7 +129,7 @@ class MemberServiceTest {
         when(memberRepository.findById(memberId)).thenReturn(Optional.of(memberEntity));
         when(memberRepository.save(any(MemberEntity.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        MemberResponse response = memberService.updateMember(memberId, updateRequest);
+        MemberResponse response = memberService.updateMember(memberId, updateRequest, true);
 
         assertNotNull(response);
         assertEquals("Janet", response.getFirstName());
@@ -144,9 +147,66 @@ class MemberServiceTest {
         when(memberRepository.findById(memberId)).thenReturn(Optional.of(memberEntity));
         when(memberRepository.existsByEmailIgnoreCase("existing@example.com")).thenReturn(true);
 
-        assertThrows(DuplicateEmailException.class, () -> memberService.updateMember(memberId, updateRequest));
+        assertThrows(DuplicateEmailException.class, () -> memberService.updateMember(memberId, updateRequest, true));
 
         verify(memberRepository).findById(memberId);
         verify(memberRepository).existsByEmailIgnoreCase("existing@example.com");
+    }
+
+    @Test
+    void updateMember_ByAMember_CannotChangeStatusEmailOrJoinDate() {
+        memberEntity.setEmail("jane.doe@example.com");
+        memberEntity.setStatus(com.rathinam.toastmasters.modules.member.entity.MemberStatus.ACTIVE);
+        LocalDate originalJoinDate = memberEntity.getJoinDate();
+
+        UpdateMemberRequest request = new UpdateMemberRequest();
+        request.setBio("My bio");
+        request.setStatus(com.rathinam.toastmasters.modules.member.entity.MemberStatus.INACTIVE);
+        request.setEmail("someone.else@example.com");
+        request.setJoinDate(LocalDate.of(2000, 1, 1));
+
+        when(memberRepository.findById(memberId)).thenReturn(Optional.of(memberEntity));
+        when(memberRepository.save(any(MemberEntity.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        MemberResponse response = memberService.updateMember(memberId, request, false);
+
+        assertEquals("My bio", response.getBio());
+        assertEquals(com.rathinam.toastmasters.modules.member.entity.MemberStatus.ACTIVE, response.getStatus());
+        assertEquals("jane.doe@example.com", response.getEmail());
+        assertEquals(originalJoinDate, response.getJoinDate());
+    }
+
+    @Test
+    void updateMember_ByAnOfficer_ChangingEmail_AlsoMovesTheSignInAccount() {
+        UUID accountId = UUID.randomUUID();
+        memberEntity.setEmail("jane.doe@example.com");
+        memberEntity.setAccountId(accountId);
+        com.rathinam.toastmasters.modules.account.entity.AccountEntity account = new com.rathinam.toastmasters.modules.account.entity.AccountEntity();
+        account.setEmail("jane.doe@example.com");
+
+        UpdateMemberRequest request = new UpdateMemberRequest();
+        request.setEmail("Jane.New@Example.com");
+
+        when(memberRepository.findById(memberId)).thenReturn(Optional.of(memberEntity));
+        when(memberRepository.save(any(MemberEntity.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(accountRepository.findById(accountId)).thenReturn(Optional.of(account));
+
+        memberService.updateMember(memberId, request, true);
+
+        assertEquals("jane.new@example.com", account.getEmail());
+        verify(accountRepository).save(account);
+    }
+
+    @Test
+    void updateMember_EmailAlreadyUsedByAnAccount_ThrowsDuplicateEmail() {
+        memberEntity.setEmail("jane.doe@example.com");
+        UpdateMemberRequest request = new UpdateMemberRequest();
+        request.setEmail("taken@example.com");
+
+        when(memberRepository.findById(memberId)).thenReturn(Optional.of(memberEntity));
+        when(memberRepository.existsByEmailIgnoreCase("taken@example.com")).thenReturn(false);
+        when(accountRepository.existsByEmail("taken@example.com")).thenReturn(true);
+
+        assertThrows(DuplicateEmailException.class, () -> memberService.updateMember(memberId, request, true));
     }
 }

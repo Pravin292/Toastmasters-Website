@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
+import { ChangePasswordModal } from './ChangePasswordModal';
 import { useAuth } from '../../context/AuthContext';
 import { notificationApi } from '../../api/notificationApi';
 import { Notification } from '../../types';
@@ -27,6 +28,7 @@ import '../../styles/GlobalNavbar.css';
 
 export const GlobalNavbar: React.FC = () => {
   const { user, isOfficer, logout } = useAuth();
+  const [changePasswordOpen, setChangePasswordOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -115,6 +117,7 @@ export const GlobalNavbar: React.FC = () => {
   ];
 
   return (
+    <>
     <header className="tm-navbar-header">
       <div className="tm-navbar-inner">
         {/* Brand Logo & Tagline */}
@@ -173,6 +176,15 @@ export const GlobalNavbar: React.FC = () => {
                   <Award size={16} />
                   <span>Certificates & Awards</span>
                 </NavLink>
+
+                <button
+                  type="button"
+                  className="tm-dropdown-item"
+                  onClick={() => { setProfileDropdownOpen(false); setChangePasswordOpen(true); }}
+                >
+                  <ShieldCheck size={16} />
+                  <span>Change password</span>
+                </button>
 
                 {isOfficer && (
                   <NavLink 
@@ -307,6 +319,15 @@ export const GlobalNavbar: React.FC = () => {
                   <span>My Achievements</span>
                 </NavLink>
 
+                <button
+                  type="button"
+                  className="tm-dropdown-item"
+                  onClick={() => { setProfileDropdownOpen(false); setChangePasswordOpen(true); }}
+                >
+                  <ShieldCheck size={16} />
+                  <span>Change password</span>
+                </button>
+
                 {isOfficer && (
                   <NavLink 
                     to="/admin" 
@@ -399,5 +420,7 @@ export const GlobalNavbar: React.FC = () => {
         </div>
       )}
     </header>
+    <ChangePasswordModal isOpen={changePasswordOpen} onClose={() => setChangePasswordOpen(false)} />
+    </>
   );
 };

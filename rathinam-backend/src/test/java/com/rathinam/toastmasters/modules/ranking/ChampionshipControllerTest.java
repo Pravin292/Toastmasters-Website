@@ -79,8 +79,8 @@ class ChampionshipControllerTest {
     }
 
     @Test
-    void getCurrentMonthlyChampionship_Unauthenticated_Returns403Forbidden() throws Exception {
+    void getCurrentMonthlyChampionship_Unauthenticated_Returns401Unauthorized() throws Exception {
         mockMvc.perform(get("/api/v1/championships/monthly/current"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
     }
 }

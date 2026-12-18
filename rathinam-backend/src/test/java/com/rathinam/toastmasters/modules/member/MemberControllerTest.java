@@ -32,6 +32,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+@org.springframework.test.context.ActiveProfiles("test")
 @SpringBootTest(properties = {"management.health.db.enabled=false", "spring.jpa.hibernate.ddl-auto=none"})
 @AutoConfigureMockMvc
 class MemberControllerTest {
@@ -70,7 +71,7 @@ class MemberControllerTest {
     }
 
     @Test
-    @WithMockUser
+    @WithMockUser(roles = "OFFICER")
     void createMember_WithValidRequest_Returns201Created() throws Exception {
         CreateMemberRequest request = new CreateMemberRequest("John", "Doe", "john.doe@example.com", LocalDate.of(2026, 1, 1));
         when(memberService.createMember(any(CreateMemberRequest.class))).thenReturn(memberResponse);
@@ -86,7 +87,7 @@ class MemberControllerTest {
     }
 
     @Test
-    @WithMockUser
+    @WithMockUser(roles = "OFFICER")
     void createMember_WithInvalidRequest_Returns400BadRequest() throws Exception {
         CreateMemberRequest invalidRequest = new CreateMemberRequest("", "", "invalid-email", null);
 
@@ -101,7 +102,7 @@ class MemberControllerTest {
     }
 
     @Test
-    @WithMockUser
+    @WithMockUser(roles = "OFFICER")
     void createMember_WithDuplicateEmail_Returns409Conflict() throws Exception {
         CreateMemberRequest request = new CreateMemberRequest("John", "Doe", "duplicate@example.com", LocalDate.of(2026, 1, 1));
         when(memberService.createMember(any(CreateMemberRequest.class)))
@@ -116,7 +117,7 @@ class MemberControllerTest {
     }
 
     @Test
-    @WithMockUser
+    @WithMockUser(roles = "OFFICER")
     void getMemberById_WhenMemberExists_Returns200OK() throws Exception {
         when(memberService.getMemberById(memberId)).thenReturn(memberResponse);
 
@@ -128,7 +129,7 @@ class MemberControllerTest {
     }
 
     @Test
-    @WithMockUser
+    @WithMockUser(roles = "OFFICER")
     void getMemberById_WhenMemberDoesNotExist_Returns404NotFound() throws Exception {
         UUID unknownId = UUID.randomUUID();
         when(memberService.getMemberById(unknownId)).thenThrow(new MemberNotFoundException(unknownId));
@@ -140,13 +141,14 @@ class MemberControllerTest {
     }
 
     @Test
-    @WithMockUser
+    @WithMockUser(roles = "OFFICER")
     void updateMember_WithValidRequest_Returns200OK() throws Exception {
         UpdateMemberRequest updateRequest = new UpdateMemberRequest();
         updateRequest.setFirstName("Johnny");
 
         memberResponse.setFirstName("Johnny");
-        when(memberService.updateMember(eq(memberId), any(UpdateMemberRequest.class))).thenReturn(memberResponse);
+        when(memberService.getMemberById(memberId)).thenReturn(memberResponse);
+        when(memberService.updateMember(eq(memberId), any(UpdateMemberRequest.class), eq(true))).thenReturn(memberResponse);
 
         mockMvc.perform(patch("/api/v1/members/{id}", memberId)
                 .contentType(MediaType.APPLICATION_JSON)

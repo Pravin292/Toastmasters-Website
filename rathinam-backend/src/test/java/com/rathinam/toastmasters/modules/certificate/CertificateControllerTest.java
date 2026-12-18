@@ -89,7 +89,7 @@ class CertificateControllerTest {
     }
 
     @Test
-    @WithMockUser(roles = "MEMBER")
+    @WithMockUser(roles = "OFFICER")
     void getMemberCertificates_Returns200OK() throws Exception {
         CertificateResponse response = new CertificateResponse();
         response.setId(certificateId);

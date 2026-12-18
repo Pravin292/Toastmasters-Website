@@ -10,6 +10,7 @@ export interface AuthResponse {
 }
 
 export interface Member {
+  accountRole?: AccountRole | null;
   id: string;
   accountId?: string;
   firstName: string;
@@ -294,4 +295,22 @@ export interface ApiResponse<T> {
   data: T;
   message?: string;
   timestamp?: string;
+}
+
+export interface AccountSummary {
+  id: string;
+  email: string;
+  role: AccountRole;
+  enabled: boolean;
+  memberId: string | null;
+  displayName: string | null;
+  createdAt: string | null;
+}
+
+export interface MemberStats {
+  memberId: string;
+  meetingsAttended: number;
+  meetingsRecorded: number;
+  attendanceRate: number | null;
+  speechesGiven: number;
 }

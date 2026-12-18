@@ -1,62 +1,70 @@
 package com.rathinam.toastmasters.config.security;
 
 import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.MalformedJwtException;
-import io.jsonwebtoken.UnsupportedJwtException;
 import io.jsonwebtoken.security.Keys;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
 @Component
 public class JwtProvider {
 
+    private static final Logger log = LoggerFactory.getLogger(JwtProvider.class);
+    static final String ISSUER = "rathinam-toastmasters";
+    private static final int MIN_SECRET_BYTES = 32;
+
     private final SecretKey key;
     private final long expirationMs;
 
-    public JwtProvider(@Value("${jwt.secret}") String secret,
+    public JwtProvider(@Value("${jwt.secret:}") String secret,
                        @Value("${jwt.expirationMs}") long expirationMs) {
-        this.key = Keys.hmacShaKeyFor(secret.getBytes());
+        byte[] bytes = secret == null ? new byte[0] : secret.getBytes(StandardCharsets.UTF_8);
+        if (bytes.length < MIN_SECRET_BYTES) {
+            throw new IllegalStateException(
+                    "JWT_SECRET is missing or shorter than " + MIN_SECRET_BYTES + " bytes. "
+                            + "Generate one with: openssl rand -hex 32");
+        }
+        this.key = Keys.hmacShaKeyFor(bytes);
         this.expirationMs = expirationMs;
     }
 
     public String generateToken(Authentication authentication) {
-        CustomUserDetails userPrincipal = (CustomUserDetails) authentication.getPrincipal();
-
+        CustomUserDetails principal = (CustomUserDetails) authentication.getPrincipal();
         Date now = new Date();
-        Date expiryDate = new Date(now.getTime() + expirationMs);
-
         return Jwts.builder()
-                .subject(userPrincipal.getUsername())
-                .claim("role", userPrincipal.getAuthorities().iterator().next().getAuthority())
+                .issuer(ISSUER)
+                .subject(principal.getUsername())
+                .claim("role", principal.getAuthorities().iterator().next().getAuthority())
                 .issuedAt(now)
-                .expiration(expiryDate)
+                .expiration(new Date(now.getTime() + expirationMs))
                 .signWith(key)
                 .compact();
     }
 
     public String getEmailFromToken(String token) {
-        Claims claims = Jwts.parser()
-                .verifyWith(key)
-                .build()
-                .parseSignedClaims(token)
-                .getPayload();
-
-        return claims.getSubject();
+        return parse(token).getSubject();
     }
 
-    public boolean validateToken(String authToken) {
+    /** True only for a correctly signed, unexpired token issued by this application. */
+    public boolean validateToken(String token) {
         try {
-            Jwts.parser().verifyWith(key).build().parseSignedClaims(authToken);
+            parse(token);
             return true;
-        } catch (MalformedJwtException | ExpiredJwtException | UnsupportedJwtException | IllegalArgumentException ex) {
-            // Token is invalid
+        } catch (JwtException | IllegalArgumentException ex) {
+            log.debug("Rejected token: {}", ex.getClass().getSimpleName());
+            return false;
         }
-        return false;
+    }
+
+    private Claims parse(String token) {
+        return Jwts.parser().verifyWith(key).requireIssuer(ISSUER).build().parseSignedClaims(token).getPayload();
     }
 }

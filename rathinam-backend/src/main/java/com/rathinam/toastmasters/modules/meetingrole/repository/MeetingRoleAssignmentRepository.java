@@ -4,7 +4,7 @@ import com.rathinam.toastmasters.modules.meetingrole.entity.MeetingRoleAssignmen
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -19,5 +19,5 @@ public interface MeetingRoleAssignmentRepository extends JpaRepository<MeetingRo
     List<MeetingRoleAssignmentEntity> findByMemberId(UUID memberId);
     long countByMemberId(UUID memberId);
     long countByMeetingId(UUID meetingId);
-    long countByMemberIdAndMeetingMeetingStartBetween(UUID memberId, LocalDateTime start, LocalDateTime end);
+    long countByMemberIdAndMeetingMeetingStartBetween(UUID memberId, OffsetDateTime start, OffsetDateTime end);
 }

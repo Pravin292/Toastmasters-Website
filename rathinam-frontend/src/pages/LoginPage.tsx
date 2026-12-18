@@ -33,6 +33,8 @@ export const LoginPage: React.FC = () => {
   const [lastName, setLastName] = useState('');
   const [signUpEmail, setSignUpEmail] = useState('');
   const [signUpPassword, setSignUpPassword] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [inviteCode, setInviteCode] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showSignUpPassword, setShowSignUpPassword] = useState(false);
   const [signUpError, setSignUpError] = useState<string | null>(null);
@@ -118,7 +120,9 @@ export const LoginPage: React.FC = () => {
         firstName,
         lastName,
         email: signUpEmail,
-        pass: signUpPassword
+        pass: signUpPassword,
+        phoneNumber: phoneNumber.trim(),
+        inviteCode: inviteCode.trim()
       });
       setSignUpSuccess(true);
       setTimeout(() => {
@@ -340,6 +344,41 @@ export const LoginPage: React.FC = () => {
                       disabled={isSubmittingSignUp || signUpSuccess}
                     />
                     <Mail size={18} className="auth-input-icon" />
+                  </div>
+                </div>
+
+                <div className="auth-form-row">
+                  <div className="auth-field-group">
+                    <label className="auth-field-label" htmlFor="signup-phone">Phone (optional)</label>
+                    <div className="auth-input-relative">
+                      <input
+                        id="signup-phone"
+                        type="tel"
+                        autoComplete="tel"
+                        maxLength={20}
+                        className="auth-input"
+                        placeholder="+91 98765 43210"
+                        value={phoneNumber}
+                        onChange={(e) => setPhoneNumber(e.target.value)}
+                        disabled={isSubmittingSignUp || signUpSuccess}
+                      />
+                    </div>
+                  </div>
+                  <div className="auth-field-group">
+                    <label className="auth-field-label" htmlFor="signup-invite">Club invite code</label>
+                    <div className="auth-input-relative">
+                      <input
+                        id="signup-invite"
+                        type="text"
+                        required
+                        autoComplete="off"
+                        className="auth-input"
+                        placeholder="From a club officer"
+                        value={inviteCode}
+                        onChange={(e) => setInviteCode(e.target.value)}
+                        disabled={isSubmittingSignUp || signUpSuccess}
+                      />
+                    </div>
                   </div>
                 </div>
 

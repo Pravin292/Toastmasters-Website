@@ -37,6 +37,7 @@ public class CertificateController {
     }
 
     @GetMapping("/certificates/{id}")
+    @org.springframework.security.access.prepost.PostAuthorize("hasAnyRole('ADMIN', 'PRESIDENT', 'OFFICER') or @memberAccess.isSelf(returnObject.body.data.memberId, authentication)")
     public ResponseEntity<ApiResponse<CertificateResponse>> getCertificateById(
             @PathVariable UUID id) {
         CertificateResponse response = certificateService.getCertificateById(id);
@@ -44,6 +45,7 @@ public class CertificateController {
     }
 
     @GetMapping("/members/{memberId}/certificates")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PRESIDENT', 'OFFICER') or @memberAccess.isSelf(#memberId, authentication)")
     public ResponseEntity<ApiResponse<List<CertificateResponse>>> getMemberCertificates(
             @PathVariable UUID memberId) {
         List<CertificateResponse> response = certificateService.getMemberCertificates(memberId);

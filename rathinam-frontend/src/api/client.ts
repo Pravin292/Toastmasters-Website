@@ -1,37 +1,79 @@
 import { ApiResponse } from '../types';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api/v1';
+const TIMEOUT_MS = 20_000;
 
-export async function request<T>(
+/** An API failure with the HTTP status, so screens can react to 403, 409, 429 and so on. */
+export class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
 
-  endpoint: string,
-  options: RequestInit = {}
-): Promise<T> {
+const FALLBACK_MESSAGES: Record<number, string> = {
+  400: 'The request was not valid. Please check the details and try again.',
+  401: 'Your session has expired. Please sign in again.',
+  403: 'You do not have permission to do that.',
+  404: 'That item could not be found.',
+  409: 'That conflicts with something that already exists.',
+  429: 'Too many requests. Please wait a moment and try again.',
+};
+
+export async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const token = localStorage.getItem('auth_token');
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     ...(options.headers as Record<string, string>),
   };
-
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const response = await fetch(`${BASE_URL}${endpoint}`, {
-    ...options,
-    headers,
-  });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
-  const data: ApiResponse<T> = await response.json();
-
-  if (!response.ok || !data.success) {
-    if (response.status === 401) {
-      localStorage.removeItem('auth_token');
-      window.dispatchEvent(new Event('auth:unauthorized'));
-    }
-    throw new Error(data.message || `API request failed with status ${response.status}`);
+  let response: Response;
+  try {
+    response = await fetch(`${BASE_URL}${endpoint}`, { ...options, headers, signal: controller.signal });
+  } catch (err) {
+    const timedOut = err instanceof DOMException && err.name === 'AbortError';
+    throw new ApiError(
+      timedOut
+        ? 'The server took too long to respond. Please try again.'
+        : 'Could not reach the server. Check your connection and try again.',
+      0,
+    );
+  } finally {
+    clearTimeout(timer);
   }
 
-  return data.data;
+  // Not every failure has a JSON body (a proxy error page, an empty 502), so never assume one.
+  let body: Partial<ApiResponse<T>> | null = null;
+  try {
+    body = await response.json();
+  } catch {
+    body = null;
+  }
+
+  if (response.status === 401 && token && !endpoint.startsWith('/auth/login')) {
+    localStorage.removeItem('auth_token');
+    window.dispatchEvent(new Event('auth:unauthorized'));
+  }
+
+  if (!response.ok || !body || body.success === false) {
+    const first =
+      body && body.data && typeof body.data === 'object' ? Object.values(body.data as Record<string, string>)[0] : null;
+    const message =
+      (typeof first === 'string' && body?.message === 'Validation failed' ? first : null) ||
+      body?.message ||
+      FALLBACK_MESSAGES[response.status] ||
+      `The request failed (status ${response.status}).`;
+    throw new ApiError(message, response.status);
+  }
+
+  return body.data as T;
 }

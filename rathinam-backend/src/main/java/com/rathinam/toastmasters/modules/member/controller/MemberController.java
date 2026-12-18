@@ -1,7 +1,7 @@
 package com.rathinam.toastmasters.modules.member.controller;
 
 import com.rathinam.toastmasters.common.dto.ApiResponse;
-import com.rathinam.toastmasters.config.security.CustomUserDetails;
+import com.rathinam.toastmasters.config.security.MemberAccessPolicy;
 import com.rathinam.toastmasters.modules.member.dto.CreateMemberRequest;
 import com.rathinam.toastmasters.modules.member.dto.MemberResponse;
 import com.rathinam.toastmasters.modules.member.dto.UpdateMemberRequest;
@@ -11,7 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -34,8 +34,10 @@ public class MemberController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<MemberResponse>>> getAllMembers() {
-        List<MemberResponse> response = memberService.getAllMembers();
+    public ResponseEntity<ApiResponse<List<MemberResponse>>> getAllMembers(Authentication authentication) {
+        List<MemberResponse> response = memberService.getAllMembers().stream()
+                .map(m -> visibleTo(m, authentication))
+                .toList();
         return ResponseEntity.ok(ApiResponse.success(response, "Member profiles retrieved successfully"));
     }
 
@@ -47,42 +49,37 @@ public class MemberController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<MemberResponse>> getMemberById(@PathVariable UUID id) {
-        MemberResponse response = memberService.getMemberById(id);
+    public ResponseEntity<ApiResponse<MemberResponse>> getMemberById(@PathVariable UUID id, Authentication authentication) {
+        MemberResponse response = visibleTo(memberService.getMemberById(id), authentication);
         return ResponseEntity.ok(ApiResponse.success(response, "Member profile retrieved successfully"));
     }
 
+    /**
+     * Officers may change anything. A member may change only their own name, phone, photo and bio:
+     * status, join date and email are ignored for them (email is also their login, so only an officer changes it).
+     */
     @PatchMapping("/{id}")
     public ResponseEntity<ApiResponse<MemberResponse>> updateMember(
             @PathVariable UUID id,
             @Valid @RequestBody UpdateMemberRequest request,
-            @AuthenticationPrincipal Object principal) {
-        
+            Authentication authentication) {
+        boolean officer = MemberAccessPolicy.isOfficer(authentication);
         MemberResponse existing = memberService.getMemberById(id);
-        boolean isOfficerOrAdmin = false;
-        String callerEmail = null;
-
-        if (principal instanceof CustomUserDetails customUserDetails) {
-            callerEmail = customUserDetails.getUsername();
-            isOfficerOrAdmin = customUserDetails.getAuthorities().stream()
-                    .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") ||
-                                   a.getAuthority().equals("ROLE_PRESIDENT") ||
-                                   a.getAuthority().equals("ROLE_OFFICER"));
-        } else if (principal instanceof org.springframework.security.core.userdetails.UserDetails userDetails) {
-            callerEmail = userDetails.getUsername();
-            isOfficerOrAdmin = userDetails.getAuthorities().stream()
-                    .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") ||
-                                   a.getAuthority().equals("ROLE_PRESIDENT") ||
-                                   a.getAuthority().equals("ROLE_OFFICER"));
-        } else if (principal instanceof String strPrincipal) {
-            callerEmail = strPrincipal;
-        }
-
-        if (!isOfficerOrAdmin && (callerEmail == null || !callerEmail.equalsIgnoreCase(existing.getEmail()))) {
+        if (!officer && !isOwner(existing, authentication)) {
             throw new AccessDeniedException("You do not have permission to modify this member profile");
         }
-
-        MemberResponse response = memberService.updateMember(id, request);
+        MemberResponse response = memberService.updateMember(id, request, officer);
         return ResponseEntity.ok(ApiResponse.success(response, "Member profile updated successfully"));
+    }
+
+    private static boolean isOwner(MemberResponse member, Authentication authentication) {
+        return authentication != null && member.getEmail() != null
+                && member.getEmail().equalsIgnoreCase(authentication.getName());
+    }
+
+    private static MemberResponse visibleTo(MemberResponse member, Authentication authentication) {
+        return MemberAccessPolicy.isOfficer(authentication) || isOwner(member, authentication)
+                ? member
+                : member.withoutContactDetails();
     }
 }

@@ -1,13 +1,43 @@
 spring:
   application:
     name: rathinam-backend
-  profiles:
-    active: dev
+  # No default profile: set SPRING_PROFILES_ACTIVE (dev | prod) explicitly. No secrets are committed anywhere;
+  # every credential comes from the environment (see ../../../../.env.example).
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    driver-class-name: org.postgresql.Driver
   jpa:
     open-in-view: false
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+  data:
+    web:
+      pageable:
+        max-page-size: 100
+        default-page-size: 20
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
 
 server:
-  port: 8080
+  port: ${PORT:8080}
+  shutdown: graceful
+  # Set to "framework" (or "native") only when running behind a trusted reverse proxy such as Render or nginx.
+  forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:none}
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+  tomcat:
+    max-http-form-post-size: 64KB
+    max-swallow-size: 256KB
 
 management:
   endpoints:
@@ -16,7 +46,27 @@ management:
         include: health,info,metrics
   endpoint:
     health:
-      show-details: when-authorized
+      show-details: never
+
+jwt:
+  # Required, at least 32 bytes. Generate with: openssl rand -hex 32
+  secret: ${JWT_SECRET:}
+  expirationMs: ${JWT_EXPIRATION_MS:28800000}
+
+app:
+  registration:
+    # Self-registration requires the club's invite code. Leave the code empty to switch registration off.
+    invite-code: ${APP_REGISTRATION_INVITE_CODE:}
+  bootstrap-admin:
+    # Creates the first ADMIN account on startup when no admin exists yet.
+    email: ${APP_BOOTSTRAP_ADMIN_EMAIL:}
+    password: ${APP_BOOTSTRAP_ADMIN_PASSWORD:}
+  seed-demo-data: ${APP_SEED_DEMO_DATA:false}
+  security:
+    login-max-failures: ${APP_LOGIN_MAX_FAILURES:5}
+    login-lock-minutes: ${APP_LOGIN_LOCK_MINUTES:15}
+    ip-requests-per-minute: ${APP_AUTH_IP_REQUESTS_PER_MINUTE:20}
+    ai-requests-per-minute: ${APP_AI_REQUESTS_PER_MINUTE:5}
 
 ai:
   provider: gemini
@@ -26,5 +76,4 @@ ai:
     timeout-seconds: 10
 
 cors:
-  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:3001,http://localhost:3002,http://localhost:5173}
-
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173}

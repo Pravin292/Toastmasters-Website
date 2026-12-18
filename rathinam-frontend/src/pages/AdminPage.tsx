@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { AccountsPanel } from '../components/admin/AccountsPanel';
 import { AppLayout } from '../components/layout/AppLayout';
 import { Card } from '../components/common/Card';
 import { Badge } from '../components/common/Badge';
@@ -15,7 +16,7 @@ import { RoleDefinition, PointRule, Member } from '../types';
 import { Shield, Plus, UserPlus, Award, FileCheck, Eye, Edit } from 'lucide-react';
 
 export const AdminPage: React.FC = () => {
-  const { isOfficer } = useAuth();
+  const { isOfficer, hasRole } = useAuth();
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -218,7 +219,7 @@ export const AdminPage: React.FC = () => {
       {loading ? (
         <LoadingSpinner />
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 24 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 460px), 1fr))', gap: 24 }}>
           {/* Role Definitions Table */}
           <Card>
             <h3 style={{ fontSize: '1.1rem', marginBottom: 16 }}>Configured Role Definitions</h3>
@@ -233,7 +234,7 @@ export const AdminPage: React.FC = () => {
                 <tbody>
                   {roleDefs.map((rd) => (
                     <tr key={rd.id}>
-                      <td style={{ fontWeight: 700, color: '#F2DF74' }}>{rd.name}</td>
+                      <td style={{ fontWeight: 700, color: '#77216F' }}>{rd.name}</td>
                       <td>
                         <Badge variant={rd.active ? 'completed' : 'cancelled'}>
                           {rd.active ? 'ACTIVE' : 'INACTIVE'}
@@ -293,7 +294,7 @@ export const AdminPage: React.FC = () => {
                       <td style={{ fontFamily: 'monospace', fontSize: '0.85rem', color: '#9CA3AF' }}>
                         {m.id}
                       </td>
-                      <td style={{ fontWeight: 600, color: '#F2DF74' }}>
+                      <td style={{ fontWeight: 600, color: '#77216F' }}>
                         {m.displayName || `${m.firstName} ${m.lastName}`}
                       </td>
                       <td style={{ color: '#60A5FA' }}>{m.email}</td>
@@ -673,6 +674,7 @@ export const AdminPage: React.FC = () => {
           </div>
         </form>
       </Modal>
+    {hasRole(['ADMIN']) && <AccountsPanel />}
     </AppLayout>
   );
 };

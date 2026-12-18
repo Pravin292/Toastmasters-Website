@@ -43,6 +43,9 @@ import java.util.UUID;
 @Transactional(readOnly = true)
 public class AnalyticsService {
 
+    /** Months are the club's calendar months, not UTC months. */
+    private static final java.time.ZoneId CLUB_ZONE = java.time.ZoneId.of("Asia/Kolkata");
+
     private final MemberRepository memberRepository;
     private final MeetingRepository meetingRepository;
     private final AttendanceRepository attendanceRepository;
@@ -194,9 +197,11 @@ public class AnalyticsService {
 
         LocalDateTime start = period.atDay(1).atStartOfDay();
         LocalDateTime end = period.atEndOfMonth().atTime(23, 59, 59, 999999999);
+        OffsetDateTime startAt = start.atZone(CLUB_ZONE).toOffsetDateTime();
+        OffsetDateTime endAt = end.atZone(CLUB_ZONE).toOffsetDateTime();
 
-        long totalMeetings = meetingRepository.countByMeetingStartBetween(start, end);
-        long totalAttendance = attendanceRepository.countByMeetingMeetingStartBetweenAndStatus(start, end, AttendanceStatus.PRESENT);
+        long totalMeetings = meetingRepository.countByMeetingStartBetween(startAt, endAt);
+        long totalAttendance = attendanceRepository.countByMeetingMeetingStartBetweenAndStatus(startAt, endAt, AttendanceStatus.PRESENT);
         double averageAttendance = totalMeetings > 0 ? ((double) totalAttendance / totalMeetings) : 0.0;
 
         Integer totalPointsInt = pointEventRepository.sumPointsBetweenDates(start, end);
@@ -222,9 +227,7 @@ public class AnalyticsService {
         } catch (Exception ignored) {
         }
 
-        OffsetDateTime startOffset = start.atOffset(ZoneOffset.UTC);
-        OffsetDateTime endOffset = end.atOffset(ZoneOffset.UTC);
-        long achievementsEarned = memberAchievementRepository.countByEarnedAtBetween(startOffset, endOffset);
+        long achievementsEarned = memberAchievementRepository.countByEarnedAtBetween(startAt, endAt);
 
         return new MonthlyAnalyticsResponse(
                 year,
@@ -253,12 +256,14 @@ public class AnalyticsService {
             YearMonth period = currentMonth.minusMonths(i);
             LocalDateTime start = period.atDay(1).atStartOfDay();
             LocalDateTime end = period.atEndOfMonth().atTime(23, 59, 59, 999999999);
+            OffsetDateTime startAt = start.atZone(CLUB_ZONE).toOffsetDateTime();
+            OffsetDateTime endAt = end.atZone(CLUB_ZONE).toOffsetDateTime();
 
             Integer pointsInt = pointEventRepository.sumPointsByMemberIdAndDateRange(memberId, start, end);
             int points = pointsInt != null ? pointsInt : 0;
 
-            long attendanceCount = attendanceRepository.countByMemberIdAndMeetingMeetingStartBetweenAndStatus(memberId, start, end, AttendanceStatus.PRESENT);
-            long rolesCount = roleAssignmentRepository.countByMemberIdAndMeetingMeetingStartBetween(memberId, start, end);
+            long attendanceCount = attendanceRepository.countByMemberIdAndMeetingMeetingStartBetweenAndStatus(memberId, startAt, endAt, AttendanceStatus.PRESENT);
+            long rolesCount = roleAssignmentRepository.countByMemberIdAndMeetingMeetingStartBetween(memberId, startAt, endAt);
 
             trend.add(new MemberMonthlyPerformanceResponse(period.getYear(), period.getMonthValue(), points, attendanceCount, rolesCount));
         }
@@ -273,11 +278,13 @@ public class AnalyticsService {
 
         LocalDateTime start = period.atDay(1).atStartOfDay();
         LocalDateTime end = period.atEndOfMonth().atTime(23, 59, 59, 999999999);
+        OffsetDateTime startAt = start.atZone(CLUB_ZONE).toOffsetDateTime();
+        OffsetDateTime endAt = end.atZone(CLUB_ZONE).toOffsetDateTime();
 
-        long totalAttendanceRecords = attendanceRepository.countByMeetingMeetingStartBetween(start, end);
-        long presentCount = attendanceRepository.countByMeetingMeetingStartBetweenAndStatus(start, end, AttendanceStatus.PRESENT);
-        long absentCount = attendanceRepository.countByMeetingMeetingStartBetweenAndStatus(start, end, AttendanceStatus.ABSENT);
-        long excusedCount = attendanceRepository.countByMeetingMeetingStartBetweenAndStatus(start, end, AttendanceStatus.EXCUSED);
+        long totalAttendanceRecords = attendanceRepository.countByMeetingMeetingStartBetween(startAt, endAt);
+        long presentCount = attendanceRepository.countByMeetingMeetingStartBetweenAndStatus(startAt, endAt, AttendanceStatus.PRESENT);
+        long absentCount = attendanceRepository.countByMeetingMeetingStartBetweenAndStatus(startAt, endAt, AttendanceStatus.ABSENT);
+        long excusedCount = attendanceRepository.countByMeetingMeetingStartBetweenAndStatus(startAt, endAt, AttendanceStatus.EXCUSED);
 
         String periodString = period.getMonth().name() + " " + period.getYear();
 

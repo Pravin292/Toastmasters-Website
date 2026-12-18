@@ -58,7 +58,7 @@ class AnalyticsControllerTest {
     }
 
     @Test
-    @WithMockUser(roles = "MEMBER")
+    @WithMockUser(roles = "OFFICER")
     void getMemberAnalytics_Returns200OK() throws Exception {
         MemberAnalyticsResponse response = new MemberAnalyticsResponse(memberId, "Pravin", "pravin@test.com", 5, 50.0, 3, 50, 1, 2L);
         when(analyticsService.getMemberAnalytics(memberId)).thenReturn(response);
@@ -118,7 +118,7 @@ class AnalyticsControllerTest {
     }
 
     @Test
-    @WithMockUser(roles = "MEMBER")
+    @WithMockUser(roles = "OFFICER")
     void getMemberPerformanceTrend_Returns200OK() throws Exception {
         when(analyticsService.getMemberPerformanceTrend(memberId, 6)).thenReturn(List.of());
 
@@ -128,7 +128,7 @@ class AnalyticsControllerTest {
     }
 
     @Test
-    @WithMockUser(roles = "MEMBER")
+    @WithMockUser(roles = "OFFICER")
     void getMonthlyReport_Returns200OK() throws Exception {
         MonthlyReportResponse response = new MonthlyReportResponse("AUGUST 2026", 2026, 8, null, null, null, List.of(), null, 0);
         when(analyticsService.generateMonthlyReport(2026, 8)).thenReturn(response);
@@ -140,8 +140,8 @@ class AnalyticsControllerTest {
     }
 
     @Test
-    void getOverviewAnalytics_Unauthenticated_Returns403Forbidden() throws Exception {
+    void getOverviewAnalytics_Unauthenticated_Returns401Unauthorized() throws Exception {
         mockMvc.perform(get("/api/v1/analytics/overview"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
     }
 }

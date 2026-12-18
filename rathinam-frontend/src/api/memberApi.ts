@@ -1,9 +1,11 @@
 import { request } from './client';
-import { Member } from '../types';
+import { Member, MemberStats } from '../types';
 
 export const memberApi = {
   getMembers: () =>
     request<Member[]>('/members', { method: 'GET' }),
+
+  getStats: () => request<MemberStats[]>('/members/stats', { method: 'GET' }),
 
   getMemberById: (id: string) =>
     request<Member>(`/members/${id}`, { method: 'GET' }),

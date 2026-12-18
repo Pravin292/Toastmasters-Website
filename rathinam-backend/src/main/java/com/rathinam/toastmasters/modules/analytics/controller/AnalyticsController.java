@@ -9,6 +9,7 @@ import com.rathinam.toastmasters.modules.analytics.dto.MonthlyAnalyticsResponse;
 import com.rathinam.toastmasters.modules.analytics.dto.MonthlyReportResponse;
 import com.rathinam.toastmasters.modules.analytics.service.AnalyticsService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -29,6 +30,7 @@ public class AnalyticsController {
     }
 
     @GetMapping("/members/{memberId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PRESIDENT', 'OFFICER') or @memberAccess.isSelf(#memberId, authentication)")
     public ResponseEntity<ApiResponse<MemberAnalyticsResponse>> getMemberAnalytics(@PathVariable UUID memberId) {
         MemberAnalyticsResponse response = analyticsService.getMemberAnalytics(memberId);
         return ResponseEntity.ok(ApiResponse.success(response, "Member analytics retrieved successfully"));
@@ -55,6 +57,7 @@ public class AnalyticsController {
     }
 
     @GetMapping("/members/{memberId}/performance")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PRESIDENT', 'OFFICER') or @memberAccess.isSelf(#memberId, authentication)")
     public ResponseEntity<ApiResponse<List<MemberMonthlyPerformanceResponse>>> getMemberPerformanceTrend(
             @PathVariable UUID memberId,
             @RequestParam(required = false) Integer months) {
@@ -63,6 +66,7 @@ public class AnalyticsController {
     }
 
     @GetMapping("/reports/monthly/{year}/{month}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PRESIDENT', 'OFFICER')")
     public ResponseEntity<ApiResponse<MonthlyReportResponse>> getMonthlyReport(
             @PathVariable int year,
             @PathVariable int month) {

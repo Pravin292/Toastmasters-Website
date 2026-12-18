@@ -543,8 +543,9 @@ export const MeetingDetailPage: React.FC = () => {
         </div>
       </Card>
 
-      {/* AI Meeting Summary & Insights Section */}
-      <Card>
+      {/* AI Meeting Summary & Insights Section: officers only, because each call spends the club's AI quota */}
+      {isOfficer && (
+        <Card>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18, flexWrap: 'wrap', gap: 12 }}>
           <div>
             <h3 style={{ fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -591,6 +592,7 @@ export const MeetingDetailPage: React.FC = () => {
           </div>
         )}
       </Card>
+      )}
 
       {/* Role Assignment Modal */}
       <Modal isOpen={isRoleModalOpen} onClose={() => setIsRoleModalOpen(false)} title="Assign Meeting Role">

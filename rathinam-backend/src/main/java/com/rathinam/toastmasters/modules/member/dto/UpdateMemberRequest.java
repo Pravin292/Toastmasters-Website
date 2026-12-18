@@ -18,6 +18,8 @@ public class UpdateMemberRequest {
 
     private String phoneNumber;
 
+    @jakarta.validation.constraints.Pattern(regexp = "^$|^https?://[^\\s<>\"']+$", message = "Must be an http or https link")
+    @jakarta.validation.constraints.Size(max = 500, message = "Link must not exceed 500 characters")
     private String profilePictureUrl;
 
     private LocalDate joinDate;

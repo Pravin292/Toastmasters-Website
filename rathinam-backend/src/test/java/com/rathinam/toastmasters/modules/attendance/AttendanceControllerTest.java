@@ -80,7 +80,7 @@ class AttendanceControllerTest {
     }
 
     @Test
-    @WithMockUser
+    @WithMockUser(roles = "OFFICER")
     void recordAttendance_WithValidRequest_Returns201Created() throws Exception {
         CreateAttendanceRequest request = new CreateAttendanceRequest(memberId, AttendanceStatus.PRESENT);
 
@@ -97,7 +97,7 @@ class AttendanceControllerTest {
     }
 
     @Test
-    @WithMockUser
+    @WithMockUser(roles = "OFFICER")
     void recordAttendance_WithInvalidRequest_Returns400BadRequest() throws Exception {
         CreateAttendanceRequest invalidRequest = new CreateAttendanceRequest(null, null);
 
@@ -110,7 +110,7 @@ class AttendanceControllerTest {
     }
 
     @Test
-    @WithMockUser
+    @WithMockUser(roles = "OFFICER")
     void recordAttendance_WithDuplicateRecord_Returns409Conflict() throws Exception {
         CreateAttendanceRequest request = new CreateAttendanceRequest(memberId, AttendanceStatus.PRESENT);
 
@@ -126,7 +126,7 @@ class AttendanceControllerTest {
     }
 
     @Test
-    @WithMockUser
+    @WithMockUser(roles = "OFFICER")
     void getMeetingAttendance_Returns200OK() throws Exception {
         when(attendanceService.getMeetingAttendance(meetingId)).thenReturn(List.of(attendanceResponse));
 
@@ -138,7 +138,7 @@ class AttendanceControllerTest {
     }
 
     @Test
-    @WithMockUser
+    @WithMockUser(roles = "OFFICER")
     void getAttendanceById_WhenExists_Returns200OK() throws Exception {
         when(attendanceService.getAttendanceById(attendanceId)).thenReturn(attendanceResponse);
 
@@ -149,7 +149,7 @@ class AttendanceControllerTest {
     }
 
     @Test
-    @WithMockUser
+    @WithMockUser(roles = "OFFICER")
     void getAttendanceById_WhenMissing_Returns404NotFound() throws Exception {
         UUID unknownId = UUID.randomUUID();
         when(attendanceService.getAttendanceById(unknownId)).thenThrow(new AttendanceNotFoundException(unknownId));
@@ -161,7 +161,7 @@ class AttendanceControllerTest {
     }
 
     @Test
-    @WithMockUser
+    @WithMockUser(roles = "OFFICER")
     void updateAttendance_WithValidRequest_Returns200OK() throws Exception {
         UpdateAttendanceRequest updateRequest = new UpdateAttendanceRequest(AttendanceStatus.EXCUSED);
         attendanceResponse.setStatus(AttendanceStatus.EXCUSED);
@@ -178,8 +178,8 @@ class AttendanceControllerTest {
     }
 
     @Test
-    void getMeetingAttendance_WithoutAuthentication_Returns403Forbidden() throws Exception {
+    void getMeetingAttendance_WithoutAuthentication_Returns401Unauthorized() throws Exception {
         mockMvc.perform(get("/api/v1/meetings/{meetingId}/attendance", meetingId))
-            .andExpect(status().isForbidden());
+            .andExpect(status().isUnauthorized());
     }
 }

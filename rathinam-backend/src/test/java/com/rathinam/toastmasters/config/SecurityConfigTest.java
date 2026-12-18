@@ -13,6 +13,7 @@ import javax.sql.DataSource;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+@org.springframework.test.context.ActiveProfiles("test")
 @SpringBootTest(properties = {"management.health.db.enabled=false", "spring.jpa.hibernate.ddl-auto=none"})
 @AutoConfigureMockMvc
 class SecurityConfigTest {
@@ -38,12 +39,12 @@ class SecurityConfigTest {
     @Test
     void protectedEndpointsShouldRequireAuthentication() throws Exception {
         mockMvc.perform(get("/api/v1/members"))
-            .andExpect(status().isForbidden());
+            .andExpect(status().isUnauthorized());
     }
 
     @Test
     void h2ConsoleShouldNoLongerBePermitted() throws Exception {
         mockMvc.perform(get("/h2-console"))
-            .andExpect(status().isForbidden());
+            .andExpect(status().isUnauthorized());
     }
 }

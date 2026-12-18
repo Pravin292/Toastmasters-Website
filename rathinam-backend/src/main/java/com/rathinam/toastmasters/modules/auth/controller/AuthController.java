@@ -3,6 +3,7 @@ package com.rathinam.toastmasters.modules.auth.controller;
 import com.rathinam.toastmasters.common.dto.ApiResponse;
 import com.rathinam.toastmasters.config.security.CustomUserDetails;
 import com.rathinam.toastmasters.modules.auth.dto.AuthResponse;
+import com.rathinam.toastmasters.modules.auth.dto.ChangePasswordRequest;
 import com.rathinam.toastmasters.modules.auth.dto.LoginRequest;
 import com.rathinam.toastmasters.modules.auth.service.AuthService;
 import jakarta.validation.Valid;
@@ -44,5 +45,13 @@ public class AuthController {
                 userDetails.getAccount().getRole()
         );
         return ResponseEntity.ok(ApiResponse.success(authResponse, "Current user retrieved successfully"));
+    }
+
+    @PostMapping("/change-password")
+    public ResponseEntity<ApiResponse<Void>> changePassword(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @Valid @RequestBody ChangePasswordRequest request) {
+        authService.changePassword(userDetails.getUsername(), request);
+        return ResponseEntity.ok(ApiResponse.success(null, "Password changed successfully"));
     }
 }

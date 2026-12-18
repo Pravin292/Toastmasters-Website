@@ -71,9 +71,9 @@ class RankingControllerTest {
     }
 
     @Test
-    void getLeaderboard_Unauthenticated_Returns403Forbidden() throws Exception {
+    void getLeaderboard_Unauthenticated_Returns401Unauthorized() throws Exception {
         mockMvc.perform(get("/api/v1/rankings/leaderboard"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
     }
 
     @Test

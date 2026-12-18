@@ -4,6 +4,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -14,82 +15,65 @@ import java.util.Deque;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedDeque;
 
+/**
+ * Per-address limit on the sign-in and registration endpoints.
+ *
+ * The address is the socket peer ({@code getRemoteAddr}). A client-supplied X-Forwarded-For header is
+ * never read here, because anyone can forge it. Behind a trusted proxy, set FORWARD_HEADERS_STRATEGY so the
+ * container resolves the real client address itself before this filter runs.
+ */
 @Component
 public class RateLimitingFilter extends OncePerRequestFilter {
 
-    private static final int MAX_REQUESTS_PER_WINDOW = 10;
-    private static final long WINDOW_DURATION_MS = 60_000L; // 1 minute
+    private static final long WINDOW_MS = 60_000L;
 
-    private final ConcurrentHashMap<String, Deque<Long>> clientRequestMap = new ConcurrentHashMap<>();
+    private final int maxRequests;
+    private final ConcurrentHashMap<String, Deque<Long>> requests = new ConcurrentHashMap<>();
+
+    public RateLimitingFilter(@Value("${app.security.ip-requests-per-minute:20}") int maxRequests) {
+        this.maxRequests = maxRequests;
+    }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request,
-                                    HttpServletResponse response,
-                                    FilterChain filterChain) throws ServletException, IOException {
-        String path = request.getRequestURI();
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+            throws ServletException, IOException {
+        if (isLimitedPath(request.getRequestURI()) && !allow(request.getRemoteAddr())) {
+            response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
+            response.setHeader("Retry-After", "60");
+            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+            response.getWriter().write("{\"success\":false,\"data\":null,\"message\":\"Too many attempts from this address. Please wait a minute and try again.\"}");
+            return;
+        }
+        chain.doFilter(request, response);
+    }
 
-        // Rate limit critical authentication endpoints
-        if (isRateLimitedPath(path)) {
-            String clientIp = getClientIp(request);
-            long now = System.currentTimeMillis();
-            long windowStart = now - WINDOW_DURATION_MS;
-
-            Deque<Long> timestamps = clientRequestMap.computeIfAbsent(clientIp, k -> new ConcurrentLinkedDeque<>());
-
-            boolean allowed;
-            synchronized (timestamps) {
-                while (!timestamps.isEmpty() && timestamps.peekFirst() < windowStart) {
-                    timestamps.pollFirst();
-                }
-
-                if (timestamps.size() >= MAX_REQUESTS_PER_WINDOW) {
-                    allowed = false;
-                } else {
-                    timestamps.addLast(now);
-                    allowed = true;
-                }
+    private boolean allow(String client) {
+        long now = System.currentTimeMillis();
+        long windowStart = now - WINDOW_MS;
+        Deque<Long> stamps = requests.computeIfAbsent(client, k -> new ConcurrentLinkedDeque<>());
+        boolean allowed;
+        synchronized (stamps) {
+            while (!stamps.isEmpty() && stamps.peekFirst() < windowStart) {
+                stamps.pollFirst();
             }
-
-            // Periodically clean up idle IPs to avoid memory growth
-            if (clientRequestMap.size() > 500) {
-                cleanupExpiredEntries(windowStart);
-            }
-
-            if (!allowed) {
-                response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
-                response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-                response.getWriter().write("{\"status\":429,\"error\":\"Too Many Requests\",\"message\":\"Too many attempts from this IP. Please wait a minute before trying again.\"}");
-                return;
+            allowed = stamps.size() < maxRequests;
+            if (allowed) {
+                stamps.addLast(now);
             }
         }
-
-        filterChain.doFilter(request, response);
-    }
-
-    private boolean isRateLimitedPath(String path) {
-        return path != null && (
-                path.endsWith("/api/v1/auth/login") ||
-                path.endsWith("/api/v1/auth/register")
-        );
-    }
-
-    private String getClientIp(HttpServletRequest request) {
-        String xfHeader = request.getHeader("X-Forwarded-For");
-        if (xfHeader != null && !xfHeader.isBlank()) {
-            return xfHeader.split(",")[0].trim();
-        }
-        return request.getRemoteAddr();
-    }
-
-    private void cleanupExpiredEntries(long windowStart) {
-        clientRequestMap.entrySet().removeIf(entry -> {
-            Deque<Long> dq = entry.getValue();
-            synchronized (dq) {
-                while (!dq.isEmpty() && dq.peekFirst() < windowStart) {
-                    dq.pollFirst();
+        if (requests.size() > 5_000) {
+            requests.entrySet().removeIf(e -> {
+                synchronized (e.getValue()) {
+                    return e.getValue().isEmpty() || e.getValue().peekLast() < windowStart;
                 }
-                return dq.isEmpty();
-            }
-        });
+            });
+        }
+        return allowed;
+    }
+
+    private static boolean isLimitedPath(String path) {
+        return path != null && (path.endsWith("/api/v1/auth/login")
+                || path.endsWith("/api/v1/auth/register")
+                || path.endsWith("/api/v1/auth/change-password"));
     }
 }

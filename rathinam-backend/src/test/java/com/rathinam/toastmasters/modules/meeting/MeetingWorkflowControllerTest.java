@@ -128,8 +128,8 @@ class MeetingWorkflowControllerTest {
     }
 
     @Test
-    void getWorkflow_Unauthenticated_Returns403Forbidden() throws Exception {
+    void getWorkflow_Unauthenticated_Returns401Unauthorized() throws Exception {
         mockMvc.perform(get("/api/v1/meetings/{id}/workflow", meetingId))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
     }
 }

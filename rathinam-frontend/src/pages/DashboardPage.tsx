@@ -148,7 +148,7 @@ export const DashboardPage: React.FC = () => {
             </div>
             <div className="metric-card-body">
               <span className="metric-card-value" style={{ color: '#34D399' }}>
-                {analytics?.attendancePercentage ? `${Math.round(analytics.attendancePercentage)}%` : '100%'}
+                {analytics?.attendancePercentage ? `${Math.round(analytics.attendancePercentage)}%` : '—'}
               </span>
               <span className="metric-card-subtitle">rate</span>
             </div>

@@ -97,6 +97,6 @@ public class AuthControllerTest {
     @Test
     void getMe_WithoutAuth_Fails() throws Exception {
         mockMvc.perform(get("/api/v1/auth/me"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
     }
 }

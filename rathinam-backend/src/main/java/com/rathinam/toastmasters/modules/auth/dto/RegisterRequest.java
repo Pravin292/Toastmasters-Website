@@ -20,14 +20,22 @@ public class RegisterRequest {
     private String email;
 
     @NotBlank(message = "Password is required")
-    @Size(min = 8, max = 100, message = "Password must be at least 8 characters")
+    @Size(min = 8, max = 72, message = "Password must be 8 to 72 characters")
     @jakarta.validation.constraints.Pattern(
-        regexp = "^(?=.*[0-9])(?=.*[a-zA-Z]).{8,}$",
-        message = "Password must be at least 8 characters long and contain both letters and numbers"
+        regexp = "^(?=.*[0-9])(?=.*[a-zA-Z]).+$",
+        message = "Password must contain both letters and numbers"
     )
     private String password;
 
+    @Size(max = 20, message = "Phone number must not exceed 20 characters")
+    @jakarta.validation.constraints.Pattern(
+        regexp = "^[0-9+()\\-\\s]*$",
+        message = "Phone number may only contain digits, spaces, +, - and parentheses"
+    )
     private String phoneNumber;
+
+    @Size(max = 100, message = "Invite code is too long")
+    private String inviteCode;
 
     public RegisterRequest() {
     }
@@ -69,6 +77,14 @@ public class RegisterRequest {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public String getInviteCode() {
+        return inviteCode;
+    }
+
+    public void setInviteCode(String inviteCode) {
+        this.inviteCode = inviteCode;
     }
 
     public String getPhoneNumber() {

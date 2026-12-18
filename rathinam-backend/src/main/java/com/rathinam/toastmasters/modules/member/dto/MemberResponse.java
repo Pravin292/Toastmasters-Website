@@ -10,6 +10,7 @@ public class MemberResponse {
 
     private UUID id;
     private UUID accountId;
+    private com.rathinam.toastmasters.modules.account.entity.AccountRole accountRole;
     private String firstName;
     private String lastName;
     private String displayName;
@@ -33,6 +34,14 @@ public class MemberResponse {
 
     public void setId(UUID id) {
         this.id = id;
+    }
+
+    public com.rathinam.toastmasters.modules.account.entity.AccountRole getAccountRole() {
+        return accountRole;
+    }
+
+    public void setAccountRole(com.rathinam.toastmasters.modules.account.entity.AccountRole accountRole) {
+        this.accountRole = accountRole;
     }
 
     public UUID getAccountId() {
@@ -145,5 +154,20 @@ public class MemberResponse {
 
     public void setUpdatedBy(String updatedBy) {
         this.updatedBy = updatedBy;
+    }
+
+    /** The copy other members see: no email, phone, account link or audit trail. */
+    public MemberResponse withoutContactDetails() {
+        MemberResponse copy = new MemberResponse();
+        copy.setId(id);
+        copy.setFirstName(firstName);
+        copy.setLastName(lastName);
+        copy.setDisplayName(displayName);
+        copy.setAccountRole(accountRole);
+        copy.setProfilePictureUrl(profilePictureUrl);
+        copy.setJoinDate(joinDate);
+        copy.setStatus(status);
+        copy.setBio(bio);
+        return copy;
     }
 }
