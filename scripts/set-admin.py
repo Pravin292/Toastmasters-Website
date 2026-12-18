@@ -62,6 +62,12 @@ def ask_password():
 
 
 def main():
+    if not sys.stdin.isatty() and not (os.environ.get("NEW_ADMIN_EMAIL") and os.environ.get("NEW_ADMIN_PASSWORD")):
+        sys.exit(
+            "This script asks you to type your email and a hidden password, so it must run in a real terminal window.\n"
+            "Open the Terminal app, then run:\n\n"
+            "  cd ~/Desktop/Projects/Toastmasters-Website && python3 scripts/set-admin.py\n"
+        )
     env = load_env()
     email = ask_email()
     pw = ask_password()
