@@ -27,25 +27,23 @@ const WelcomeFallback: React.FC<{ onDone: () => void }> = ({ onDone }) => {
   }, []);
 
   return (
-    <div className={`welcome3d welcome-css ${leaving ? 'is-leaving' : ''}`} role="dialog" aria-label="Welcome to Rathinam Toastmasters Club">
+    <div className={`welcome3d welcome-globe ${leaving ? 'is-leaving' : ''}`} role="dialog" aria-label="Welcome to Rathinam Toastmasters Club">
       <header className="welcome3d-brand" style={{ animationDelay: '0.4s' }}>
         <img src="/assets/toastmasters-logo.png" alt="" />
         <span />
         <img src="/assets/rathinam-logo.png" alt="" />
       </header>
       <div className="welcome-css-stage" aria-hidden="true">
-        <div className="welcome-css-curtain left" />
-        <div className="welcome-css-curtain right" />
-        <div className="welcome-css-sun" />
-        <div className="welcome-css-text">
-          <span className="welcome-css-small">Welcome to</span>
-          <span className="welcome-css-big">Rathinam</span>
-          <span className="welcome-css-big welcome-css-club">Toastmasters Club</span>
-        </div>
+        <div className="welcome-css-globe" />
       </div>
+      <h1 className="welcome-name" aria-label="Rathinam Toastmasters Club">
+        <span className="welcome-name-small">Welcome to</span>
+        {['Rathinam', 'Toastmasters', 'Club'].map((w, i) => (
+          <span key={w} className="welcome-name-word" style={{ animationDelay: `${0.5 + i * 0.35}s` }}>{w}</span>
+        ))}
+      </h1>
       <footer className="welcome3d-foot">
-        <p className="welcome3d-tag" style={{ animationDelay: '1.6s' }}>Speak · Lead · Grow</p>
-        <button type="button" className="welcome3d-enter is-ready" onClick={finish}>
+                <button type="button" className="welcome3d-enter is-ready" onClick={finish}>
           Enter the club
         </button>
       </footer>

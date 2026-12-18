@@ -158,3 +158,51 @@
 .welcome-css-big { font: 800 clamp(3rem, 11vw, 8rem)/1 'Montserrat Variable', 'Montserrat', sans-serif; color: #004165; text-shadow: 1px 1px 0 #0b6aa3, 2px 2px 0 #0b6aa3, 3px 3px 0 #0b6aa3, 4px 4px 0 #00263b, 5px 5px 0 #00263b, 6px 6px 0 #00263b, 8px 14px 18px rgba(0, 38, 59, 0.4); }
 .welcome-css-club { font-size: clamp(1.6rem, 6vw, 4.2rem); color: #772432; text-shadow: 1px 1px 0 #5c1925, 2px 2px 0 #5c1925, 3px 3px 0 #5c1925, 4px 4px 0 #3b0f18, 6px 10px 14px rgba(0, 38, 59, 0.35); }
 @media (prefers-reduced-motion: reduce) { .welcome-css-curtain { animation-duration: 0.01s; } .welcome-css-text { animation-duration: 0.4s; } }
+
+/* ---- the globe opening ---- */
+.welcome-globe { background: radial-gradient(70rem 40rem at 50% 45%, #ffffff 0%, #e6f4fc 55%, #cfe8f7 100%); }
+.welcome-name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 150px;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0 0.35em;
+  padding: 0 20px;
+  text-align: center;
+  font: 800 clamp(2rem, 6.4vw, 4.6rem)/1.1 'Montserrat Variable', 'Montserrat', system-ui, sans-serif;
+  color: #004165;
+  pointer-events: none;
+}
+.welcome-name-small {
+  flex-basis: 100%;
+  margin-bottom: 8px;
+  font-size: clamp(0.95rem, 2.2vw, 1.4rem);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #772432;
+  opacity: 0;
+  animation: rise-fade 0.8s 0.2s ease forwards;
+}
+.welcome-name-word { opacity: 0; animation: rise-fade 0.9s ease forwards; }
+.welcome-name-word:last-child { color: #772432; }
+@keyframes welcome-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (max-width: 720px) { .welcome-name { bottom: 130px; } }
+
+/* CSS globe for browsers without WebGL */
+.welcome-css-stage { align-items: start; padding-top: 11vh; }
+.welcome-css-globe {
+  width: min(42vh, 60vw); aspect-ratio: 1; border-radius: 50%;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.8) 0 2px, transparent 2px 46px),
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.8) 0 2px, transparent 2px 46px),
+    radial-gradient(circle at 35% 30%, #6cc4f0, #2aa0e0 55%, #0b6aa3);
+  background-size: 92px 100%, 100% 92px, 100% 100%;
+  box-shadow: 0 0 0 10px rgba(242,223,116,0.55), 0 30px 50px -20px rgba(0,65,101,0.5);
+  animation: css-globe-spin 9s linear infinite;
+}
+@keyframes css-globe-spin { to { background-position: 92px 0, 0 0, 0 0; } }
