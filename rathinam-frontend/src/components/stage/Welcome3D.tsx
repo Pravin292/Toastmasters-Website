@@ -503,11 +503,6 @@ const Welcome3D: React.FC<WelcomeProps> = ({ onDone }) => {
       <div className="welcome-vignette" aria-hidden="true" />
       <div className="welcome-flash" style={{ opacity: flash }} aria-hidden="true" />
 
-      <header className="welcome3d-brand">
-        <img src="/assets/toastmasters-logo.png" alt="" />
-        <span />
-        <img src="/assets/rathinam-logo.png" alt="" />
-      </header>
 
       <h1 className="welcome-name" aria-label="Welcome to Rathinam Toastmasters Club">
         <span className="welcome-name-small">Welcome to</span>
