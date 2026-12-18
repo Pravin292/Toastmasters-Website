@@ -42,3 +42,5 @@ Thumbs.db
 # Browser test output
 rathinam-frontend/test-results/
 rathinam-frontend/playwright-report/
+uploads/
+rathinam-backend/uploads/

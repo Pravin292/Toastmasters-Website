@@ -2,6 +2,10 @@ import { ApiResponse } from '../types';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api/v1';
 const TIMEOUT_MS = 20_000;
+const UPLOAD_TIMEOUT_MS = 120_000;
+
+/** Full URL of a path the API returned (for example a photograph), for use in img src. */
+export const assetUrl = (path: string | null | undefined) => (path ? `${BASE_URL}${path}` : '');
 
 /** An API failure with the HTTP status, so screens can react to 403, 409, 429 and so on. */
 export class ApiError extends Error {
@@ -25,8 +29,10 @@ const FALLBACK_MESSAGES: Record<number, string> = {
 export async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const token = localStorage.getItem('auth_token');
 
+  // A file upload sets its own multipart boundary, so no JSON content type then.
+  const isUpload = typeof FormData !== 'undefined' && options.body instanceof FormData;
   const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
+    ...(isUpload ? {} : { 'Content-Type': 'application/json' }),
     ...(options.headers as Record<string, string>),
   };
   if (token) {
@@ -34,7 +40,7 @@ export async function request<T>(endpoint: string, options: RequestInit = {}): P
   }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), isUpload ? UPLOAD_TIMEOUT_MS : TIMEOUT_MS);
 
   let response: Response;
   try {

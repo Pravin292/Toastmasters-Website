@@ -33,6 +33,7 @@ trap 'echo; echo "Stopping..."; stop_all; exit 0' INT TERM
 set -a; . "$LOCAL/dev.env"; set +a
 
 BACKEND_PORT="$(free_port 8080)"; FRONTEND_PORT="$(free_port 5173)"
+export APP_STORAGE_DIR="${APP_STORAGE_DIR:-$LOCAL/uploads}"   # uploaded photographs; back this folder up with the database
 export PORT="$BACKEND_PORT" FRONTEND_PORT
 export CORS_ALLOWED_ORIGINS="http://localhost:$FRONTEND_PORT,http://127.0.0.1:$FRONTEND_PORT"
 export VITE_API_BASE_URL="http://127.0.0.1:$BACKEND_PORT/api/v1"

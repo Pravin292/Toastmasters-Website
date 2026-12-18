@@ -18,6 +18,10 @@ spring:
     enabled: true
     baseline-on-migrate: true
     locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 80MB
   data:
     web:
       pageable:
@@ -54,6 +58,9 @@ jwt:
   expirationMs: ${JWT_EXPIRATION_MS:28800000}
 
 app:
+  storage:
+    # Uploaded photographs are stored here (a folder, or a mounted volume). Back it up with the database.
+    dir: ${APP_STORAGE_DIR:./uploads}
   registration:
     # Anyone may register as a plain MEMBER. Optionally require a code, or switch registration off entirely.
     enabled: ${APP_REGISTRATION_ENABLED:true}

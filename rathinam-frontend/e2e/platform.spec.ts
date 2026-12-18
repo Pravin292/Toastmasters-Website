@@ -232,3 +232,97 @@ test('the ExCom photo stays still when the pointer moves over it', async ({ page
   const after = await photo.boundingBox();
   expect(after).toEqual(before);
 });
+
+// A real (tiny) PNG, so the server's content check accepts it.
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+
+test('an officer creates a meeting without a photo, adds photographs, views and edits them', async ({ page }) => {
+  await signInOk(page, ADMIN_EMAIL, ADMIN_PASSWORD);
+  await page.goto('/archives');
+  await page.getByRole('button', { name: /New meeting/ }).click();
+  const title = `Club Meeting E2E ${run}`;
+  await page.getByLabel('Title').fill(title);
+  await page.getByLabel('Date', { exact: true }).fill('2026-12-18');
+  await page.getByLabel('Theme').fill('Leadership Through Communication');
+  await page.getByRole('button', { name: 'Create meeting' }).click();
+  await expect(page).toHaveURL(/\/archives\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole('heading', { name: title })).toBeVisible();
+  await expect(page.getByText(/No photographs for this meeting yet/)).toBeVisible();
+
+  await page.getByRole('button', { name: /Add photographs/ }).click();
+  await page.getByLabel('Photographs').setInputFiles([
+    { name: 'a.png', mimeType: 'image/png', buffer: PNG },
+    { name: 'b.png', mimeType: 'image/png', buffer: PNG },
+  ]);
+  await page.getByLabel('Caption').fill('Table topics');
+  await page.getByRole('button', { name: 'Upload', exact: true }).click();
+  await expect(page.getByText('2 photographs added.')).toBeVisible();
+  await expect(page.locator('.photo-tile')).toHaveCount(2);
+
+  // a file that is not an image is refused by the server even if renamed
+  await page.getByRole('button', { name: /Add photographs/ }).click();
+  await page.getByLabel('Photographs').setInputFiles({ name: 'fake.png', mimeType: 'image/png', buffer: Buffer.from('not an image at all') });
+  await page.getByRole('button', { name: 'Upload', exact: true }).click();
+  await expect(page.getByText('Only JPG, PNG and WEBP images can be uploaded')).toBeVisible();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+
+  // lightbox, keyboard navigation, edit caption
+  await page.locator('.photo-tile').first().click();
+  const box = page.getByRole('dialog', { name: 'Photograph viewer' });
+  await expect(box).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(box.getByText('Table topics')).toBeVisible();
+  await box.getByRole('button', { name: /Use as cover/ }).click();
+  await expect(page.getByText('Cover updated.')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(box).toBeHidden();
+
+  await page.locator('.photo-tile').first().click();
+  await box.getByRole('button', { name: /Edit/ }).click();
+  await page.getByLabel('Caption').fill('Opening remarks');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText('Photograph updated.')).toBeVisible();
+
+  // delete one photograph
+  await page.locator('.photo-tile').first().click();
+  await box.getByRole('button', { name: /Delete/ }).click();
+  await page.getByRole('button', { name: 'Delete photograph' }).click();
+  await expect(page.getByText('Photograph deleted.')).toBeVisible();
+  await expect(page.locator('.photo-tile')).toHaveCount(1);
+
+  // it shows in the gallery, and the meeting card is on the archive page
+  await page.goto('/gallery');
+  await expect(page.locator('.photo-tile').first()).toBeVisible();
+  await page.goto('/archives');
+  await expect(page.getByText(title)).toBeVisible();
+});
+
+test('the gallery and archive stay inside the screen on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await signInOk(page, ADMIN_EMAIL, ADMIN_PASSWORD);
+  for (const path of ['/gallery', '/archives', '/pathways']) {
+    await page.goto(path);
+    await page.waitForTimeout(600);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, `${path} scrolls sideways`).toBeLessThanOrEqual(1);
+  }
+});
+
+test('the Pathways dashboard shows verified progress only, and imports a report without duplicates', async ({ page }) => {
+  await signInOk(page, ADMIN_EMAIL, ADMIN_PASSWORD);
+  await page.goto('/pathways');
+  await page.getByRole('tab', { name: 'Club progress' }).click();
+  await expect(page.getByText('Members tracked')).toBeVisible();
+  await expect(page.getByLabel('What the indicators mean')).toBeVisible();
+
+  await page.getByRole('button', { name: /Officer tools/ }).click();
+  const csv = `Name,Email,Pathway,Level,Completion Date\nSomebody Not InClub${run},,Dynamic Leadership,1,2026-01-01\n`;
+  await page.getByLabel('Report CSV file').setInputFiles({ name: 'report.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  await page.getByRole('button', { name: 'Import', exact: true }).click();
+  const result = page.getByRole('status').filter({ hasText: 'rows read' });
+  await expect(result).toContainText('1 not matched');
+  await expect(result).toContainText('No member in the club matches');
+
+  await page.getByLabel('Search members by name').fill('zzzz-nobody');
+  await expect(page.getByText('No members match these filters.')).toBeVisible();
+});

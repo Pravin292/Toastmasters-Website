@@ -336,3 +336,128 @@ export interface PathwayEnrollment {
   completed: boolean;
   startedAt: string;
 }
+
+export interface GalleryImage {
+  id: string;
+  meetingId: string | null;
+  meetingTitle: string | null;
+  eventName: string | null;
+  caption: string | null;
+  description: string | null;
+  takenOn: string;
+  url: string;
+  sizeBytes: number;
+  uploadedAt: string;
+}
+
+export interface ImagePage {
+  items: GalleryImage[];
+  page: number;
+  size: number;
+  total: number;
+  last: boolean;
+}
+
+export interface ArchiveMeeting {
+  id: string;
+  title: string;
+  meetingDate: string;
+  meetingNumber: number | null;
+  theme: string | null;
+  description: string | null;
+  coverUrl: string | null;
+  photoCount: number;
+}
+
+export interface ArchiveMeetingPage {
+  items: ArchiveMeeting[];
+  page: number;
+  size: number;
+  total: number;
+  last: boolean;
+}
+
+export interface ArchiveMeetingDetail {
+  meeting: ArchiveMeeting;
+  images: GalleryImage[];
+}
+
+export interface GalleryFilters {
+  events: string[];
+  meetings: ArchiveMeeting[];
+}
+
+export type LevelState = 'COMPLETED' | 'IN_PROGRESS' | 'NOT_STARTED' | 'NOT_VERIFIED' | 'NEEDS_REVIEW';
+
+export interface LevelView {
+  level: number;
+  state: LevelState;
+  completedOn: string | null;
+  source: string | null;
+  sourceRef: string | null;
+  verifiedAt: string | null;
+  recordId: string | null;
+}
+
+export interface MemberProgress {
+  memberId: string;
+  memberName: string;
+  pathwayCode: string | null;
+  pathwayName: string | null;
+  levels: LevelView[];
+  completedLevels: number;
+  highestCompletedLevel: number;
+  pathwayComplete: boolean;
+  status: string;
+  lastVerified: string | null;
+}
+
+export interface ProgressSummary {
+  membersTracked: number;
+  membersWithPathway: number;
+  totalCompletedLevels: number;
+  membersWithCompletedPathway: number;
+  possibleLevels: number;
+  clubProgressPercent: number;
+  pendingReview: number;
+}
+
+export interface ProgressDashboard {
+  summary: ProgressSummary;
+  members: MemberProgress[];
+}
+
+export interface ReviewItem {
+  recordId: string;
+  memberId: string;
+  memberName: string;
+  pathwayName: string;
+  level: number;
+  completedOn: string | null;
+  source: string;
+  sourceRef: string | null;
+  note: string | null;
+  status: string;
+}
+
+export interface ImportResult {
+  batchId: string;
+  rowsRead: number;
+  created: number;
+  unchanged: number;
+  forReview: number;
+  unmatched: { line: number; name: string; email: string; reason: string }[];
+}
+
+export interface ImportBatch {
+  id: string;
+  sourceName: string;
+  fileName: string | null;
+  rowsRead: number;
+  created: number;
+  unchanged: number;
+  forReview: number;
+  unmatched: number;
+  importedBy: string | null;
+  at: string;
+}

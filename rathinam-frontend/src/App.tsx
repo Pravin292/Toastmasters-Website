@@ -13,6 +13,9 @@ import { CertificatesPage } from './pages/CertificatesPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { AdminPage } from './pages/AdminPage';
 import { PathwaysPage } from './pages/PathwaysPage';
+import { GalleryPage } from './pages/GalleryPage';
+import { ArchivesPage } from './pages/ArchivesPage';
+import { ArchiveDetailPage } from './pages/ArchiveDetailPage';
 import { RolesSignupsPage } from './pages/RolesSignupsPage';
 import { LoadingSpinner } from './components/common/LoadingSpinner';
 import { shouldShowWelcome } from './components/stage/welcomeSeen';
@@ -78,6 +81,9 @@ export const App: React.FC = () => {
           <Route path="/members" element={<ProtectedRoute><MembersPage /></ProtectedRoute>} />
           <Route path="/rankings" element={<ProtectedRoute><LeaderboardPage /></ProtectedRoute>} />
           <Route path="/pathways" element={<ProtectedRoute><PathwaysPage /></ProtectedRoute>} />
+          <Route path="/gallery" element={<ProtectedRoute><GalleryPage /></ProtectedRoute>} />
+          <Route path="/archives" element={<ProtectedRoute><ArchivesPage /></ProtectedRoute>} />
+          <Route path="/archives/:id" element={<ProtectedRoute><ArchiveDetailPage /></ProtectedRoute>} />
           <Route path="/signups" element={<ProtectedRoute><RolesSignupsPage /></ProtectedRoute>} />
           <Route path="/achievements" element={<ProtectedRoute><AchievementsPage /></ProtectedRoute>} />
           <Route path="/analytics" element={<ProtectedRoute><AnalyticsPage /></ProtectedRoute>} />

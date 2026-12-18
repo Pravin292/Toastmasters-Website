@@ -14,6 +14,8 @@ import {
   BarChart3, 
   TrendingUp, 
   MoreHorizontal, 
+  Camera,
+  Archive,
   Search, 
   Bell, 
   ChevronDown, 
@@ -169,6 +171,24 @@ export const GlobalNavbar: React.FC = () => {
 
             {moreDropdownOpen && (
               <div className="tm-dropdown-menu tm-more-dropdown">
+                <NavLink 
+                  to="/gallery" 
+                  className="tm-dropdown-item"
+                  onClick={() => setMoreDropdownOpen(false)}
+                >
+                  <Camera size={16} />
+                  <span>Gallery</span>
+                </NavLink>
+
+                <NavLink 
+                  to="/archives" 
+                  className="tm-dropdown-item"
+                  onClick={() => setMoreDropdownOpen(false)}
+                >
+                  <Archive size={16} />
+                  <span>Meeting Archives</span>
+                </NavLink>
+
                 <NavLink 
                   to="/certificates" 
                   className="tm-dropdown-item"

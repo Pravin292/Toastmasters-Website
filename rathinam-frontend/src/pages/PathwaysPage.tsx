@@ -9,7 +9,10 @@ import { ErrorMessage } from '../components/common/ErrorMessage';
 import { useAuth } from '../context/AuthContext';
 import { pathwayApi } from '../api/pathwayApi';
 import { PathwayCatalog, PathwayEnrollment, PathwayInfo } from '../types';
+import { ProgressDashboard } from '../components/pathways/ProgressDashboard';
 import '../styles/PathwaysPage.css';
+import '../styles/GalleryPage.css';
+import '../styles/ProgressDashboard.css';
 
 const TONES = ['blue', 'maroon', 'sky', 'yellow'] as const;
 
@@ -26,6 +29,7 @@ export const PathwaysPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [switchTo, setSwitchTo] = useState<PathwayInfo | null>(null);
+  const [tab, setTab] = useState<'mine' | 'club'>('mine');
 
   const load = useCallback(async () => {
     try {
@@ -89,17 +93,26 @@ export const PathwaysPage: React.FC = () => {
       <div className="pathways-page">
         <header className="pathways-head">
           <span className="excom-kicker">Toastmasters Pathways</span>
-          <h1>Your learning path</h1>
-          <p>Choose a pathway, then work through its five levels at your own pace. Your officers can see your progress.</p>
+          <h1>{tab === 'mine' ? 'Your learning path' : 'Club progress'}</h1>
+          <p>{tab === 'mine' ? 'Choose a pathway, then work through its five levels at your own pace. Your officers can see your progress.' : 'Each member\u2019s Pathways progress. Only levels that have been verified count as completed.'}</p>
         </header>
 
-        {error && <ErrorMessage message={error} />}
-        {notice && (
+        <div className="pathways-tabs" role="tablist" aria-label="Pathways views">
+          <button type="button" role="tab" aria-selected={tab === 'mine'} onClick={() => setTab('mine')}>My pathway</button>
+          <button type="button" role="tab" aria-selected={tab === 'club'} onClick={() => setTab('club')}>Club progress</button>
+        </div>
+
+        {tab === 'club' && <ProgressDashboard />}
+
+        {tab === 'mine' && error && <ErrorMessage message={error} />}
+        {tab === 'mine' && notice && (
           <div role="status" className="pathways-notice">
             {notice}
           </div>
         )}
 
+        {tab === 'mine' && (
+        <>
         {!memberId ? (
           <Card>
             <p>Your account has no member profile yet, so there is no pathway to follow. Ask a club officer to link one.</p>
@@ -174,6 +187,8 @@ export const PathwaysPage: React.FC = () => {
             );
           })}
         </div>
+        </>
+        )}
       </div>
 
       <Modal isOpen={switchTo !== null} onClose={() => setSwitchTo(null)} title="Switch pathway?">
