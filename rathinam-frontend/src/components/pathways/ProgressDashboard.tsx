@@ -63,7 +63,7 @@ export const ProgressDashboard: React.FC = () => {
       {error && <ErrorMessage message={error} />}
 
       <div className="progress-tiles">
-        <Card flat className="progress-tile"><span>Members tracked</span><strong>{s.membersTracked}</strong></Card>
+        <Card flat className="progress-tile"><span>Members</span><strong>{s.membersTracked}</strong></Card>
         <Card flat className="progress-tile"><span>Levels verified complete</span><strong>{s.totalCompletedLevels}</strong></Card>
         <Card flat className="progress-tile"><span>Completed pathways</span><strong>{s.membersWithCompletedPathway}</strong></Card>
         <Card flat className="progress-tile">
@@ -80,7 +80,7 @@ export const ProgressDashboard: React.FC = () => {
       </ul>
       <p className="officer-hint">
         {isOfficer
-          ? 'A level counts as completed only when it has been verified. Self-reported progress and unconfirmed imports show as "Not verified".'
+          ? 'You can see every member\u2019s record. A level counts as completed only when it has been verified. Self-reported progress and unconfirmed imports show as "Not verified".'
           : 'You can see your own progress here. Club members’ education records are visible to club officers only.'}
       </p>
 
@@ -107,7 +107,7 @@ export const ProgressDashboard: React.FC = () => {
       </Card>
 
       {rows.length === 0 ? (
-        <Card flat><p>{s.membersTracked === 0 ? (isOfficer ? 'No member has a pathway recorded yet. Members choose one on the My pathway tab, or import a report below.' : 'You have not chosen a pathway yet. Do that on the My pathway tab.') : 'No members match these filters.'}</p></Card>
+        <Card flat><p>{s.membersTracked === 0 ? (isOfficer ? 'There are no members yet.' : 'You have not chosen a pathway yet. Do that on the My pathway tab.') : 'No members match these filters.'}</p></Card>
       ) : (
         <>
           <div className="progress-table-wrap">

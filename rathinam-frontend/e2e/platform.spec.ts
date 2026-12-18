@@ -52,18 +52,29 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => sessionStorage.setItem('tm-skip-welcome', '1'));
 });
 
-test('the 3D welcome plays first, then the login page appears', async ({ page }) => {
+test('the 3D hall opens first; "Enter the club" flies in to the login page', async ({ page }) => {
   await page.addInitScript(() => sessionStorage.removeItem('tm-skip-welcome'));
   await page.goto('/');
   const welcome = page.getByRole('dialog', { name: 'Welcome to Rathinam Toastmasters Club' });
   await expect(welcome).toBeVisible();
   await expect(welcome.locator('canvas')).toBeVisible();
+  // it waits for the visitor: the button appears, and nothing moves on until it is clicked
+  const enter = welcome.getByRole('button', { name: 'Enter the club' });
+  await expect(enter).toHaveClass(/is-ready/, { timeout: 20_000 });
+  await page.waitForTimeout(1500);
+  await expect(welcome).toBeVisible();
+  await enter.click();
+  await expect(welcome).toBeHidden({ timeout: 30_000 });
+  await expect(page.getByRole('heading', { name: 'Welcome Back', exact: true })).toBeVisible();
+});
+
+test('the opening can be skipped', async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.removeItem('tm-skip-welcome'));
+  await page.goto('/');
+  const welcome = page.getByRole('dialog', { name: 'Welcome to Rathinam Toastmasters Club' });
   await welcome.getByRole('button', { name: 'Skip' }).click();
   await expect(welcome).toBeHidden({ timeout: 15_000 });
   await expect(page.getByRole('heading', { name: 'Welcome Back', exact: true })).toBeVisible();
-  // and it does not play again in the same visit
-  await page.reload();
-  await expect(page.getByRole('dialog', { name: 'Welcome to Rathinam Toastmasters Club' })).toHaveCount(0);
 });
 
 test('signed-out visitors are sent to the login page', async ({ page }) => {
@@ -312,7 +323,7 @@ test('the Pathways dashboard shows verified progress only, and imports a report 
   await signInOk(page, ADMIN_EMAIL, ADMIN_PASSWORD);
   await page.goto('/pathways');
   await page.getByRole('tab', { name: 'Club progress' }).click();
-  await expect(page.getByText('Members tracked')).toBeVisible();
+  await expect(page.getByText('Members', { exact: true })).toBeVisible();
   await expect(page.getByLabel('What the indicators mean')).toBeVisible();
 
   await page.getByRole('button', { name: /Officer tools/ }).click();

@@ -206,3 +206,48 @@
   animation: css-globe-spin 9s linear infinite;
 }
 @keyframes css-globe-spin { to { background-position: 92px 0, 0 0, 0 0; } }
+
+/* ---- the hall: a cinematic, realistic opening ---- */
+.welcome-real { background: #05070d; color: #fff; }
+.welcome-real canvas { display: block; }
+.welcome-vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 42%, transparent 45%, rgba(2, 4, 10, 0.78) 100%); }
+.welcome-flash { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 38%, #fff6d8 0%, #ffffff 60%); opacity: 0; }
+
+.welcome-real .welcome3d-brand { top: 20px; background: rgba(0, 20, 38, 0.72); backdrop-filter: blur(8px); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 14px 36px -10px rgba(0, 0, 0, 0.7); animation-delay: 1.2s; }
+
+.welcome-real .welcome-name { bottom: 138px; color: #fff; text-shadow: 0 4px 30px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.9); gap: 6px 0; flex-direction: column; align-items: center; }
+.welcome-real .welcome-name-small { color: #ffd27a; margin: 0; letter-spacing: 0.5em; font-size: clamp(0.8rem, 1.8vw, 1.15rem); }
+.welcome-real .welcome-name-word { font-size: clamp(1.9rem, 5.4vw, 4rem); letter-spacing: 0.01em; color: #fff; }
+.welcome-real .welcome-name-word:last-child { color: #fff; }
+.welcome-name-tag { font: 500 clamp(0.95rem, 1.8vw, 1.25rem) 'Source Sans 3 Variable', 'Source Sans 3', system-ui, sans-serif; color: rgba(255, 255, 255, 0.82); opacity: 0; animation: rise-fade 1s ease forwards; }
+
+.welcome-real .welcome3d-foot { bottom: 42px; }
+.welcome-real .welcome3d-enter { color: #14110a; background: linear-gradient(180deg, #ffe58a, #f2c94c); border-color: rgba(255, 255, 255, 0.6); box-shadow: 0 0 0 4px rgba(255, 210, 122, 0.18), 0 14px 40px -6px rgba(255, 190, 80, 0.55); padding: 15px 46px; font-size: 1.05rem; }
+.welcome-real .welcome3d-enter.is-ready { animation: enter-pulse 2.2s ease-in-out infinite; }
+@keyframes enter-pulse { 50% { box-shadow: 0 0 0 10px rgba(255, 210, 122, 0.12), 0 14px 46px -6px rgba(255, 190, 80, 0.8); } }
+
+.welcome-real .welcome3d-skip { background: rgba(255, 255, 255, 0.1); color: #fff; border-color: rgba(255, 255, 255, 0.3); box-shadow: none; backdrop-filter: blur(6px); }
+.welcome-real .welcome3d-skip:hover { background: rgba(255, 255, 255, 0.2); }
+
+/* once we are flying in, the words step aside so the scene has the screen */
+.welcome-real .welcome-name, .welcome-real .welcome3d-foot, .welcome-real .welcome3d-brand, .welcome-real .welcome3d-skip { transition: opacity 0.6s ease; }
+.welcome-real.is-flying .welcome-name, .welcome-real.is-flying .welcome3d-foot, .welcome-real.is-flying .welcome3d-brand, .welcome-real.is-flying .welcome3d-skip { opacity: 0 !important; pointer-events: none; animation: none; }
+.welcome-real.is-leaving { transform: scale(1.04); filter: none; }
+
+@media (max-width: 720px) {
+  .welcome-real .welcome-name { bottom: 124px; }
+  .welcome-real .welcome3d-skip { top: 84px; }
+}
+.welcome-real::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 52%; pointer-events: none; background: linear-gradient(180deg, transparent, rgba(2, 4, 10, 0.72) 70%); }
+.welcome-real .welcome-name, .welcome-real .welcome3d-foot, .welcome-real .welcome3d-skip, .welcome-real .welcome3d-brand { z-index: 2; }
+
+/* the CSS stage used when WebGL is not available */
+.welcome-hall { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 50% 30%, #12263f 0%, #05070d 70%); transition: transform 1.7s cubic-bezier(0.6, 0, 0.2, 1); transform-origin: 50% 38%; }
+.welcome-real.is-flying .welcome-hall { transform: scale(4.2); }
+.welcome-hall-curtain { position: absolute; top: 0; bottom: 18%; width: 34%; background: repeating-linear-gradient(90deg, #6e1020 0 28px, #4a0a16 28px 52px, #8a1a30 52px 64px); box-shadow: inset 0 -80px 120px rgba(0, 0, 0, 0.5); }
+.welcome-hall-curtain.left { left: 0; }
+.welcome-hall-curtain.right { right: 0; }
+.welcome-hall-beam { position: absolute; left: 50%; top: 0; width: 46%; height: 82%; transform: translateX(-50%); background: linear-gradient(180deg, rgba(255, 226, 176, 0.38), rgba(255, 226, 176, 0.04)); clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); }
+.welcome-hall-logo { position: absolute; left: 50%; top: 16%; width: min(24vw, 240px); transform: translateX(-50%); filter: drop-shadow(0 0 40px rgba(255, 200, 110, 0.6)); }
+.welcome-hall-stage { position: absolute; left: 0; right: 0; bottom: 0; height: 22%; background: linear-gradient(180deg, #7a4d27, #3b210f); box-shadow: 0 -4px 0 #ffcb6b; }
+.welcome-hall-lectern { position: absolute; left: 50%; bottom: 16%; width: 7vw; min-width: 64px; height: 12vh; transform: translateX(-50%); background: linear-gradient(180deg, #a06a38, #5c3a1c); border-radius: 4px 4px 0 0; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); }

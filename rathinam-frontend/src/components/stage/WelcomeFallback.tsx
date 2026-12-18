@@ -1,55 +1,59 @@
 import React, { useEffect, useRef, useState } from 'react';
 import '../../styles/welcome.css';
 
-/** The same opening for browsers that cannot draw WebGL: 3D lettering made with CSS transforms. */
+/** The same opening for browsers that cannot draw WebGL: a lit stage made with CSS. Click "Enter the club" to go in. */
 const WelcomeFallback: React.FC<{ onDone: () => void }> = ({ onDone }) => {
-  const [leaving, setLeaving] = useState(false);
+  const [phase, setPhase] = useState<'intro' | 'flying' | 'gone'>('intro');
   const done = useRef(false);
 
-  const finish = () => {
-    if (done.current) return;
-    done.current = true;
-    setLeaving(true);
-    setTimeout(onDone, 800);
+  const enter = () => {
+    if (phase !== 'intro') return;
+    setPhase('flying');
+    setTimeout(() => {
+      if (done.current) return;
+      done.current = true;
+      setPhase('gone');
+      setTimeout(onDone, 600);
+    }, 1700);
   };
 
   useEffect(() => {
-    const t = setTimeout(finish, 6500);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ') finish();
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') enter();
     };
     window.addEventListener('keydown', onKey);
-    return () => {
-      clearTimeout(t);
-      window.removeEventListener('keydown', onKey);
-    };
+    return () => window.removeEventListener('keydown', onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [phase]);
 
   return (
-    <div className={`welcome3d welcome-globe ${leaving ? 'is-leaving' : ''}`} role="dialog" aria-label="Welcome to Rathinam Toastmasters Club">
-      <header className="welcome3d-brand" style={{ animationDelay: '0.4s' }}>
+    <div className={`welcome3d welcome-real welcome-css ${phase === 'gone' ? 'is-leaving' : ''} ${phase === 'flying' ? 'is-flying' : ''}`} role="dialog" aria-label="Welcome to Rathinam Toastmasters Club">
+      <div className="welcome-hall" aria-hidden="true">
+        <div className="welcome-hall-curtain left" />
+        <div className="welcome-hall-curtain right" />
+        <div className="welcome-hall-beam" />
+        <img className="welcome-hall-logo" src="/assets/toastmasters-logo.png" alt="" />
+        <div className="welcome-hall-stage" />
+        <div className="welcome-hall-lectern" />
+      </div>
+      <div className="welcome-vignette" aria-hidden="true" />
+
+      <header className="welcome3d-brand">
         <img src="/assets/toastmasters-logo.png" alt="" />
         <span />
         <img src="/assets/rathinam-logo.png" alt="" />
       </header>
-      <div className="welcome-css-stage" aria-hidden="true">
-        <div className="welcome-css-globe" />
-      </div>
-      <h1 className="welcome-name" aria-label="Rathinam Toastmasters Club">
+
+      <h1 className="welcome-name" aria-label="Welcome to Rathinam Toastmasters Club">
         <span className="welcome-name-small">Welcome to</span>
-        {['Rathinam', 'Toastmasters', 'Club'].map((w, i) => (
-          <span key={w} className="welcome-name-word" style={{ animationDelay: `${0.5 + i * 0.35}s` }}>{w}</span>
-        ))}
+        <span className="welcome-name-word" style={{ animationDelay: '0.9s' }}>Rathinam Toastmasters Club</span>
+        <span className="welcome-name-tag" style={{ animationDelay: '1.7s' }}>Speak with confidence. Lead with purpose.</span>
       </h1>
+
+      <button type="button" className="welcome3d-skip" onClick={() => { done.current = true; setPhase('gone'); setTimeout(onDone, 500); }}>Skip</button>
       <footer className="welcome3d-foot">
-                <button type="button" className="welcome3d-enter is-ready" onClick={finish}>
-          Enter the club
-        </button>
+        <button type="button" className="welcome3d-enter is-ready" onClick={enter}>Enter the club</button>
       </footer>
-      <button type="button" className="welcome3d-skip" onClick={finish}>
-        Skip
-      </button>
     </div>
   );
 };

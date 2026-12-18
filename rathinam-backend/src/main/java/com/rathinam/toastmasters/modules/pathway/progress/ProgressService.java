@@ -59,6 +59,11 @@ public class ProgressService {
         UUID callerId = members.findByEmailIgnoreCase(callerEmail).map(MemberEntity::getId).orElse(null);
         Set<UUID> ids = new LinkedHashSet<>(enrolled.keySet());
         ids.addAll(recs.keySet());
+        // The president and officers see the whole club, including members with nothing recorded yet.
+        if (officer) {
+            byId.values().stream().filter(m -> m.getStatus() == com.rathinam.toastmasters.modules.member.entity.MemberStatus.ACTIVE)
+                    .forEach(m -> ids.add(m.getId()));
+        }
 
         List<MemberProgress> rows = new ArrayList<>();
         for (UUID id : ids) {
