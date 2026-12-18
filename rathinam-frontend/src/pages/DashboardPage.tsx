@@ -8,6 +8,8 @@ import { analyticsApi } from '../api/analyticsApi';
 import { achievementApi } from '../api/achievementApi';
 import { pointApi } from '../api/pointApi';
 import { pathwayApi } from '../api/pathwayApi';
+import { AchievementIcon } from '../components/common/AchievementIcon';
+import '../styles/AchievementsPage.css';
 import { 
   Meeting, 
   MemberRanking, 
@@ -361,22 +363,25 @@ export const DashboardPage: React.FC = () => {
               </h2>
               <p className="dashboard-section-desc">Milestones unlocked in your public speaking journey</p>
             </div>
+            <Button variant="secondary" onClick={() => navigate('/achievements')}>
+              View all <ChevronRight size={16} />
+            </Button>
           </div>
 
           {achievements.length > 0 ? (
-            <div className="dashboard-badges-grid">
+            <ul className="dashboard-badges-grid">
               {achievements.map((ach) => (
-                <div key={ach.id} className="dashboard-badge-card">
-                  <div className="dashboard-badge-icon">
-                    {ach.icon || '🏆'}
-                  </div>
-                  <div>
-                    <div className="dashboard-badge-name">{ach.achievementName || ach.name}</div>
-                    <div className="dashboard-badge-desc">{ach.description || 'Milestone achieved'}</div>
-                  </div>
-                </div>
+                <li key={ach.id}>
+                  <button type="button" className="dashboard-badge-card" onClick={() => navigate('/achievements')} aria-label={`${ach.achievementName || ach.name}: open achievements`}>
+                    <AchievementIcon name={ach.icon} category={ach.category} size="md" />
+                    <span className="dashboard-badge-text">
+                      <span className="dashboard-badge-name">{ach.achievementName || ach.name}</span>
+                      <span className="dashboard-badge-desc">{ach.description || 'Milestone achieved'}</span>
+                    </span>
+                  </button>
+                </li>
               ))}
-            </div>
+            </ul>
           ) : (
             <div className="empty-dashboard-state">
               No achievements earned yet. Keep attending meetings and taking on roles!

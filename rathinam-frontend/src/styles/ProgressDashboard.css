@@ -1,5 +1,4 @@
 /* Pathways progress dashboard */
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .pathways-tabs { display: inline-flex; gap: 6px; padding: 6px; border-radius: 999px; background: var(--st-sky-soft); width: fit-content; }
 .pathways-tabs button { padding: 10px 22px; border-radius: 999px; border: 0; background: transparent; font: 800 var(--fs-sm) var(--font-display); color: var(--st-blue); cursor: pointer; }

@@ -59,8 +59,8 @@ export const AccountsPanel: React.FC = () => {
   };
 
   return (
-    <Card style={{ marginTop: 24 }}>
-      <h3 style={{ fontSize: 'var(--fs-lg)', marginBottom: 6 }}>Accounts and roles ({accounts.length})</h3>
+    <Card flat className="admin-accounts" style={{ marginTop: 24 }}>
+      <h2 style={{ fontSize: 'var(--fs-xl)', marginBottom: 6 }}>Accounts and roles <small style={{ fontSize: 'var(--fs-sm)', color: 'var(--st-text-3)' }}>{accounts.length}</small></h2>
       <p style={{ color: 'var(--st-text-3)', fontSize: 'var(--fs-sm)', marginBottom: 16 }}>
         Only administrators see this. Role changes take effect immediately. You cannot change or disable your own account.
       </p>

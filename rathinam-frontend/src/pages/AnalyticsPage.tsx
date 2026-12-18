@@ -6,6 +6,7 @@ import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { ErrorMessage } from '../components/common/ErrorMessage';
 import { useAuth } from '../context/AuthContext';
 import { analyticsApi } from '../api/analyticsApi';
+import '../styles/AnalyticsPage.css';
 import {
   MemberAnalytics,
   MemberMonthlyPerformance,
@@ -284,29 +285,20 @@ export const AnalyticsPage: React.FC = () => {
 
         {/* Current Monthly Champion Card */}
         {clubOverview?.currentMonthlyChampion && (
-          <div style={{
-            background: 'linear-gradient(135deg, rgba(242, 223, 116, 0.15) 0%, rgba(119, 33, 111, 0.25) 100%)',
-            border: '1px solid rgba(242, 223, 116, 0.4)',
-            borderRadius: 16,
-            padding: 20,
-            marginTop: 20,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 16
-          }}>
-            <Crown size={32} color="var(--st-maroon)" />
-            <div>
-              <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-maroon)', fontWeight: 700, textTransform: 'uppercase' }}>
-                Active Monthly Champion ({clubOverview.currentMonthlyChampion.year}-{String(clubOverview.currentMonthlyChampion.month).padStart(2, '0')})
-              </div>
-              <div style={{ fontSize: 'var(--fs-xl)', color: 'var(--st-text)', fontWeight: 700 }}>
-                {clubOverview.currentMonthlyChampion.displayName}
-              </div>
-              <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--st-text-3)' }}>
-                Leading with <strong style={{ color: 'var(--st-ok)' }}>{clubOverview.currentMonthlyChampion.points} pts</strong> ({clubOverview.currentMonthlyChampion.email})
-              </div>
+          <section className="champion-banner" aria-label="Active monthly champion">
+            <span className="champion-crown" aria-hidden="true"><Crown size={38} strokeWidth={2.2} /></span>
+            <div className="champion-text">
+              <span className="champion-kicker">
+                Active monthly champion · {new Date(clubOverview.currentMonthlyChampion.year, clubOverview.currentMonthlyChampion.month - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}
+              </span>
+              <strong className="champion-name">{clubOverview.currentMonthlyChampion.displayName}</strong>
+              <span className="champion-email">{clubOverview.currentMonthlyChampion.email}</span>
             </div>
-          </div>
+            <div className="champion-points">
+              <strong>{clubOverview.currentMonthlyChampion.points}</strong>
+              <span>points</span>
+            </div>
+          </section>
         )}
       </div>
 
@@ -397,28 +389,18 @@ export const AnalyticsPage: React.FC = () => {
 
                 {/* Monthly Champion for Selected Period */}
                 {monthlyAnalytics.monthlyChampion ? (
-                  <div style={{
-                    background: 'rgba(242, 223, 116, 0.08)',
-                    border: '1px solid rgba(242, 223, 116, 0.3)',
-                    padding: 18,
-                    borderRadius: 12,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 14
-                  }}>
-                    <Crown size={28} color="var(--st-maroon)" />
-                    <div>
-                      <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-maroon)', fontWeight: 700 }}>
-                        Monthly Champion ({selectedMonthLabel} {selectedYear})
-                      </div>
-                      <div style={{ fontSize: 'var(--fs-lg)', color: 'var(--st-text)', fontWeight: 700 }}>
-                        {monthlyAnalytics.monthlyChampion.displayName}
-                      </div>
-                      <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--st-text-3)' }}>
-                        Points: <strong style={{ color: 'var(--st-ok)' }}>{monthlyAnalytics.monthlyChampion.points} pts</strong> ({monthlyAnalytics.monthlyChampion.email})
-                      </div>
+                  <section className="champion-banner champion-banner-compact" aria-label="Monthly champion">
+                    <span className="champion-crown" aria-hidden="true"><Crown size={30} strokeWidth={2.2} /></span>
+                    <div className="champion-text">
+                      <span className="champion-kicker">Monthly champion · {selectedMonthLabel} {selectedYear}</span>
+                      <strong className="champion-name">{monthlyAnalytics.monthlyChampion.displayName}</strong>
+                      <span className="champion-email">{monthlyAnalytics.monthlyChampion.email}</span>
                     </div>
-                  </div>
+                    <div className="champion-points">
+                      <strong>{monthlyAnalytics.monthlyChampion.points}</strong>
+                      <span>points</span>
+                    </div>
+                  </section>
                 ) : (
                   <div style={{ color: 'var(--st-text-3)', fontSize: 'var(--fs-sm)', fontStyle: 'italic' }}>
                     No Monthly Champion declared for {selectedMonthLabel} {selectedYear}.

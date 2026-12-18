@@ -21,4 +21,11 @@ export const memberApi = {
       method: 'PATCH',
       body: JSON.stringify(data),
     }),
+  uploadPhoto: (id: string, file: File) => {
+    const body = new FormData();
+    body.append('file', file);
+    return request<{ url: string }>(`/members/${id}/photo`, { method: 'POST', body });
+  },
+
+  removePhoto: (id: string) => request<void>(`/members/${id}/photo`, { method: 'DELETE' }),
 };

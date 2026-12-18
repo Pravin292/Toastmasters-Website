@@ -19,12 +19,6 @@
 
 /* Decorative shapes in the brand colours */
 .excom-hero::before,
-.excom-hero::after {
-  content: '';
-  position: absolute;
-  pointer-events: none;
-  border-radius: 50%;
-}
 
 .excom-hero::before {
   width: 220px;
@@ -225,7 +219,7 @@
 .podium-copy p { color: rgba(255, 255, 255, 0.92) !important; font-size: var(--fs-lg); margin: 0; }
 .podium-copy strong { color: #f2df74; }
 
-.podium3d { position: relative; z-index: 1; height: 380px; }
+.podium3d { position: relative; z-index: 1; height: 400px; }
 .podium3d canvas { display: block; }
 
 @media (max-width: 900px) {

@@ -1,0 +1,51 @@
+/* Achievements: one consistent page frame, medal-style badges, aligned tables. */
+.ach-page { display: flex; flex-direction: column; gap: 34px; }
+
+.ach-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px; }
+.ach-head h1 { margin: 12px 0 6px; }
+.ach-head p { margin: 0; max-width: 62ch; font-size: var(--fs-lg); }
+.ach-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.ach-actions .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
+
+.ach-section-title { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; font-size: var(--fs-xl); color: var(--st-blue); }
+.ach-section-title small { font-family: var(--font-body, inherit); font-size: var(--fs-sm); font-weight: 700; color: var(--st-text-3); }
+
+/* ---- medal icons ---- */
+.ach-icon { display: inline-grid; place-items: center; flex: none; border-radius: 50%; color: #fff; }
+.ach-icon-sm { width: 40px; height: 40px; }
+.ach-icon-md { width: 54px; height: 54px; }
+.ach-icon-lg { width: 84px; height: 84px; }
+.ach-icon.tone-blue { background: radial-gradient(circle at 30% 25%, #2d86c0, #004165); box-shadow: 0 4px 0 #00263b; }
+.ach-icon.tone-sky { background: radial-gradient(circle at 30% 25%, #6cc4f0, #1a8fd0); box-shadow: 0 4px 0 #0a6fa3; }
+.ach-icon.tone-maroon { background: radial-gradient(circle at 30% 25%, #b04257, #772432); box-shadow: 0 4px 0 #4a1320; }
+.ach-icon.tone-yellow { color: #004165; background: radial-gradient(circle at 30% 25%, #fff6a8, #f2df74); box-shadow: 0 4px 0 #c9b232; }
+.ach-icon-lg { box-shadow-width: 6px; outline: 4px solid #fff; outline-offset: -1px; }
+
+/* ---- badge cards: equal height, centred, the date and category pinned to the bottom ---- */
+.badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px; }
+.badge-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; height: 100%; }
+.badge-card h3 { margin: 6px 0 0; font-size: var(--fs-lg); color: var(--st-blue); }
+.badge-card p { flex: 1; margin: 0; font-size: var(--fs-sm); color: var(--st-text-3); }
+.badge-card-foot { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; padding-top: 12px; border-top: 1px dashed var(--st-line); }
+.badge-card-foot small { font-size: var(--fs-xs); font-weight: 700; color: var(--st-blue-hi); }
+.badge-empty { grid-column: 1 / -1; text-align: center; color: var(--st-text-3); }
+
+/* ---- tables ---- */
+.ach-table { width: 100%; border-collapse: collapse; }
+.ach-table th, .ach-table td { padding: 14px 16px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--st-line); }
+.ach-table thead th { background: var(--st-sky-soft); color: var(--st-blue); font-family: var(--font-display); font-size: var(--fs-sm); }
+.ach-table td.ach-cell-icon { width: 76px; }
+.ach-table .ach-name { font-weight: 800; color: var(--st-maroon); }
+.ach-table .ach-muted { color: var(--st-text-3); font-size: var(--fs-sm); }
+.ach-table .ach-num { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-weight: 700; color: var(--st-blue-hi); font-size: var(--fs-sm); white-space: nowrap; }
+.ach-table .ach-action { text-align: right; width: 1%; white-space: nowrap; }
+.ach-table .ach-action .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; font-size: var(--fs-sm); }
+.ach-table-empty { text-align: center !important; color: var(--st-text-3); padding: 30px !important; }
+.ach-table-wrap { overflow-x: auto; border-radius: 18px; border: 1px solid var(--st-line); background: #fff; box-shadow: 0 6px 0 rgba(0, 65, 101, 0.08); }
+.ach-table tbody tr:last-child td { border-bottom: 0; }
+
+@media (max-width: 720px) {
+  .ach-head { align-items: flex-start; }
+  .ach-actions { width: 100%; }
+  .ach-actions .btn { flex: 1; }
+}

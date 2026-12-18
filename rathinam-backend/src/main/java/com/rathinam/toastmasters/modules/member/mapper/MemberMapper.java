@@ -68,7 +68,7 @@ public class MemberMapper {
         response.setDisplayName(entity.getDisplayName());
         response.setEmail(entity.getEmail());
         response.setPhoneNumber(entity.getPhoneNumber());
-        response.setProfilePictureUrl(entity.getProfilePictureUrl());
+        response.setProfilePictureUrl(com.rathinam.toastmasters.modules.member.service.MemberPhotoService.urlFor(entity));
         response.setJoinDate(entity.getJoinDate());
         response.setStatus(entity.getStatus());
         response.setBio(entity.getBio());

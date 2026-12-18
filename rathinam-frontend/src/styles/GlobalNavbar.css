@@ -666,3 +666,10 @@ body.stage .tm-navbar-actions { gap: 8px; flex: none; }
 @media (max-width: 1560px) {
   body.stage .tm-brand-text { display: none; }
 }
+
+/* profile photo: fills the round avatar; the initial shows when there is no photo */
+.tm-profile-avatar, .tm-menu-avatar { overflow: hidden; }
+.avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
+.avatar-initial { display: grid; place-items: center; width: 100%; height: 100%; }
+.tm-menu-error { margin: 4px 12px 8px; padding: 8px 10px; border-radius: 10px; background: #fde4e4; color: #a02020; font-size: var(--fs-xs); }
+.tm-dropdown-item:disabled { opacity: 0.6; cursor: progress; }

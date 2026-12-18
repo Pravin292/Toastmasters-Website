@@ -3,6 +3,8 @@ import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { ChangePasswordModal } from './ChangePasswordModal';
 import { useAuth } from '../../context/AuthContext';
 import { notificationApi } from '../../api/notificationApi';
+import { memberApi } from '../../api/memberApi';
+import { Avatar } from '../common/Avatar';
 import { Notification } from '../../types';
 import { 
   LayoutDashboard, 
@@ -14,9 +16,9 @@ import {
   BarChart3, 
   TrendingUp, 
   MoreHorizontal, 
+  Trash2,
   Camera,
   Archive,
-  Search, 
   Bell, 
   ChevronDown, 
   LogOut, 
@@ -29,7 +31,7 @@ import {
 import '../../styles/GlobalNavbar.css';
 
 export const GlobalNavbar: React.FC = () => {
-  const { user, isOfficer, logout } = useAuth();
+  const { user, isOfficer, logout, refreshUser } = useAuth();
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
@@ -38,8 +40,6 @@ export const GlobalNavbar: React.FC = () => {
   const [moreDropdownOpen, setMoreDropdownOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [searchModalOpen, setSearchModalOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
 
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState<number>(0);
@@ -105,6 +105,41 @@ export const GlobalNavbar: React.FC = () => {
   const displayName = user?.displayName || user?.firstName || user?.email?.split('@')[0] || 'Member';
   const formattedName = displayName.charAt(0).toUpperCase() + displayName.slice(1);
   const initial = formattedName.charAt(0).toUpperCase();
+
+  const photoInput = useRef<HTMLInputElement>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+
+  const onPhotoChosen = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !user?.memberId) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return setPhotoError('Choose a JPG, PNG or WEBP image.');
+    if (file.size > 10 * 1024 * 1024) return setPhotoError('The photo must be under 10 MB.');
+    setPhotoBusy(true);
+    setPhotoError(null);
+    try {
+      await memberApi.uploadPhoto(user.memberId, file);
+      await refreshUser();
+    } catch (err) {
+      setPhotoError(err instanceof Error ? err.message : 'The photo could not be uploaded.');
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
+  const removePhoto = async () => {
+    if (!user?.memberId) return;
+    setPhotoBusy(true);
+    try {
+      await memberApi.removePhoto(user.memberId);
+      await refreshUser();
+    } catch (err) {
+      setPhotoError(err instanceof Error ? err.message : 'The photo could not be removed.');
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
   const ROLE_LABEL: Record<string, string> = { ADMIN: 'Administrator', PRESIDENT: 'President', OFFICER: 'Club Officer', MEMBER: 'Club Member' };
   const userRole = ROLE_LABEL[user?.role ?? 'MEMBER'] ?? 'Club Member';
 
@@ -233,16 +268,6 @@ export const GlobalNavbar: React.FC = () => {
 
         {/* Right Utility Actions */}
         <div className="tm-navbar-actions">
-          {/* Search Trigger */}
-          <button 
-            type="button" 
-            className="tm-action-btn"
-            title="Search members or meetings"
-            onClick={() => setSearchModalOpen(true)}
-          >
-            <Search size={18} />
-          </button>
-
           {/* Notifications Bell */}
           <div className="tm-notif-container" ref={notifRef}>
             <button 
@@ -295,13 +320,22 @@ export const GlobalNavbar: React.FC = () => {
 
           {/* User Profile Chip */}
           <div className="tm-profile-container" ref={profileRef}>
+            <input
+              ref={photoInput}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="sr-only"
+              tabIndex={-1}
+              aria-label="Choose a profile photo"
+              onChange={onPhotoChosen}
+            />
             <button 
               type="button" 
               className="tm-profile-chip"
               onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
             >
               <div className="tm-profile-avatar">
-                {initial}
+                <Avatar name={formattedName} url={user?.avatarUrl} />
               </div>
               <div className="tm-profile-meta">
                 <span className="tm-profile-name">{formattedName}</span>
@@ -313,7 +347,9 @@ export const GlobalNavbar: React.FC = () => {
             {profileDropdownOpen && (
               <div className="tm-dropdown-menu tm-profile-dropdown">
                 <div className="tm-profile-menu-header">
-                  <div className="tm-menu-avatar">{initial}</div>
+                  <div className="tm-menu-avatar">
+                    <Avatar name={formattedName} url={user?.avatarUrl} />
+                  </div>
                   <div>
                     <div className="tm-menu-name">{formattedName}</div>
                     <div className="tm-menu-email">{user?.email}</div>
@@ -331,14 +367,22 @@ export const GlobalNavbar: React.FC = () => {
                   <span>Club Directory</span>
                 </NavLink>
 
-                <NavLink 
-                  to="/achievements" 
+                <button
+                  type="button"
                   className="tm-dropdown-item"
-                  onClick={() => setProfileDropdownOpen(false)}
+                  disabled={photoBusy || !user?.memberId}
+                  onClick={() => photoInput.current?.click()}
                 >
-                  <Trophy size={16} />
-                  <span>My Achievements</span>
-                </NavLink>
+                  <Camera size={16} />
+                  <span>{photoBusy ? 'Uploading photo…' : user?.avatarUrl ? 'Change profile photo' : 'Add profile photo'}</span>
+                </button>
+                {user?.avatarUrl && (
+                  <button type="button" className="tm-dropdown-item" disabled={photoBusy} onClick={removePhoto}>
+                    <Trash2 size={16} />
+                    <span>Remove photo</span>
+                  </button>
+                )}
+                {photoError && <div className="tm-menu-error" role="alert">{photoError}</div>}
 
                 <button
                   type="button"
@@ -348,17 +392,6 @@ export const GlobalNavbar: React.FC = () => {
                   <ShieldCheck size={16} />
                   <span>Change password</span>
                 </button>
-
-                {isOfficer && (
-                  <NavLink 
-                    to="/admin" 
-                    className="tm-dropdown-item"
-                    onClick={() => setProfileDropdownOpen(false)}
-                  >
-                    <ShieldCheck size={16} />
-                    <span>Officer Portal</span>
-                  </NavLink>
-                )}
 
                 <div className="tm-dropdown-divider" />
 
@@ -410,36 +443,6 @@ export const GlobalNavbar: React.FC = () => {
         </div>
       )}
 
-      {/* Quick Search Modal */}
-      {searchModalOpen && (
-        <div className="tm-search-backdrop" onClick={() => setSearchModalOpen(false)}>
-          <div className="tm-search-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="tm-search-input-wrap">
-              <Search size={20} color="var(--st-text-3)" />
-              <input 
-                type="text"
-                autoFocus
-                placeholder="Quick search members, meetings, or pathways..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    setSearchModalOpen(false);
-                    navigate(`/members?search=${encodeURIComponent(searchQuery)}`);
-                  }
-                }}
-              />
-              <button 
-                type="button" 
-                className="tm-search-close"
-                onClick={() => setSearchModalOpen(false)}
-              >
-                <X size={18} />
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </header>
     <ChangePasswordModal isOpen={changePasswordOpen} onClose={() => setChangePasswordOpen(false)} />
     </>

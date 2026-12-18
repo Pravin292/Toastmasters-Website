@@ -151,8 +151,8 @@ test('a member cannot schedule meetings (no button, and the server refuses a dir
 
 test('the administrator promotes the new member to officer', async ({ page }) => {
   await signInOk(page, ADMIN_EMAIL, ADMIN_PASSWORD);
-  await openProfileMenu(page);
-  await page.getByText('Officer Portal').click();
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('link', { name: 'Officer Admin Portal' }).click();
   await expect(page).toHaveURL(/\/admin/);
   await expect(page.getByRole('heading', { name: /Accounts and roles/ })).toBeVisible();
 
@@ -336,4 +336,57 @@ test('the Pathways dashboard shows verified progress only, and imports a report 
 
   await page.getByLabel('Search members by name').fill('zzzz-nobody');
   await expect(page.getByText('No members match these filters.')).toBeVisible();
+});
+
+test('the profile menu has a photo option and no search, My Achievements or Officer Portal entries', async ({ page }) => {
+  await signInOk(page, ADMIN_EMAIL, ADMIN_PASSWORD);
+  await expect(page.getByTitle('Search members or meetings')).toHaveCount(0);
+  await openProfileMenu(page);
+  const menu = page.locator('.tm-profile-dropdown');
+  await expect(menu.getByText('My Achievements')).toHaveCount(0);
+  await expect(menu.getByText('Officer Portal')).toHaveCount(0);
+  await expect(menu.getByText('Change password')).toBeVisible();
+
+  // start without a photo (remove one left from an earlier run), then upload: the round avatar shows the picture
+  if (await page.locator('.tm-profile-avatar img').count()) {
+    await page.getByRole('button', { name: 'Remove photo' }).click();
+  }
+  await expect(page.locator('.tm-profile-avatar img')).toHaveCount(0);
+  await page.getByLabel('Choose a profile photo').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: PNG });
+  await expect(page.locator('.tm-profile-avatar img')).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('.tm-profile-avatar img')).toHaveAttribute('src', /\/members\/[0-9a-f-]{36}\/photo\?v=/);
+
+  // a non-image is refused with a clear message
+  await page.getByLabel('Choose a profile photo').setInputFiles({ name: 'doc.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') });
+  await expect(page.getByText('Choose a JPG, PNG or WEBP image.')).toBeVisible();
+
+  // and it can be removed again
+  await page.getByRole('button', { name: 'Remove photo' }).click();
+  await expect(page.locator('.tm-profile-avatar img')).toHaveCount(0, { timeout: 15_000 });
+});
+
+test('Officer Admin Portal is under More, and the badge icons are real icons not text', async ({ page }) => {
+  await signInOk(page, ADMIN_EMAIL, ADMIN_PASSWORD);
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('link', { name: 'Officer Admin Portal' }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page.getByRole('heading', { name: 'Run the club' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Add a member/ })).toBeVisible();
+  await page.goto('/achievements');
+  await expect(page.getByRole('heading', { name: 'Achievements & Badges' })).toBeVisible();
+  await expect(page.getByText('user-check')).toHaveCount(0);
+  await expect(page.getByText('footsteps')).toHaveCount(0);
+});
+
+test('the dashboard badge cards and View all button open the Achievements page', async ({ page }) => {
+  await signInOk(page, ADMIN_EMAIL, ADMIN_PASSWORD);
+  await expect(page.locator('.excom-hero')).toBeVisible();
+  const cards = page.locator('.dashboard-badge-card');
+  if (await cards.count()) {
+    await cards.first().click();
+    await expect(page).toHaveURL(/\/achievements$/);
+    await page.goBack();
+  }
+  await page.getByRole('button', { name: /View all/ }).click();
+  await expect(page).toHaveURL(/\/achievements$/);
 });

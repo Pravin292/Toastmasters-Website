@@ -98,7 +98,7 @@ public class SecurityConfig {
                 .requestMatchers(CorsUtils::isPreFlightRequest).permitAll()
                 .requestMatchers("/api/v1/health", "/actuator/health", "/actuator/health/**",
                         "/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/auth/registration").permitAll()
-                .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/gallery/images/*/file").permitAll()
+                .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/gallery/images/*/file", "/api/v1/members/*/photo").permitAll()
                 .requestMatchers("/actuator/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
             );

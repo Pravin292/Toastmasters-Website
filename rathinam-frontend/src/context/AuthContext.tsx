@@ -11,6 +11,8 @@ interface AuthContextType {
   logout: () => void;
   hasRole: (roles: AccountRole[]) => boolean;
   isOfficer: boolean;
+  /** Reload who is signed in (after a profile photo change, for example). */
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -89,8 +91,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const isOfficer = hasRole(['ADMIN', 'PRESIDENT', 'OFFICER']);
 
+  const refreshUser = async () => {
+    try {
+      setUser(await authApi.getCurrentUser());
+    } catch {
+      /* keep what we have; the next request will show a real error */
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, register, logout, hasRole, isOfficer }}>
+    <AuthContext.Provider value={{ user, token, loading, login, register, logout, hasRole, isOfficer, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

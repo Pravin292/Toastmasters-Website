@@ -43,6 +43,9 @@ public class MemberEntity extends BaseEntity {
     @Column(name = "profile_picture_url", length = 500)
     private String profilePictureUrl;
 
+    @Column(name = "avatar_file", length = 100)
+    private String avatarFile;
+
     @Column(name = "join_date", nullable = false)
     private LocalDate joinDate;
 
@@ -110,6 +113,14 @@ public class MemberEntity extends BaseEntity {
 
     public void setPhoneNumber(String phoneNumber) {
         this.phoneNumber = phoneNumber;
+    }
+
+    public String getAvatarFile() {
+        return avatarFile;
+    }
+
+    public void setAvatarFile(String avatarFile) {
+        this.avatarFile = avatarFile;
     }
 
     public String getProfilePictureUrl() {

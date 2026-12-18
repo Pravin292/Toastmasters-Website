@@ -95,6 +95,7 @@ public class AuthService {
             response.setFirstName(m.getFirstName());
             response.setLastName(m.getLastName());
             response.setDisplayName(m.getDisplayName());
+            response.setAvatarUrl(com.rathinam.toastmasters.modules.member.service.MemberPhotoService.urlFor(m));
         });
         return response;
     }

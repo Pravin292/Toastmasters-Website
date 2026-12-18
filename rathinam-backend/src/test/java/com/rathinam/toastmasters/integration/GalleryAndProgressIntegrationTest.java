@@ -123,6 +123,24 @@ class GalleryAndProgressIntegrationTest {
         String memberId = login.path("memberId").asText();
         assertFalse(memberId.isBlank());
 
+        // ---- profile photo: a member sets their own; others cannot; it shows on /auth/me and loads without a token ----
+        MultiValueMap<String, Object> photo = new LinkedMultiValueMap<>();
+        photo.add("file", file("me.png", png()));
+        assertTrue(call(HttpMethod.GET, "/auth/me", null, memberToken, 200).path("avatarUrl").isNull());
+        String photoUrl = upload("/members/" + memberId + "/photo", photo, memberToken, 200).path("url").asText();
+        assertTrue(photoUrl.startsWith("/members/" + memberId + "/photo?v="), photoUrl);
+        assertEquals(photoUrl, call(HttpMethod.GET, "/auth/me", null, memberToken, 200).path("avatarUrl").asText());
+        assertEquals(200, rest.getForEntity(url(photoUrl), byte[].class).getStatusCode().value());
+        String otherEmail = "gp.other." + run + "@club.org";
+        call(HttpMethod.POST, "/auth/register", Map.of("firstName", "Other", "lastName", "Person" + run, "email", otherEmail, "password", "Member12345", "inviteCode", "test-invite"), null, 201);
+        String otherToken = call(HttpMethod.POST, "/auth/login", Map.of("email", otherEmail, "password", "Member12345"), null, 200).path("token").asText();
+        upload("/members/" + memberId + "/photo", photo, otherToken, 403);
+        MultiValueMap<String, Object> notImage = new LinkedMultiValueMap<>();
+        notImage.add("file", file("x.png", "not an image".getBytes()));
+        upload("/members/" + memberId + "/photo", notImage, memberToken, 409);
+        call(HttpMethod.DELETE, "/members/" + memberId + "/photo", null, memberToken, 200);
+        assertEquals(404, rest.getForEntity(url("/members/" + memberId + "/photo"), byte[].class).getStatusCode().value());
+
         // ---- meeting archive: a meeting with no photograph at all ----
         int number = 9000 + (int) (System.nanoTime() % 900);
         Map<String, Object> m = Map.of("title", "Club Meeting #" + number, "meetingDate", "2026-12-18", "meetingNumber", number,

@@ -13,7 +13,9 @@ import { roleApi } from '../api/roleApi';
 import { pointApi } from '../api/pointApi';
 import { achievementApi } from '../api/achievementApi';
 import { RoleDefinition, PointRule, Member } from '../types';
-import { Shield, Plus, UserPlus, Award, FileCheck, Eye, Edit } from 'lucide-react';
+import { Plus, UserPlus, Award, FileCheck, Eye, Edit } from 'lucide-react';
+import { Avatar } from '../components/common/Avatar';
+import '../styles/AdminPage.css';
 
 export const AdminPage: React.FC = () => {
   const { isOfficer, hasRole } = useAuth();
@@ -25,6 +27,7 @@ export const AdminPage: React.FC = () => {
   const [roleDefs, setRoleDefs] = useState<RoleDefinition[]>([]);
   const [pointRules, setPointRules] = useState<PointRule[]>([]);
   const [members, setMembers] = useState<Member[]>([]);
+  const [memberQuery, setMemberQuery] = useState('');
 
   // Modals
   const [isMemberModalOpen, setIsMemberModalOpen] = useState(false);
@@ -183,6 +186,11 @@ export const AdminPage: React.FC = () => {
     }
   };
 
+  const q = memberQuery.trim().toLowerCase();
+  const visibleMembers = q
+    ? members.filter((m) => `${m.displayName ?? ''} ${m.firstName} ${m.lastName} ${m.email}`.toLowerCase().includes(q))
+    : members;
+
   if (!isOfficer) {
     return (
       <AppLayout title="ExCom Administration">
@@ -192,7 +200,7 @@ export const AdminPage: React.FC = () => {
   }
 
   return (
-    <AppLayout title="ExCom Administration Panel">
+    <AppLayout title="Officer Portal">
       {error && <ErrorMessage message={error} />}
       {successMsg && (
         <div style={{ background: 'rgba(16, 185, 129, 0.15)', border: '1px solid rgba(16, 185, 129, 0.4)', color: 'var(--st-ok)', padding: '12px 16px', borderRadius: 8, marginBottom: 20 }}>
@@ -200,142 +208,147 @@ export const AdminPage: React.FC = () => {
         </div>
       )}
 
-      {/* Quick Admin Actions */}
-      <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginBottom: 28 }}>
-        <Button variant="gold" onClick={() => setIsMemberModalOpen(true)}>
-          <UserPlus size={16} /> Create Member Profile
-        </Button>
-        <Button variant="primary" onClick={() => setIsRoleModalOpen(true)}>
-          <Plus size={16} /> Create Role Definition
-        </Button>
-        <Button variant="secondary" onClick={() => setIsPointModalOpen(true)}>
-          <Award size={16} /> Create Point Rule
-        </Button>
-        <Button variant="secondary" onClick={() => setIsCertModalOpen(true)}>
-          <FileCheck size={16} /> Issue Certificate
-        </Button>
-      </div>
+      <div className="admin-page">
+        <header className="admin-head">
+          <div>
+            <span className="excom-kicker">Officer portal</span>
+            <h1>Run the club</h1>
+            <p>Add members, set up roles and point rules, and issue certificates.</p>
+          </div>
+        </header>
 
-      {loading ? (
-        <LoadingSpinner />
-      ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 460px), 1fr))', gap: 24 }}>
-          {/* Role Definitions Table */}
-          <Card>
-            <h3 style={{ fontSize: 'var(--fs-lg)', marginBottom: 16 }}>Configured Role Definitions</h3>
-            <div className="table-container">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Role Name</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {roleDefs.map((rd) => (
-                    <tr key={rd.id}>
-                      <td style={{ fontWeight: 700, color: 'var(--st-maroon)' }}>{rd.name}</td>
-                      <td>
-                        <Badge variant={rd.active ? 'completed' : 'cancelled'}>
-                          {rd.active ? 'ACTIVE' : 'INACTIVE'}
-                        </Badge>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+        {loading ? (
+          <LoadingSpinner />
+        ) : (
+          <>
+            <div className="admin-tiles">
+              <div className="admin-tile tone-blue"><span>Members</span><strong>{members.length}</strong></div>
+              <div className="admin-tile tone-sky"><span>Active members</span><strong>{members.filter((m) => m.status === 'ACTIVE').length}</strong></div>
+              <div className="admin-tile tone-maroon"><span>Meeting roles</span><strong>{roleDefs.filter((r) => r.active).length}</strong></div>
+              <div className="admin-tile tone-yellow"><span>Point rules</span><strong>{pointRules.length}</strong></div>
             </div>
-          </Card>
 
-          {/* Point Rules Table */}
-          <Card>
-            <h3 style={{ fontSize: 'var(--fs-lg)', marginBottom: 16 }}>Configured Point Rules</h3>
-            <div className="table-container">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Code</th>
-                    <th>Rule Name</th>
-                    <th>Points</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {pointRules.map((pr) => (
-                    <tr key={pr.id}>
-                      <td style={{ fontFamily: 'monospace', color: 'var(--st-blue-hi)' }}>{pr.code}</td>
-                      <td style={{ fontWeight: 600 }}>{pr.name}</td>
-                      <td style={{ fontWeight: 800, color: 'var(--st-ok)' }}>+{pr.points} pts</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Card>
+            <ul className="admin-actions" aria-label="Quick actions">
+              <li>
+                <button type="button" className="admin-action" onClick={() => setIsMemberModalOpen(true)}>
+                  <span className="admin-action-icon tone-yellow"><UserPlus size={22} /></span>
+                  <span><strong>Add a member</strong><small>Create a profile for someone joining</small></span>
+                </button>
+              </li>
+              <li>
+                <button type="button" className="admin-action" onClick={() => setIsRoleModalOpen(true)}>
+                  <span className="admin-action-icon tone-blue"><Plus size={22} /></span>
+                  <span><strong>Create a role</strong><small>A new meeting role members can take</small></span>
+                </button>
+              </li>
+              <li>
+                <button type="button" className="admin-action" onClick={() => setIsPointModalOpen(true)}>
+                  <span className="admin-action-icon tone-maroon"><Award size={22} /></span>
+                  <span><strong>Create a point rule</strong><small>Decide what earns points</small></span>
+                </button>
+              </li>
+              <li>
+                <button type="button" className="admin-action" onClick={() => setIsCertModalOpen(true)}>
+                  <span className="admin-action-icon tone-sky"><FileCheck size={22} /></span>
+                  <span><strong>Issue a certificate</strong><small>Recognise a member</small></span>
+                </button>
+              </li>
+            </ul>
 
-          {/* Registered Club Members Table */}
-          <Card style={{ gridColumn: '1 / -1' }}>
-            <h3 style={{ fontSize: 'var(--fs-lg)', marginBottom: 16 }}>Registered Club Members ({members.length})</h3>
-            <div className="table-container">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Member ID</th>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Join Date</th>
-                    <th>Status</th>
-                    <th>Account ID</th>
-                    <th style={{ textAlign: 'right' }}>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {members.map((m) => (
-                    <tr key={m.id}>
-                      <td style={{ fontFamily: 'monospace', fontSize: 'var(--fs-sm)', color: 'var(--st-text-3)' }}>
-                        {m.id}
-                      </td>
-                      <td style={{ fontWeight: 600, color: 'var(--st-maroon)' }}>
-                        {m.displayName || `${m.firstName} ${m.lastName}`}
-                      </td>
-                      <td style={{ color: 'var(--st-blue-hi)' }}>{m.email}</td>
-                      <td>{m.joinDate}</td>
-                      <td>
-                        <Badge variant={
-                          m.status === 'ACTIVE' ? 'completed' :
-                          m.status === 'INACTIVE' ? 'cancelled' :
-                          m.status === 'SUSPENDED' ? 'cancelled' : 'scheduled'
-                        }>
-                          {m.status}
-                        </Badge>
-                      </td>
-                      <td style={{ fontFamily: 'monospace', fontSize: 'var(--fs-sm)', color: 'var(--st-text-3)' }}>
-                        {m.accountId ? m.accountId : 'N/A'}
-                      </td>
-                      <td style={{ textAlign: 'right' }}>
-                        <div style={{ display: 'inline-flex', gap: 8 }}>
-                          <Button variant="secondary" onClick={() => handleOpenViewModal(m)} style={{ padding: '4px 10px', fontSize: 'var(--fs-xs)' }}>
-                            <Eye size={14} /> View
-                          </Button>
-                          <Button variant="primary" onClick={() => handleOpenEditModal(m)} style={{ padding: '4px 10px', fontSize: 'var(--fs-xs)' }}>
-                            <Edit size={14} /> Edit
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                  {members.length === 0 && (
+            <section className="admin-card" aria-labelledby="admin-members">
+              <div className="admin-card-head">
+                <h2 id="admin-members">Members <small>{members.length}</small></h2>
+                <label className="admin-search">
+                  <span className="sr-only">Search members</span>
+                  <input value={memberQuery} onChange={(e) => setMemberQuery(e.target.value)} placeholder="Search by name or email" />
+                </label>
+              </div>
+              <div className="admin-table-wrap">
+                <table className="admin-table">
+                  <thead>
                     <tr>
-                      <td colSpan={7} style={{ textAlign: 'center', color: 'var(--st-text-3)', padding: 20 }}>
-                        No members found. Use "Create Member Profile" above to add one.
-                      </td>
+                      <th scope="col">Member</th>
+                      <th scope="col">Joined</th>
+                      <th scope="col">Status</th>
+                      <th scope="col" className="admin-right">Actions</th>
                     </tr>
-                  )}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {visibleMembers.map((m) => {
+                      const name = m.displayName || `${m.firstName} ${m.lastName}`;
+                      return (
+                        <tr key={m.id}>
+                          <td>
+                            <div className="admin-person">
+                              <span className="admin-avatar"><Avatar name={name} url={m.profilePictureUrl} /></span>
+                              <span className="admin-person-text">
+                                <strong>{name}</strong>
+                                <small>{m.email}</small>
+                              </span>
+                            </div>
+                          </td>
+                          <td>{m.joinDate ? new Date(m.joinDate + 'T00:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '-'}</td>
+                          <td>
+                            <Badge variant={m.status === 'ACTIVE' ? 'completed' : m.status === 'INACTIVE' || m.status === 'SUSPENDED' ? 'cancelled' : 'scheduled'}>
+                              {m.status}
+                            </Badge>
+                          </td>
+                          <td className="admin-right">
+                            <div className="admin-row-actions">
+                              <Button variant="secondary" onClick={() => handleOpenViewModal(m)}>
+                                <Eye size={15} /> View
+                              </Button>
+                              <Button variant="primary" onClick={() => handleOpenEditModal(m)}>
+                                <Edit size={15} /> Edit
+                              </Button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                    {visibleMembers.length === 0 && (
+                      <tr>
+                        <td colSpan={4} className="admin-empty">
+                          {members.length === 0 ? 'No members yet. Use "Add a member" above.' : 'No member matches that search.'}
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <div className="admin-two">
+              <section className="admin-card" aria-labelledby="admin-roles">
+                <div className="admin-card-head"><h2 id="admin-roles">Meeting roles <small>{roleDefs.length}</small></h2></div>
+                <ul className="admin-list">
+                  {roleDefs.map((rd) => (
+                    <li key={rd.id}>
+                      <strong>{rd.name}</strong>
+                      <Badge variant={rd.active ? 'completed' : 'cancelled'}>{rd.active ? 'ACTIVE' : 'INACTIVE'}</Badge>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              <section className="admin-card" aria-labelledby="admin-rules">
+                <div className="admin-card-head"><h2 id="admin-rules">Point rules <small>{pointRules.length}</small></h2></div>
+                <ul className="admin-list">
+                  {pointRules.map((pr) => (
+                    <li key={pr.id}>
+                      <span className="admin-rule-text">
+                        <strong>{pr.name}</strong>
+                        <small>{pr.code}</small>
+                      </span>
+                      <span className="admin-points">{pr.points >= 0 ? '+' : ''}{pr.points} pts</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             </div>
-          </Card>
-        </div>
-      )}
+          </>
+        )}
+      </div>
 
       {/* Create Member Modal */}
       <Modal isOpen={isMemberModalOpen} onClose={() => setIsMemberModalOpen(false)} title="Create New Member Profile">

@@ -8,7 +8,9 @@ import { useAuth } from '../context/AuthContext';
 import { achievementApi } from '../api/achievementApi';
 import { memberApi } from '../api/memberApi';
 import { Achievement, Badge as BadgeType, Certificate, Member, IssueCertificateRequest } from '../types';
-import { Award, FileCheck, RefreshCw, Plus, Eye, CheckCircle, ShieldCheck, Sparkles, X } from 'lucide-react';
+import { Award, FileCheck, RefreshCw, Plus, Eye, CheckCircle, ShieldCheck, X } from 'lucide-react';
+import { AchievementIcon } from '../components/common/AchievementIcon';
+import '../styles/AchievementsPage.css';
 
 export const AchievementsPage: React.FC = () => {
   const { user } = useAuth();
@@ -131,7 +133,7 @@ export const AchievementsPage: React.FC = () => {
   }
 
   return (
-    <AppLayout title="Achievements, Badges & Certificates">
+    <AppLayout title="Achievements">
       {error && <ErrorMessage message={error} />}
 
       {successMessage && (
@@ -152,199 +154,130 @@ export const AchievementsPage: React.FC = () => {
         </div>
       )}
 
-      {/* Header Actions */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 28, flexWrap: 'wrap', gap: 12 }}>
+      <div className="ach-page">
+      <header className="ach-head">
         <div>
-          <h2 style={{ fontSize: 'var(--fs-xl)', color: 'var(--st-blue)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Sparkles size={22} color="var(--st-maroon)" />
-            <span>Club Performance Recognitions</span>
-          </h2>
-          <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--st-text-3)' }}>
-            Earn club-level badges and certificates based on your meeting attendance, role participation, and points achievements.
-          </p>
+          <span className="excom-kicker">Recognition</span>
+          <h1>Achievements & Badges</h1>
+          <p>Badges and certificates you earn through meeting attendance, the roles you take, and your points.</p>
         </div>
-
-        <div style={{ display: 'flex', gap: 10 }}>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={handleEvaluate}
-            disabled={evaluating}
-            style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', fontSize: 'var(--fs-sm)' }}
-          >
+        <div className="ach-actions">
+          <button type="button" className="btn btn-secondary" onClick={handleEvaluate} disabled={evaluating}>
             <RefreshCw size={16} className={evaluating ? 'spin' : ''} />
-            <span>{evaluating ? 'Evaluating...' : 'Evaluate Achievements'}</span>
+            <span>{evaluating ? 'Checking…' : 'Check for new badges'}</span>
           </button>
-
           {isOfficer && (
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={handleOpenIssueModal}
-              style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', fontSize: 'var(--fs-sm)' }}
-            >
+            <button type="button" className="btn btn-primary" onClick={handleOpenIssueModal}>
               <Plus size={16} />
-              <span>Issue Certificate</span>
+              <span>Issue certificate</span>
             </button>
           )}
         </div>
-      </div>
+      </header>
 
-      {/* PHASE 2: Visual Badges Grid */}
-      <div style={{ marginBottom: 36 }}>
-        <h3 style={{ fontSize: 'var(--fs-lg)', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <ShieldCheck size={20} color="var(--st-maroon)" />
-          <span>Visual Badges ({badges.length})</span>
-        </h3>
-
-        <div className="card-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))' }}>
+      <section aria-labelledby="ach-badges">
+        <h2 id="ach-badges" className="ach-section-title">
+          <ShieldCheck size={22} color="var(--st-maroon)" aria-hidden="true" />
+          <span>Badges</span>
+          <small>{badges.length}</small>
+        </h2>
+        <div className="badge-grid">
           {badges.map((b, idx) => (
-            <Card key={b.achievementId || idx} style={{ textAlign: 'center', padding: 20 }}>
-              <div style={{
-                width: 60,
-                height: 60,
-                borderRadius: '50%',
-                background: 'linear-gradient(135deg, rgba(242, 223, 116, 0.2) 0%, rgba(119, 36, 50, 0.15) 100%)',
-                border: '1px solid rgba(242, 223, 116, 0.5)',
-                margin: '0 auto 12px auto',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: 'var(--fs-2xl)'
-              }}>
-                {b.icon || '🏅'}
-              </div>
-              <h4 style={{ fontSize: 'var(--fs-lg)', color: 'var(--st-blue)', marginBottom: 4 }}>{b.badgeName}</h4>
-              <p style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)', marginBottom: 12, minHeight: 36 }}>
-                {b.description}
-              </p>
-              <div style={{ display: 'flex', justifyContent: 'center', gap: 6, flexWrap: 'wrap' }}>
-                <UIBadge variant="completed">
-                  {b.category || 'CLUB PERFORMANCE'}
-                </UIBadge>
-                {b.earnedAt && (
-                  <span style={{ fontSize: 'var(--fs-2xs)', color: 'var(--st-blue-hi)', display: 'block', width: '100%', marginTop: 4 }}>
-                    Unlocked {new Date(b.earnedAt).toLocaleDateString()}
-                  </span>
-                )}
+            <Card key={b.achievementId || idx} className="badge-card">
+              <AchievementIcon name={b.icon} category={b.category} size="lg" />
+              <h3>{b.badgeName}</h3>
+              <p>{b.description}</p>
+              <div className="badge-card-foot">
+                <UIBadge variant="completed">{(b.category || 'CLUB PERFORMANCE').replace(/_/g, ' ')}</UIBadge>
+                {b.earnedAt && <small>Unlocked {new Date(b.earnedAt).toLocaleDateString()}</small>}
               </div>
             </Card>
           ))}
-
           {badges.length === 0 && (
-            <Card style={{ gridColumn: '1 / -1', textAlign: 'center', padding: 28, color: 'var(--st-text-3)' }}>
-              No visual badges unlocked yet. Attend club meetings and perform meeting roles to earn badges!
+            <Card flat className="badge-empty">
+              <p>No badges unlocked yet. Attend meetings and take roles to earn them.</p>
             </Card>
           )}
         </div>
-      </div>
+      </section>
 
-      {/* PHASE 1: Club Performance Achievements List */}
-      <div style={{ marginBottom: 36 }}>
-        <h3 style={{ fontSize: 'var(--fs-lg)', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Award size={20} color="var(--st-ok)" />
-          <span>Unlocked Achievements ({achievements.length})</span>
-        </h3>
-
-        <div className="table-container">
-          <table>
+      <section aria-labelledby="ach-list">
+        <h2 id="ach-list" className="ach-section-title">
+          <Award size={22} color="var(--st-ok)" aria-hidden="true" />
+          <span>Unlocked achievements</span>
+          <small>{achievements.length}</small>
+        </h2>
+        <div className="ach-table-wrap">
+          <table className="ach-table">
             <thead>
               <tr>
-                <th>Icon</th>
-                <th>Achievement Name</th>
-                <th>Category</th>
-                <th>Reason / Description</th>
-                <th>Earned Date</th>
+                <th scope="col" />
+                <th scope="col">Achievement</th>
+                <th scope="col">Category</th>
+                <th scope="col">Why you earned it</th>
+                <th scope="col">Date</th>
               </tr>
             </thead>
             <tbody>
               {achievements.map((ach) => (
                 <tr key={ach.id}>
-                  <td style={{ fontSize: 'var(--fs-xl)', textAlign: 'center', width: 60 }}>{ach.icon || '🏅'}</td>
-                  <td style={{ fontWeight: 700, color: 'var(--st-maroon)' }}>
-                    {ach.achievementName || ach.name || 'Club Achievement'}
-                  </td>
-                  <td>
-                    <UIBadge variant="in_progress">{ach.category || 'CLUB'}</UIBadge>
-                  </td>
-                  <td style={{ fontSize: 'var(--fs-sm)', color: 'var(--st-text-3)' }}>
-                    {ach.reason || ach.description || 'Recognized for active participation'}
-                  </td>
-                  <td style={{ fontSize: 'var(--fs-sm)', color: 'var(--st-blue-hi)' }}>
-                    {ach.earnedAt ? new Date(ach.earnedAt).toLocaleDateString() : '-'}
-                  </td>
+                  <td className="ach-cell-icon"><AchievementIcon name={ach.icon} category={ach.category} size="sm" /></td>
+                  <td className="ach-name">{ach.achievementName || ach.name || 'Club achievement'}</td>
+                  <td><UIBadge variant="in_progress">{(ach.category || 'CLUB').replace(/_/g, ' ')}</UIBadge></td>
+                  <td className="ach-muted">{ach.reason || ach.description || 'Recognised for active participation'}</td>
+                  <td className="ach-muted">{ach.earnedAt ? new Date(ach.earnedAt).toLocaleDateString() : '-'}</td>
                 </tr>
               ))}
-
               {achievements.length === 0 && (
                 <tr>
-                  <td colSpan={5} style={{ textAlign: 'center', color: 'var(--st-text-3)', padding: 24 }}>
-                    No achievements recorded for your account yet. Click "Evaluate Achievements" above to scan for unlocked milestones!
-                  </td>
+                  <td colSpan={5} className="ach-table-empty">Nothing unlocked yet. Use "Check for new badges" to scan for milestones you have already reached.</td>
                 </tr>
               )}
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
 
-      {/* PHASE 3: Club Performance Certificates */}
-      <div>
-        <h3 style={{ fontSize: 'var(--fs-lg)', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <FileCheck size={20} color="var(--st-blue-hi)" />
-          <span>Club Performance Certificates ({certificates.length})</span>
-        </h3>
-
-        <div className="table-container">
-          <table>
+      <section aria-labelledby="ach-certs">
+        <h2 id="ach-certs" className="ach-section-title">
+          <FileCheck size={22} color="var(--st-blue-hi)" aria-hidden="true" />
+          <span>Certificates</span>
+          <small>{certificates.length}</small>
+        </h2>
+        <div className="ach-table-wrap">
+          <table className="ach-table">
             <thead>
               <tr>
-                <th>Certificate #</th>
-                <th>Certificate Title</th>
-                <th>Type</th>
-                <th>Description</th>
-                <th>Issued Date</th>
-                <th>Action</th>
+                <th scope="col">Number</th>
+                <th scope="col">Title</th>
+                <th scope="col">Type</th>
+                <th scope="col">Issued</th>
+                <th scope="col" className="ach-action"><span className="sr-only">Action</span></th>
               </tr>
             </thead>
             <tbody>
               {certificates.map((cert) => (
                 <tr key={cert.id}>
-                  <td style={{ fontWeight: 700, color: 'var(--st-blue-hi)', fontFamily: 'monospace' }}>
-                    {cert.certificateNumber}
-                  </td>
-                  <td style={{ fontWeight: 600, color: 'var(--st-text)' }}>{cert.title}</td>
-                  <td>
-                    <UIBadge variant="scheduled">{cert.certificateType}</UIBadge>
-                  </td>
-                  <td style={{ fontSize: 'var(--fs-sm)', color: 'var(--st-text-3)' }}>
-                    {cert.description || 'Awarded for club milestone performance'}
-                  </td>
-                  <td style={{ fontSize: 'var(--fs-sm)', color: 'var(--st-text-3)' }}>
-                    {cert.issuedDate ? new Date(cert.issuedDate).toLocaleDateString() : '-'}
-                  </td>
-                  <td>
-                    <button
-                      className="btn btn-secondary"
-                      style={{ padding: '6px 12px', fontSize: 'var(--fs-xs)', display: 'flex', alignItems: 'center', gap: 4 }}
-                      onClick={() => setSelectedCertificate(cert)}
-                    >
-                      <Eye size={14} /> View Certificate
+                  <td className="ach-num">{cert.certificateNumber}</td>
+                  <td><strong>{cert.title}</strong><div className="ach-muted">{cert.description || 'Awarded for club milestone performance'}</div></td>
+                  <td><UIBadge variant="scheduled">{cert.certificateType.replace(/_/g, ' ')}</UIBadge></td>
+                  <td className="ach-muted">{cert.issuedDate ? new Date(cert.issuedDate).toLocaleDateString() : '-'}</td>
+                  <td className="ach-action">
+                    <button className="btn btn-secondary" onClick={() => setSelectedCertificate(cert)}>
+                      <Eye size={15} aria-hidden="true" /> View
                     </button>
                   </td>
                 </tr>
               ))}
-
               {certificates.length === 0 && (
                 <tr>
-                  <td colSpan={6} style={{ textAlign: 'center', color: 'var(--st-text-3)', padding: 24 }}>
-                    No club performance certificates issued to your account yet.
-                  </td>
+                  <td colSpan={5} className="ach-table-empty">No certificates have been issued to you yet.</td>
                 </tr>
               )}
             </tbody>
           </table>
         </div>
+      </section>
       </div>
 
       {/* CERTIFICATE VIEWER MODAL */}

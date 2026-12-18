@@ -8,6 +8,7 @@ export interface AuthResponse {
   firstName?: string;
   lastName?: string;
   displayName?: string;
+  avatarUrl?: string | null;
 }
 
 export interface Member {

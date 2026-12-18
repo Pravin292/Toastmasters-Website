@@ -387,3 +387,6 @@ body.stage * { scrollbar-width: thin; scrollbar-color: var(--st-gray) transparen
 @media (max-width: 720px) {
   .stage-main { padding: 18px 14px 56px; }
 }
+
+/* visually hidden, still read by screen readers */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
