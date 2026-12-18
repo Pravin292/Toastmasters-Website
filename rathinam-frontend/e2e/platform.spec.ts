@@ -68,6 +68,7 @@ test('an invalid or expired token sends the user back to login', async ({ page }
 });
 
 test('registration is refused with a wrong invite code', async ({ page }) => {
+  test.skip(!INVITE, 'no invite code is configured: registration is open');
   await page.goto('/login');
   await page.locator('.overlay-panel.overlay-right').getByRole('button', { name: /sign up/i }).click();
   await page.locator('#signup-firstname').fill('Wrong');
@@ -88,7 +89,8 @@ test('a new member can register with the invite code and sees the member experie
   await page.locator('#signup-lastname').fill(`Tester${run}`);
   await page.locator('#signup-email').fill(MEMBER_EMAIL);
   await page.locator('#signup-phone').fill('+91 98765 43210');
-  await page.locator('#signup-invite').fill(INVITE);
+  if (INVITE) await page.locator('#signup-invite').fill(INVITE);
+  else await expect(page.locator('#signup-invite')).toHaveCount(0); // no code field when none is needed
   await page.locator('#signup-password').fill(MEMBER_PASSWORD);
   await page.locator('#signup-confirmpassword').fill(MEMBER_PASSWORD);
   await page.getByRole('button', { name: /Sign Up & Join/ }).click();

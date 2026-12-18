@@ -57,7 +57,7 @@ class AuthServiceSecurityTest {
 
     @BeforeEach
     void setUp() {
-        service = new AuthService(authenticationManager, jwtProvider, accounts, members, encoder, attempts, "club-code");
+        service = new AuthService(authenticationManager, jwtProvider, accounts, members, encoder, attempts, "club-code", true);
         when(accounts.save(any(AccountEntity.class))).thenAnswer(i -> {
             AccountEntity a = i.getArgument(0);
             if (a.getId() == null) a.setId(UUID.randomUUID());
@@ -87,10 +87,22 @@ class AuthServiceSecurityTest {
     }
 
     @Test
-    void registrationIsClosedWhenNoInviteCodeIsConfigured() {
-        AuthService closed = new AuthService(authenticationManager, jwtProvider, accounts, members, encoder, attempts, "");
+    void registrationIsClosedWhenSwitchedOff() {
+        AuthService closed = new AuthService(authenticationManager, jwtProvider, accounts, members, encoder, attempts, "", false);
         assertThrows(RegistrationClosedException.class, () -> closed.registerUser(request("")));
         assertThrows(RegistrationClosedException.class, () -> closed.registerUser(request("anything")));
+        org.junit.jupiter.api.Assertions.assertFalse(closed.isRegistrationOpen());
+    }
+
+    @Test
+    void registrationIsOpenWithoutACodeWhenNoneIsConfigured() {
+        AuthService open = new AuthService(authenticationManager, jwtProvider, accounts, members, encoder, attempts, "", true);
+        org.junit.jupiter.api.Assertions.assertTrue(open.isRegistrationOpen());
+        org.junit.jupiter.api.Assertions.assertFalse(open.isInviteCodeRequired());
+        open.registerUser(request(null));
+        ArgumentCaptor<AccountEntity> captor = ArgumentCaptor.forClass(AccountEntity.class);
+        verify(accounts).save(captor.capture());
+        assertEquals(AccountRole.MEMBER, captor.getValue().getRole());
     }
 
     @Test

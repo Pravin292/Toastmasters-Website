@@ -97,7 +97,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(CorsUtils::isPreFlightRequest).permitAll()
                 .requestMatchers("/api/v1/health", "/actuator/health", "/actuator/health/**",
-                        "/api/v1/auth/login", "/api/v1/auth/register").permitAll()
+                        "/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/auth/registration").permitAll()
                 .requestMatchers("/actuator/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
             );

@@ -19,8 +19,10 @@ scripts/dev.sh
 
 It starts an isolated PostgreSQL on `127.0.0.1:5433` (your own databases are never touched), builds and starts the
 API on the first free port from 8080, loads demo data, starts the web app on the first free port from 5173, and prints
-the URL, the administrator login and the member invite code. Secrets are generated into `.local/dev.env` (gitignored).
+the URL and the generated administrator login. Secrets are generated into `.local/dev.env` (gitignored).
 Stop with Ctrl-C or `scripts/dev.sh stop`.
+
+**Make yourself the administrator** (locally): `scripts/set-admin.py` asks for your email and a hidden password and turns the generated admin account into yours. Later, make other administrators under Officer Portal, Accounts and roles.
 
 ## Roles
 
@@ -36,7 +38,7 @@ The full endpoint list with the exact rule for each is in [docs/API.md](docs/API
 
 - **No secrets in the repository.** Every credential comes from the environment; `JWT_SECRET` must be 32+ bytes or the app refuses to start.
 - **Authentication:** BCrypt passwords, signed JWTs (issuer-checked, 8 h by default). The role is read from the database on every request, so promotions, demotions and disabling an account take effect immediately.
-- **Registration is invite-only.** New people need the club's invite code; leave `APP_REGISTRATION_INVITE_CODE` empty to close registration. A registrant is always a plain `MEMBER`, and registering claims a profile an officer already created.
+- **Registration:** open by default, and a registrant is always a plain `MEMBER` who can never reach officer or admin features. To restrict it, set `APP_REGISTRATION_INVITE_CODE` (people must enter that code) or `APP_REGISTRATION_ENABLED=false` (closed). Registering claims a profile an officer already created.
 - **Brute force:** per-address limit on sign-in, registration and password change (the socket address, never a client-supplied `X-Forwarded-For`); an account locks for 15 minutes after 5 failed sign-ins; identical error for unknown email and wrong password.
 - **Authorization:** role rules on every write; members can only read their own certificates and analytics; other members' email and phone are hidden from members; a member cannot change their own status, join date or email; AI summaries are officers-only and rate-limited (they spend API quota).
 - **Account safety:** nobody can change or disable their own account, and the club always keeps at least one enabled administrator.
@@ -53,7 +55,7 @@ reset (an administrator resets a password in the Officer Portal).
 
 See [.env.example](.env.example). The ones that matter in production: `SPRING_DATASOURCE_*`, `JWT_SECRET`,
 `CORS_ALLOWED_ORIGINS`, `FORWARD_HEADERS_STRATEGY=framework` (only behind a trusted proxy), `APP_BOOTSTRAP_ADMIN_EMAIL` and
-`APP_BOOTSTRAP_ADMIN_PASSWORD` (creates the first administrator once; remove them afterwards), `APP_REGISTRATION_INVITE_CODE`.
+`APP_BOOTSTRAP_ADMIN_PASSWORD` (creates the first administrator once; remove them afterwards). Optional: `APP_REGISTRATION_INVITE_CODE`, `APP_REGISTRATION_ENABLED`.
 The frontend needs `VITE_API_BASE_URL` at build time (it is public, never put a secret there).
 
 ## Tests

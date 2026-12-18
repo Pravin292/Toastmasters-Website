@@ -18,8 +18,8 @@ rand() { openssl rand -hex "$(( ($1 + 1) / 2 ))" | cut -c1-"$1"; }
 init() {
   [ -d "$PGDATA" ] && return
   mkdir -p "$LOCAL"
-  local dbpass jwt admin_pass invite
-  dbpass="$(rand 24)"; jwt="$(rand 64)"; admin_pass="Adm$(rand 12)9"; invite="$(rand 10)"
+  local dbpass jwt admin_pass
+  dbpass="$(rand 24)"; jwt="$(rand 64)"; admin_pass="Adm$(rand 12)9"
   printf '%s' "$dbpass" > "$LOCAL/.pwfile"
   initdb -D "$PGDATA" -U rathinam_admin --auth=scram-sha-256 --pwfile="$LOCAL/.pwfile" >/dev/null
   rm -f "$LOCAL/.pwfile"
@@ -35,7 +35,7 @@ TEST_DB_PASSWORD=$dbpass
 JWT_SECRET=$jwt
 APP_BOOTSTRAP_ADMIN_EMAIL=admin@rathinam.local
 APP_BOOTSTRAP_ADMIN_PASSWORD=$admin_pass
-APP_REGISTRATION_INVITE_CODE=$invite
+APP_REGISTRATION_INVITE_CODE=
 EOF
   chmod 600 "$ENV_FILE"
   echo "Created isolated database cluster in $PGDATA"

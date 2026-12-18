@@ -76,8 +76,10 @@ s, b = call("GET", "/auth/me", token=admin); check("/auth/me returns the admin r
 # ---------- registration ----------
 NAME = f"Smoke T{tag}"
 reg = {"firstName": "Smoke", "lastName": f"T{tag}", "email": f"smoke.{tag}@example.com", "password": pw, "phoneNumber": "+91 98765 43210"}
-s, b = call("POST", "/auth/register", reg); check("registration without invite code is refused", s == 403, str(s))
-s, b = call("POST", "/auth/register", {**reg, "inviteCode": "wrong-code"}); check("registration with a wrong invite code is refused", s == 403, str(s))
+if INVITE:
+    s, b = call("POST", "/auth/register", reg); check("registration without invite code is refused", s == 403, str(s))
+    s, b = call("POST", "/auth/register", {**reg, "inviteCode": "wrong-code"}); check("registration with a wrong invite code is refused", s == 403, str(s))
+s, b = call("GET", "/auth/registration"); check("registration settings are public", s == 200 and data((s, b)).get("inviteCodeRequired") == bool(INVITE), str(b)[:120])
 s, b = call("POST", "/auth/register", {**reg, "inviteCode": INVITE, "password": "short1"}); check("weak password is rejected (400)", s == 400, str(s))
 s, b = call("POST", "/auth/register", {**reg, "inviteCode": INVITE, "role": "ADMIN"}); check("registration with the invite code works (201)", s == 201, str(s))
 member = data((s, b))["token"] if s == 201 else None

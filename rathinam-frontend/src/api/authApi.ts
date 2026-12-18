@@ -7,7 +7,7 @@ export interface RegisterInput {
   email: string;
   password: string;
   phoneNumber?: string;
-  inviteCode: string;
+  inviteCode?: string;
 }
 
 export const authApi = {
@@ -26,9 +26,11 @@ export const authApi = {
         email: data.email,
         password: data.password,
         phoneNumber: data.phoneNumber || undefined,
-        inviteCode: data.inviteCode,
+        inviteCode: data.inviteCode || undefined,
       }),
     }),
+
+  registrationInfo: () => request<{ open: boolean; inviteCodeRequired: boolean }>('/auth/registration', { method: 'GET' }),
 
   getCurrentUser: () => request<AuthResponse>('/auth/me', { method: 'GET' }),
 

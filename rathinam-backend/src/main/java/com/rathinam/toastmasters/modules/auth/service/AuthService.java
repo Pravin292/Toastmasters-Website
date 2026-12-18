@@ -44,6 +44,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final LoginAttemptService loginAttempts;
     private final String inviteCode;
+    private final boolean registrationEnabled;
 
     public AuthService(AuthenticationManager authenticationManager,
                        JwtProvider jwtProvider,
@@ -51,7 +52,8 @@ public class AuthService {
                        MemberRepository memberRepository,
                        PasswordEncoder passwordEncoder,
                        LoginAttemptService loginAttempts,
-                       @Value("${app.registration.invite-code:}") String inviteCode) {
+                       @Value("${app.registration.invite-code:}") String inviteCode,
+                       @Value("${app.registration.enabled:true}") boolean registrationEnabled) {
         this.authenticationManager = authenticationManager;
         this.jwtProvider = jwtProvider;
         this.accountRepository = accountRepository;
@@ -59,6 +61,7 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
         this.loginAttempts = loginAttempts;
         this.inviteCode = inviteCode == null ? "" : inviteCode.trim();
+        this.registrationEnabled = registrationEnabled;
     }
 
     public AuthResponse authenticateUser(LoginRequest loginRequest) {
@@ -137,8 +140,27 @@ public class AuthService {
         log.info("Password changed for account {}", account.getId());
     }
 
+    /** What the sign-up screen needs to know: is registration open, and does it ask for a code? */
+    public boolean isRegistrationOpen() {
+        return registrationEnabled;
+    }
+
+    public boolean isInviteCodeRequired() {
+        return registrationEnabled && !inviteCode.isEmpty();
+    }
+
+    /**
+     * Registration is open to anyone unless it is switched off (APP_REGISTRATION_ENABLED=false). If an invite code is
+     * configured, it must match. Either way a registrant is only ever a plain member.
+     */
     private void requireValidInvite(String supplied) {
-        if (inviteCode.isEmpty() || supplied == null) {
+        if (!registrationEnabled) {
+            throw new RegistrationClosedException();
+        }
+        if (inviteCode.isEmpty()) {
+            return;
+        }
+        if (supplied == null) {
             throw new RegistrationClosedException();
         }
         boolean same = MessageDigest.isEqual(

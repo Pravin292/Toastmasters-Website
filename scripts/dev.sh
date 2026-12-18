@@ -65,7 +65,7 @@ cat <<EOF
   │  API        http://127.0.0.1:$BACKEND_PORT/api/v1
   │  Sign in    $APP_BOOTSTRAP_ADMIN_EMAIL
   │  Password   $APP_BOOTSTRAP_ADMIN_PASSWORD
-  │  Invite code for new members: $APP_REGISTRATION_INVITE_CODE
+  │  New members can register themselves (no invite code)
   │  Logs       .local/logs/      Stop: Ctrl-C or scripts/dev.sh stop
   └─────────────────────────────────────────────────────────────┘
 

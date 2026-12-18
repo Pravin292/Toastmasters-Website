@@ -47,6 +47,14 @@ public class AuthController {
         return ResponseEntity.ok(ApiResponse.success(authResponse, "Current user retrieved successfully"));
     }
 
+    /** Public: lets the sign-up screen show or hide the invite-code field. */
+    @GetMapping("/registration")
+    public ResponseEntity<ApiResponse<java.util.Map<String, Boolean>>> registrationInfo() {
+        return ResponseEntity.ok(ApiResponse.success(java.util.Map.of(
+                "open", authService.isRegistrationOpen(),
+                "inviteCodeRequired", authService.isInviteCodeRequired()), "Registration settings"));
+    }
+
     @PostMapping("/change-password")
     public ResponseEntity<ApiResponse<Void>> changePassword(
             @AuthenticationPrincipal CustomUserDetails userDetails,

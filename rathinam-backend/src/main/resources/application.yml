@@ -55,7 +55,8 @@ jwt:
 
 app:
   registration:
-    # Self-registration requires the club's invite code. Leave the code empty to switch registration off.
+    # Anyone may register as a plain MEMBER. Optionally require a code, or switch registration off entirely.
+    enabled: ${APP_REGISTRATION_ENABLED:true}
     invite-code: ${APP_REGISTRATION_INVITE_CODE:}
   bootstrap-admin:
     # Creates the first ADMIN account on startup when no admin exists yet.

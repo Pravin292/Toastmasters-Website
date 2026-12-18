@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { authApi } from '../api/authApi';
 import { useAuth } from '../context/AuthContext';
 import { 
   Mail, 
@@ -35,6 +36,11 @@ export const LoginPage: React.FC = () => {
   const [signUpPassword, setSignUpPassword] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [inviteCode, setInviteCode] = useState('');
+  // The server decides whether a club invite code is needed, or whether registration is closed.
+  const [registration, setRegistration] = useState({ open: true, inviteCodeRequired: false });
+  useEffect(() => {
+    authApi.registrationInfo().then(setRegistration).catch(() => undefined);
+  }, []);
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showSignUpPassword, setShowSignUpPassword] = useState(false);
   const [signUpError, setSignUpError] = useState<string | null>(null);
@@ -347,6 +353,11 @@ export const LoginPage: React.FC = () => {
                   </div>
                 </div>
 
+                {!registration.open && (
+                  <div role="alert" style={{ color: '#FCA5A5', fontSize: '0.85rem', marginBottom: 10 }}>
+                    Registration is closed. Ask a club officer to create your profile.
+                  </div>
+                )}
                 <div className="auth-form-row">
                   <div className="auth-field-group">
                     <label className="auth-field-label" htmlFor="signup-phone">Phone (optional)</label>
@@ -364,6 +375,7 @@ export const LoginPage: React.FC = () => {
                       />
                     </div>
                   </div>
+                  {registration.inviteCodeRequired && (
                   <div className="auth-field-group">
                     <label className="auth-field-label" htmlFor="signup-invite">Club invite code</label>
                     <div className="auth-input-relative">
@@ -380,6 +392,7 @@ export const LoginPage: React.FC = () => {
                       />
                     </div>
                   </div>
+                  )}
                 </div>
 
                 <div className="auth-form-row">
@@ -431,7 +444,7 @@ export const LoginPage: React.FC = () => {
                 <button
                   type="submit"
                   className={`auth-submit-btn ${signUpSuccess ? 'btn-success' : ''}`}
-                  disabled={isSubmittingSignUp || signUpSuccess}
+                  disabled={isSubmittingSignUp || signUpSuccess || !registration.open}
                 >
                   {isSubmittingSignUp ? (
                     <>
