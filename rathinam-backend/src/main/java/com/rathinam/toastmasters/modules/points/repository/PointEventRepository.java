@@ -19,6 +19,8 @@ public interface PointEventRepository extends JpaRepository<PointEventEntity, UU
 
     boolean existsBySourceTypeAndSourceId(String sourceType, UUID sourceId);
 
+    java.util.Optional<PointEventEntity> findBySourceTypeAndSourceId(String sourceType, UUID sourceId);
+
     Page<PointEventEntity> findByMemberId(UUID memberId, Pageable pageable);
 
     Page<PointEventEntity> findByMemberIdAndCreatedAtBetween(UUID memberId, LocalDateTime startDate, LocalDateTime endDate, Pageable pageable);

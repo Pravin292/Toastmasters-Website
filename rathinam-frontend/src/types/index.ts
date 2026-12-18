@@ -7,6 +7,7 @@ export interface AuthResponse {
   memberId?: string;
   firstName?: string;
   lastName?: string;
+  displayName?: string;
 }
 
 export interface Member {
@@ -313,4 +314,25 @@ export interface MemberStats {
   meetingsRecorded: number;
   attendanceRate: number | null;
   speechesGiven: number;
+}
+
+export interface PathwayInfo {
+  code: string;
+  name: string;
+  summary: string;
+}
+
+export interface PathwayCatalog {
+  pathways: PathwayInfo[];
+  levels: string[];
+}
+
+export interface PathwayEnrollment {
+  memberId: string;
+  pathwayCode: string;
+  pathwayName: string;
+  currentLevel: number;
+  levelName: string;
+  completed: boolean;
+  startedAt: string;
 }

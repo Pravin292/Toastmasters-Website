@@ -15,7 +15,6 @@
     radial-gradient(40rem 24rem at 82% 8%, rgba(255, 255, 255, 0.28), transparent 70%),
     linear-gradient(118deg, #004165 0%, #0b6aa3 52%, #2aa0e0 100%);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset, 0 40px 56px -28px rgba(0, 65, 101, 0.75), 0 10px 18px -8px rgba(0, 65, 101, 0.4);
-  perspective: 1400px;
 }
 
 /* Decorative shapes in the brand colours */
@@ -94,22 +93,12 @@
 
 /* ---- the 3D stage ---- */
 .excom-stage {
-  --rx: 0deg;
-  --ry: 0deg;
-  --px: 0;
-  --py: 0;
   position: relative;
   align-self: stretch;
   min-height: 420px;
-  transform-style: preserve-3d;
-  transform: rotateX(var(--rx)) rotateY(var(--ry));
-  transition: transform 0.35s cubic-bezier(0.2, 0.75, 0.25, 1);
 }
 
-.excom-layer {
-  position: absolute;
-  transition: transform 0.35s cubic-bezier(0.2, 0.75, 0.25, 1);
-}
+.excom-layer { position: absolute; }
 
 .excom-sun {
   width: 330px;
@@ -119,7 +108,6 @@
   border-radius: 50%;
   background: #f2df74;
   box-shadow: 0 0 0 18px rgba(242, 223, 116, 0.28), 0 0 0 40px rgba(242, 223, 116, 0.14);
-  transform: translateZ(-90px) translate(calc(var(--px) * -22px), calc(var(--py) * -14px));
 }
 
 .excom-ring {
@@ -129,7 +117,6 @@
   bottom: 8%;
   border-radius: 50%;
   border: 6px solid #772432;
-  transform: translateZ(-50px) translate(calc(var(--px) * -12px), calc(var(--py) * -8px));
 }
 
 .excom-ring-2 {
@@ -138,7 +125,6 @@
   right: -1%;
   bottom: 4%;
   border: 3px dashed rgba(255, 255, 255, 0.65);
-  transform: translateZ(-70px) translate(calc(var(--px) * -16px), calc(var(--py) * -10px)) rotate(calc(var(--px) * 30deg));
 }
 
 .excom-globe {
@@ -148,7 +134,6 @@
   top: 4%;
   background: url('/assets/toastmasters-logo.png') center / contain no-repeat;
   opacity: 0.2;
-  transform: translateZ(-30px) translate(calc(var(--px) * 18px), calc(var(--py) * 10px));
 }
 
 .excom-people {
@@ -160,7 +145,6 @@
   object-fit: contain;
   object-position: bottom;
   filter: drop-shadow(0 22px 24px rgba(0, 38, 59, 0.55));
-  transform: translateZ(55px) translate(calc(var(--px) * 14px), calc(var(--py) * 8px));
   pointer-events: none;
 }
 
@@ -171,7 +155,6 @@
   height: 34px;
   border-radius: 50%;
   background: radial-gradient(ellipse at center, rgba(0, 38, 59, 0.6), transparent 70%);
-  transform: translateZ(10px);
 }
 
 .excom-quote {
@@ -189,7 +172,6 @@
   font-weight: 700;
   line-height: 1.35;
   box-shadow: 0 5px 0 rgba(0, 65, 101, 0.18), 0 18px 24px -12px rgba(0, 38, 59, 0.6);
-  transform: translateZ(80px);
 }
 
 @media (max-width: 960px) {

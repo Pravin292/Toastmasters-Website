@@ -79,8 +79,24 @@ public class AuthService {
         }
         loginAttempts.recordSuccess(email);
         CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
-        return new AuthResponse(jwtProvider.generateToken(authentication), userDetails.getUsername(),
-                userDetails.getAccount().getRole());
+        return withIdentity(new AuthResponse(jwtProvider.generateToken(authentication), userDetails.getUsername(),
+                userDetails.getAccount().getRole()), userDetails.getAccount());
+    }
+
+    /** Who is signed in, as the app needs it: the member profile behind the account (id and name). */
+    public AuthResponse describe(CustomUserDetails userDetails) {
+        return withIdentity(new AuthResponse(null, userDetails.getUsername(), userDetails.getAccount().getRole()),
+                userDetails.getAccount());
+    }
+
+    private AuthResponse withIdentity(AuthResponse response, AccountEntity account) {
+        memberRepository.findByAccountId(account.getId()).ifPresent(m -> {
+            response.setMemberId(m.getId());
+            response.setFirstName(m.getFirstName());
+            response.setLastName(m.getLastName());
+            response.setDisplayName(m.getDisplayName());
+        });
+        return response;
     }
 
     @Transactional

@@ -7,13 +7,15 @@ import { rankingApi } from '../api/rankingApi';
 import { analyticsApi } from '../api/analyticsApi';
 import { achievementApi } from '../api/achievementApi';
 import { pointApi } from '../api/pointApi';
+import { pathwayApi } from '../api/pathwayApi';
 import { 
   Meeting, 
   MemberRanking, 
   MemberAnalytics, 
   Achievement, 
   Certificate, 
-  MemberPointsSummary 
+  MemberPointsSummary,
+  PathwayEnrollment
 } from '../types';
 import { 
   Trophy, 
@@ -24,7 +26,8 @@ import {
   History, 
   ShieldCheck, 
   Users,
-  ChevronRight
+  ChevronRight,
+  Compass
 } from 'lucide-react';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { Button } from '../components/common/Button';
@@ -46,6 +49,7 @@ export const DashboardPage: React.FC = () => {
   const [achievements, setAchievements] = useState<Achievement[]>([]);
   const [certificates, setCertificates] = useState<Certificate[]>([]);
   const [pointsSummary, setPointsSummary] = useState<MemberPointsSummary | null>(null);
+  const [pathway, setPathway] = useState<PathwayEnrollment | null>(null);
 
   useEffect(() => {
     const loadDashboardData = async () => {
@@ -56,13 +60,15 @@ export const DashboardPage: React.FC = () => {
         setMeetings(meetingsRes.content || []);
 
         if (user?.memberId) {
-          const [rankRes, analyticsRes, achRes, certRes, pointsRes] = await Promise.all([
+          const [rankRes, analyticsRes, achRes, certRes, pointsRes, pathRes] = await Promise.all([
             rankingApi.getMemberRank(user.memberId).catch(() => null),
             analyticsApi.getMemberAnalytics(user.memberId).catch(() => null),
             achievementApi.getMemberAchievements(user.memberId).catch(() => []),
             achievementApi.getMemberCertificates(user.memberId).catch(() => []),
             pointApi.getMemberPointEvents(user.memberId).catch(() => null),
+            pathwayApi.mine(user.memberId).catch(() => null),
           ]);
+          setPathway(pathRes);
 
           setRankInfo(rankRes);
           setAnalytics(analyticsRes);
@@ -313,6 +319,35 @@ export const DashboardPage: React.FC = () => {
             <div className="empty-dashboard-state">
               No point events recorded yet.
             </div>
+          )}
+        </div>
+
+        {/* My pathway */}
+        <div className="dashboard-section-card">
+          <div className="dashboard-section-header">
+            <div>
+              <h2 className="dashboard-section-title">
+                <Compass size={18} color="var(--st-blue-hi)" />
+                <span>My Pathway</span>
+              </h2>
+              <p className="dashboard-section-desc">Your Toastmasters learning path and the level you are on</p>
+            </div>
+            <Button variant="secondary" onClick={() => navigate('/pathways')}>
+              {pathway ? 'Manage pathway' : 'Choose a pathway'} <ChevronRight size={16} />
+            </Button>
+          </div>
+          {pathway ? (
+            <div className="dashboard-pathway">
+              <div className="dashboard-pathway-name">{pathway.pathwayName}</div>
+              <div className="dashboard-pathway-level">
+                {pathway.completed ? 'Pathway complete' : `Level ${pathway.currentLevel} of 5: ${pathway.levelName}`}
+              </div>
+              <div className="dashboard-pathway-bar" role="progressbar" aria-valuemin={0} aria-valuemax={5} aria-valuenow={pathway.completed ? 5 : pathway.currentLevel - 1}>
+                <span style={{ width: `${((pathway.completed ? 5 : pathway.currentLevel - 1) / 5) * 100}%` }} />
+              </div>
+            </div>
+          ) : (
+            <div className="empty-dashboard-state">You have not chosen a pathway yet. Pick one to start working through its five levels.</div>
           )}
         </div>
 

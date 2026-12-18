@@ -86,12 +86,19 @@ public class AuthControllerTest {
         account.setRole(AccountRole.ADMIN);
         account.setEnabled(true);
         CustomUserDetails userDetails = new CustomUserDetails(account);
+        com.rathinam.toastmasters.modules.auth.dto.AuthResponse described =
+                new com.rathinam.toastmasters.modules.auth.dto.AuthResponse(null, "admin@rathinam.com", AccountRole.ADMIN);
+        described.setMemberId(java.util.UUID.fromString("11111111-1111-1111-1111-111111111111"));
+        described.setDisplayName("Club Admin");
+        org.mockito.Mockito.when(authService.describe(org.mockito.ArgumentMatchers.any())).thenReturn(described);
 
         mockMvc.perform(get("/api/v1/auth/me")
                 .with(user(userDetails)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.email").value("admin@rathinam.com"))
-                .andExpect(jsonPath("$.data.role").value("ADMIN"));
+                .andExpect(jsonPath("$.data.role").value("ADMIN"))
+                .andExpect(jsonPath("$.data.memberId").value("11111111-1111-1111-1111-111111111111"))
+                .andExpect(jsonPath("$.data.displayName").value("Club Admin"));
     }
 
     @Test

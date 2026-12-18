@@ -47,13 +47,13 @@ async function openProfileMenu(page: Page) {
 
 test.describe.configure({ mode: 'serial' });
 
-// The 3D welcome plays once per browser session; every test except its own skips it.
+// The 3D welcome plays on every visit; every test except its own skips it.
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => sessionStorage.setItem('tm-welcome-seen', '1'));
+  await page.addInitScript(() => sessionStorage.setItem('tm-skip-welcome', '1'));
 });
 
 test('the 3D welcome plays first, then the login page appears', async ({ page }) => {
-  await page.addInitScript(() => sessionStorage.removeItem('tm-welcome-seen'));
+  await page.addInitScript(() => sessionStorage.removeItem('tm-skip-welcome'));
   await page.goto('/');
   const welcome = page.getByRole('dialog', { name: 'Welcome to Rathinam Toastmasters Club' });
   await expect(welcome).toBeVisible();
@@ -183,8 +183,7 @@ test('every main page opens for the administrator without an error banner', asyn
 test('the members directory shows real participation figures', async ({ page }) => {
   await signInOk(page, ADMIN_EMAIL, ADMIN_PASSWORD);
   await page.goto('/members');
-  await expect(page.getByText('Presentation Mastery')).toHaveCount(0);
-  await expect(page.getByRole('columnheader', { name: 'Pathway' })).toHaveCount(0);
+  await expect(page.getByRole('columnheader', { name: 'Pathway' })).toBeVisible();
   await expect(page.getByRole('columnheader', { name: 'Attendance' })).toBeVisible();
 });
 
@@ -203,4 +202,33 @@ test('a member changes their password, signs out, and signs in with the new one'
   await signIn(page, MEMBER_EMAIL, MEMBER_PASSWORD);
   await expect(page.getByText(/invalid email or password/i)).toBeVisible();
   await signInOk(page, MEMBER_EMAIL, NEW_PASSWORD);
+});
+
+test('navbar Pathways and Roles & Signups open their own pages, and a pathway can be chosen and advanced', async ({ page }) => {
+  await signInOk(page, ADMIN_EMAIL, ADMIN_PASSWORD);
+  await page.getByRole('link', { name: 'Pathways' }).first().click();
+  await expect(page).toHaveURL(/\/pathways$/);
+  await expect(page.getByRole('heading', { name: 'Your learning path' })).toBeVisible();
+  await page.getByRole('button', { name: /Choose Presentation Mastery/ }).click();
+  await expect(page.getByText('You are now following Presentation Mastery.')).toBeVisible();
+  await page.getByRole('button', { name: /Complete level 1/ }).click();
+  await expect(page.getByText('Level 2 of 5')).toBeVisible();
+  await page.getByRole('link', { name: 'Achievements' }).first().click();
+  await expect(page).toHaveURL(/\/achievements$/);
+  await page.getByRole('link', { name: 'Roles & Signups' }).first().click();
+  await expect(page).toHaveURL(/\/signups$/);
+  await expect(page.getByRole('heading', { name: 'Take a role' })).toBeVisible();
+});
+
+test('the ExCom photo stays still when the pointer moves over it', async ({ page }) => {
+  await signInOk(page, ADMIN_EMAIL, ADMIN_PASSWORD);
+  await page.goto('/members');
+  const photo = page.locator('img[src*="excomm"]').first();
+  await expect(photo).toBeVisible();
+  const before = await photo.boundingBox();
+  await page.mouse.move(before!.x + 20, before!.y + 20);
+  await page.mouse.move(before!.x + before!.width - 20, before!.y + before!.height - 20, { steps: 8 });
+  await page.waitForTimeout(500);
+  const after = await photo.boundingBox();
+  expect(after).toEqual(before);
 });

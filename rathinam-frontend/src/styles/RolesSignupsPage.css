@@ -1,0 +1,52 @@
+/* Roles & Signups: every role of every upcoming meeting as a card that is either open or taken. */
+.signups-page { display: flex; flex-direction: column; gap: 22px; }
+.signups-head h1 { margin: 12px 0 6px; }
+.signups-head p { max-width: 64ch; font-size: var(--fs-lg); }
+
+.signups-notice {
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: #dff5ea;
+  border: 1px solid rgba(31, 157, 107, 0.45);
+  color: #14704a;
+  font-weight: 700;
+  font-size: var(--fs-sm);
+}
+
+.signup-meeting-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
+.signup-meeting-head h2 { font-size: var(--fs-xl); }
+
+.signup-meeting-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 6px 0 0; font-size: var(--fs-sm); color: var(--st-text-3) !important; }
+.signup-meeting-meta span { display: inline-flex; align-items: center; gap: 6px; }
+
+.signup-slots {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+  perspective: 1000px;
+}
+
+.signup-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid var(--st-line);
+  border-left: 6px solid var(--st-yellow-hi);
+  box-shadow: 0 5px 0 rgba(0, 65, 101, 0.09), 0 16px 20px -14px rgba(0, 65, 101, 0.4);
+  transition: transform 0.2s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.signup-slot:hover { transform: translateY(-4px) rotateX(4deg); }
+.signup-slot.is-taken { border-left-color: var(--st-blue); background: var(--st-panel-2); }
+.signup-slot.is-mine { border-left-color: var(--st-maroon); background: var(--st-rose-soft); }
+
+.signup-slot-role { font-family: var(--font-display); font-weight: 800; font-size: var(--fs-md); color: var(--st-blue); }
+.signup-slot-who { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); font-weight: 600; color: var(--st-text-2); }
+.signup-slot-open { color: #7a6200; }
+.signup-slot .btn { align-self: flex-start; padding: 7px 16px; }

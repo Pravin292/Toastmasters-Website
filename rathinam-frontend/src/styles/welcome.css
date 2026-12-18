@@ -144,3 +144,17 @@
   .welcome3d-tag { letter-spacing: 0.26em; font-size: 0.8rem; }
   .welcome3d-skip { top: 84px; right: 14px; }
 }
+
+/* ---- CSS-only version for browsers without WebGL ---- */
+.welcome-css-stage { position: absolute; inset: 0; display: grid; place-items: center; perspective: 900px; overflow: hidden; }
+.welcome-css-sun { position: absolute; width: min(48vw, 420px); aspect-ratio: 1; border-radius: 50%; background: #f2df74; box-shadow: 0 0 0 28px rgba(242, 223, 116, 0.35), 0 0 0 70px rgba(0, 65, 101, 0.1); }
+.welcome-css-curtain { position: absolute; top: 0; bottom: 0; width: 50%; background: repeating-linear-gradient(90deg, #772432 0 36px, #5c1925 36px 60px); z-index: 2; animation: curtain-open 2s 0.6s cubic-bezier(0.7, 0, 0.2, 1) forwards; }
+.welcome-css-curtain.left { left: 0; transform-origin: left; }
+.welcome-css-curtain.right { right: 0; transform-origin: right; }
+@keyframes curtain-open { to { transform: scaleX(0.12); } }
+.welcome-css-text { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; transform-style: preserve-3d; animation: text-rise 1.6s 1.6s cubic-bezier(0.2, 0.75, 0.25, 1) both; }
+@keyframes text-rise { from { opacity: 0; transform: translateZ(-300px) rotateX(40deg); } to { opacity: 1; transform: none; } }
+.welcome-css-small { font: 800 clamp(1rem, 2.6vw, 1.6rem) 'Montserrat Variable', 'Montserrat', sans-serif; letter-spacing: 0.4em; text-transform: uppercase; color: #772432; }
+.welcome-css-big { font: 800 clamp(3rem, 11vw, 8rem)/1 'Montserrat Variable', 'Montserrat', sans-serif; color: #004165; text-shadow: 1px 1px 0 #0b6aa3, 2px 2px 0 #0b6aa3, 3px 3px 0 #0b6aa3, 4px 4px 0 #00263b, 5px 5px 0 #00263b, 6px 6px 0 #00263b, 8px 14px 18px rgba(0, 38, 59, 0.4); }
+.welcome-css-club { font-size: clamp(1.6rem, 6vw, 4.2rem); color: #772432; text-shadow: 1px 1px 0 #5c1925, 2px 2px 0 #5c1925, 3px 3px 0 #5c1925, 4px 4px 0 #3b0f18, 6px 10px 14px rgba(0, 38, 59, 0.35); }
+@media (prefers-reduced-motion: reduce) { .welcome-css-curtain { animation-duration: 0.01s; } .welcome-css-text { animation-duration: 0.4s; } }

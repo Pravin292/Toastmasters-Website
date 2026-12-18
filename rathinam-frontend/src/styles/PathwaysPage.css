@@ -1,0 +1,134 @@
+/* Pathways: a staircase of levels and a grid of colourful path cards. */
+.pathways-page { display: flex; flex-direction: column; gap: 22px; }
+
+.pathways-head h1 { margin: 12px 0 6px; }
+.pathways-head p { max-width: 62ch; font-size: var(--fs-lg); }
+
+.pathways-notice {
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: #dff5ea;
+  border: 1px solid rgba(31, 157, 107, 0.45);
+  color: #14704a;
+  font-weight: 700;
+  font-size: var(--fs-sm);
+}
+
+.pathways-sub { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: var(--fs-xl); }
+
+/* ---- my pathway ---- */
+.pathway-mine {
+  position: relative;
+  padding: 30px 34px 26px;
+  border-radius: 28px;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(34rem 20rem at 88% 0%, rgba(255, 255, 255, 0.26), transparent 70%),
+    linear-gradient(118deg, #004165 0%, #0b6aa3 55%, #2aa0e0 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset, 0 40px 56px -28px rgba(0, 65, 101, 0.75);
+}
+
+.pathway-mine::before {
+  content: '';
+  position: absolute;
+  right: -50px;
+  top: -60px;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: #f2df74;
+  opacity: 0.95;
+  box-shadow: 0 0 0 18px rgba(242, 223, 116, 0.3);
+}
+
+.pathway-mine-top { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px; align-items: flex-start; }
+.pathway-mine-label { font-family: var(--font-display); font-size: var(--fs-xs); font-weight: 800; letter-spacing: 0.06em; color: #f2df74; }
+.pathway-mine h2 { color: #fff !important; margin: 6px 0; text-shadow: 0 4px 0 rgba(0, 38, 59, 0.3); }
+.pathway-mine p { color: rgba(255, 255, 255, 0.92) !important; margin: 0; font-size: var(--fs-lg); }
+.pathway-mine-actions { display: flex; flex-wrap: wrap; gap: 12px; padding-right: 130px; }
+
+.pathway-steps {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: end;
+  gap: 14px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+  perspective: 900px;
+}
+
+.pathway-step { display: flex; flex-direction: column; align-items: stretch; gap: 10px; text-align: center; }
+
+.pathway-step-bar {
+  display: grid;
+  place-items: center;
+  height: var(--h, 60px);
+  border-radius: 16px 16px 6px 6px;
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.16);
+  border: 2px dashed rgba(255, 255, 255, 0.45);
+  transform: rotateX(8deg);
+  transform-origin: bottom;
+  transition: transform 0.3s, background 0.3s;
+}
+
+.pathway-step.is-done .pathway-step-bar {
+  color: #004165;
+  background: linear-gradient(180deg, #ffffff, #dff1fb);
+  border: 2px solid #fff;
+  box-shadow: 0 6px 0 rgba(0, 38, 59, 0.3);
+}
+
+.pathway-step.is-current .pathway-step-bar {
+  color: #004165;
+  background: linear-gradient(180deg, #ffe84d, #f2df74);
+  border: 2px solid #fff6a8;
+  box-shadow: 0 6px 0 #c9b232, 0 0 0 5px rgba(242, 223, 116, 0.35);
+  transform: rotateX(0) translateY(-6px);
+}
+
+.pathway-step-name { font-size: var(--fs-xs); font-weight: 700; color: rgba(255, 255, 255, 0.92); line-height: 1.25; }
+.pathway-step.is-current .pathway-step-name { color: #f2df74; }
+
+/* ---- the catalogue ---- */
+.pathway-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; perspective: 1200px; }
+
+.pathway-card { display: flex; flex-direction: column; gap: 10px; }
+.pathway-card h3 { font-size: var(--fs-xl); margin: 4px 0 0; }
+.pathway-card p { flex: 1; margin: 0 0 8px; font-size: var(--fs-md); }
+.pathway-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pathway-card-count { font-size: var(--fs-xs); font-weight: 700; color: var(--st-text-3); }
+
+.pathway-card-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  color: #fff;
+  background: var(--st-blue);
+  box-shadow: 0 4px 0 #00263b;
+}
+
+body.stage .pathway-card.tone-blue { --card-accent: var(--st-blue); }
+body.stage .pathway-card.tone-maroon { --card-accent: var(--st-maroon); }
+body.stage .pathway-card.tone-sky { --card-accent: var(--st-sky); }
+body.stage .pathway-card.tone-yellow { --card-accent: var(--st-yellow-hi); }
+.pathway-card.tone-maroon .pathway-card-icon { background: var(--st-maroon); box-shadow: 0 4px 0 #4a1320; }
+.pathway-card.tone-sky .pathway-card-icon { background: var(--st-sky); box-shadow: 0 4px 0 #0a6fa3; }
+.pathway-card.tone-yellow .pathway-card-icon { background: var(--st-yellow); color: var(--st-blue); box-shadow: 0 4px 0 #c9b232; }
+.pathway-card.is-current { outline: 3px solid var(--st-yellow-hi); outline-offset: 3px; }
+
+@media (max-width: 900px) {
+  .pathway-mine { padding: 24px 20px; }
+  .pathway-mine-actions { padding-right: 0; }
+  .pathway-steps { grid-template-columns: repeat(5, minmax(56px, 1fr)); gap: 8px; }
+  .pathway-step-name { font-size: var(--fs-2xs); }
+}

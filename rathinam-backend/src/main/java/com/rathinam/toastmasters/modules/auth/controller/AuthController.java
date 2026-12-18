@@ -39,11 +39,7 @@ public class AuthController {
 
     @GetMapping("/me")
     public ResponseEntity<ApiResponse<AuthResponse>> getCurrentUser(@AuthenticationPrincipal CustomUserDetails userDetails) {
-        AuthResponse authResponse = new AuthResponse(
-                null, 
-                userDetails.getUsername(),
-                userDetails.getAccount().getRole()
-        );
+        AuthResponse authResponse = authService.describe(userDetails);
         return ResponseEntity.ok(ApiResponse.success(authResponse, "Current user retrieved successfully"));
     }
 

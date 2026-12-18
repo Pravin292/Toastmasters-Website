@@ -932,15 +932,8 @@ body.stage .members-poster {
   overflow: hidden;
   background: #fff;
   box-shadow: 0 8px 0 rgba(0, 65, 101, 0.12), 0 36px 44px -22px rgba(0, 38, 59, 0.6);
-  transform: rotateY(9deg) rotateX(2deg);
-  transform-style: preserve-3d;
-  transition: transform 0.5s cubic-bezier(0.2, 0.75, 0.25, 1), box-shadow 0.5s;
 }
 
-body.stage .members-poster:hover {
-  transform: rotateY(0deg) rotateX(0deg) translateY(-6px) scale(1.02);
-  box-shadow: 0 14px 0 rgba(0, 65, 101, 0.12), 0 50px 56px -24px rgba(0, 38, 59, 0.7);
-}
 
 body.stage .members-poster img { display: block; width: 100%; height: auto; }
 
@@ -1156,5 +1149,5 @@ body.stage .members-form-input { background: #fff; border: 1.5px solid var(--st-
 
 @media (max-width: 900px) {
   body.stage .members-roster { grid-template-columns: 1fr; padding: 22px; }
-  body.stage .members-poster { transform: none; max-width: 420px; margin: 0 auto; }
+  body.stage .members-poster { max-width: 420px; margin: 0 auto; }
 }

@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { MeshReflectorMaterial, Text } from '@react-three/drei';
 import * as THREE from 'three';
-import { SEEN_KEY } from './welcomeSeen';
 import '../../styles/welcome.css';
 
 const AUTO_MS = 7600; // the scene plays, then the login page appears
@@ -329,11 +328,6 @@ const Welcome3D: React.FC<WelcomeProps> = ({ onDone }) => {
     if (finished.current) return;
     finished.current = true;
     setLeaving(true);
-    try {
-      sessionStorage.setItem(SEEN_KEY, '1');
-    } catch {
-      /* storage blocked: the scene simply plays again next time */
-    }
     setTimeout(onDone, 800);
   };
 

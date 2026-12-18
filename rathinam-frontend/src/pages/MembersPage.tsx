@@ -1,6 +1,8 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { AppLayout } from '../components/layout/AppLayout';
 import { memberApi } from '../api/memberApi';
+import { pathwayApi } from '../api/pathwayApi';
+import { useSearchParams } from 'react-router-dom';
 import { Member } from '../types';
 import { useAuth } from '../context/AuthContext';
 import { ExcomHero } from '../components/stage/ExcomHero';
@@ -25,6 +27,7 @@ interface DisplayMember {
   role: string;
   speeches: number;
   attendance: string;
+  pathway: string;
   status: 'Active' | 'Inactive' | 'Alumni';
   category: 'All Members' | 'Executive Committee' | 'Mentors' | 'Alumni';
   avatarUrl?: string;
@@ -32,6 +35,8 @@ interface DisplayMember {
 
 
 
+
+const PATHWAY_NAMES = ['Dynamic Leadership', 'Effective Coaching', 'Engaging Humor', 'Innovative Planning', 'Leadership Development', 'Motivational Strategies', 'Persuasive Influence', 'Presentation Mastery', 'Strategic Relationships', 'Team Collaboration', 'Visionary Communication'];
 
 const ROLE_LABELS: Record<string, string> = {
   ADMIN: 'Administrator',
@@ -55,7 +60,13 @@ export const MembersPage: React.FC = () => {
   const { isOfficer } = useAuth();
 
   const [activeTab, setActiveTab] = useState<'All Members' | 'Executive Committee' | 'Mentors' | 'Alumni'>('All Members');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchParams] = useSearchParams();
+  const [searchQuery, setSearchQuery] = useState(searchParams.get('search') ?? '');
+  const [pathwayFilter, setPathwayFilter] = useState('All');
+  const urlSearch = searchParams.get('search') ?? '';
+  useEffect(() => {
+    setSearchQuery(urlSearch);
+  }, [urlSearch]);
   const [roleFilter, setRoleFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
   const [currentPage, setCurrentPage] = useState(1);
@@ -75,8 +86,13 @@ export const MembersPage: React.FC = () => {
   const fetchLiveMembers = useCallback(async () => {
     setLoading(true);
     try {
-      const [res, stats] = await Promise.all([memberApi.getMembers(), memberApi.getStats().catch(() => [])]);
+      const [res, stats, paths] = await Promise.all([
+        memberApi.getMembers(),
+        memberApi.getStats().catch(() => []),
+        pathwayApi.enrollments().catch(() => []),
+      ]);
       const statsById = new Map(stats.map((st) => [st.memberId, st]));
+      const pathById = new Map(paths.map((pw) => [pw.memberId, pw]));
       const mapped: DisplayMember[] = (res ?? []).map((m: Member) => {
         const role = ROLE_LABELS[m.accountRole ?? 'MEMBER'] ?? 'Member';
         const isExComm = m.accountRole === 'ADMIN' || m.accountRole === 'PRESIDENT' || m.accountRole === 'OFFICER';
@@ -93,6 +109,7 @@ export const MembersPage: React.FC = () => {
           role,
           speeches: st?.speechesGiven ?? 0,
           attendance: st?.attendanceRate != null ? `${Math.round(st.attendanceRate)}%` : '—',
+          pathway: pathById.get(m.id) ? `${pathById.get(m.id)!.pathwayName}${pathById.get(m.id)!.completed ? ' (complete)' : ` · Level ${pathById.get(m.id)!.currentLevel}`}` : '—',
           status: statusVal,
           category,
           avatarUrl: m.profilePictureUrl || undefined,
@@ -134,17 +151,19 @@ export const MembersPage: React.FC = () => {
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const match = m.name.toLowerCase().includes(q) || 
-                      m.role.toLowerCase().includes(q);
+                      m.role.toLowerCase().includes(q) ||
+                      m.pathway.toLowerCase().includes(q);
         if (!match) return false;
       }
 
       // Dropdowns
       if (roleFilter !== 'All' && m.role !== roleFilter) return false;
+      if (pathwayFilter !== 'All' && (pathwayFilter === 'None' ? m.pathway !== '—' : !m.pathway.startsWith(pathwayFilter))) return false;
       if (statusFilter !== 'All' && m.status !== statusFilter) return false;
 
       return true;
     });
-  }, [allMembersList, activeTab, searchQuery, roleFilter, statusFilter]);
+  }, [allMembersList, activeTab, searchQuery, roleFilter, pathwayFilter, statusFilter]);
 
   // Pagination calculation
   const totalItems = filteredMembers.length;
@@ -307,7 +326,7 @@ export const MembersPage: React.FC = () => {
               <Search size={18} className="members-search-icon" />
               <input
                 type="text"
-                placeholder="Search members by name or role..."
+                placeholder="Search members by name, role or pathway..."
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
@@ -332,6 +351,24 @@ export const MembersPage: React.FC = () => {
                 <option value="Officer">Officer</option>
                 <option value="President">President</option>
                 <option value="Administrator">Administrator</option>
+              </select>
+
+              <select
+                value={pathwayFilter}
+                onChange={(e) => {
+                  setPathwayFilter(e.target.value);
+                  setCurrentPage(1);
+                }}
+                className="members-select"
+                aria-label="Filter by pathway"
+              >
+                <option value="All">All Pathways</option>
+                <option value="None">No pathway yet</option>
+                {PATHWAY_NAMES.map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
               </select>
 
               <select
@@ -371,6 +408,7 @@ export const MembersPage: React.FC = () => {
                     <th style={{ width: '40px' }}>#</th>
                     <th>Member</th>
                     <th>Role</th>
+                    <th>Pathway</th>
                     <th style={{ textAlign: 'center' }}>Speeches</th>
                     <th style={{ textAlign: 'center' }}>Attendance</th>
                     <th>Status</th>
@@ -431,6 +469,9 @@ export const MembersPage: React.FC = () => {
                               {m.role}
                             </span>
                           </td>
+
+                          {/* Pathway */}
+                          <td className="members-pathway-text">{m.pathway}</td>
 
                           {/* Speeches Completed */}
                           <td style={{ textAlign: 'center', fontWeight: 600 }}>{m.speeches}</td>

@@ -159,6 +159,47 @@ class ClubWorkflowIntegrationTest {
             call(HttpMethod.GET, "/championships/monthly/current", null, adminToken, 200);
         }
 
+        // Regression: the app must be told who is signed in (the dashboard, achievements and certificates all need the member id).
+        JsonNode me = call(HttpMethod.GET, "/auth/me", null, memberToken, 200);
+        assertEquals(memberId, me.path("memberId").asText(), "/auth/me must carry the member id: " + me);
+        assertEquals("Ira Mehta", me.path("displayName").asText());
+        JsonNode relogin = call(HttpMethod.POST, "/auth/login", Map.of("email", memberEmail, "password", "Member12345"), null, 200);
+        assertEquals(memberId, relogin.path("memberId").asText(), "login must carry the member id too");
+
+        // Pathways: choose, advance, switch, and what the directory sees.
+        JsonNode catalog = call(HttpMethod.GET, "/pathways", null, memberToken, 200);
+        assertEquals(11, catalog.path("pathways").size());
+        call(HttpMethod.PUT, "/members/" + memberId + "/pathway", Map.of("pathwayCode", "PRESENTATION_MASTERY"), memberToken, 200);
+        JsonNode advanced = call(HttpMethod.POST, "/members/" + memberId + "/pathway/advance", null, memberToken, 200);
+        assertEquals(2, advanced.path("currentLevel").asInt());
+        call(HttpMethod.PUT, "/members/" + memberId + "/pathway", Map.of("pathwayCode", "NOT_A_PATHWAY"), memberToken, 400);
+        boolean listed = false;
+        for (JsonNode e : call(HttpMethod.GET, "/pathways/enrollments", null, adminToken, 200)) {
+            if (memberId.equals(e.path("memberId").asText())) {
+                listed = true;
+                assertEquals("PRESENTATION_MASTERY", e.path("pathwayCode").asText());
+            }
+        }
+        assertTrue(listed);
+
+        // Role sign-up: a member takes an open role in an upcoming meeting, and giving it back reverses the points.
+        JsonNode upcoming = call(HttpMethod.POST, "/meetings", Map.of("meetingNumber", number + 1,
+                "meetingStart", "2027-04-02T18:00:00+05:30", "meetingEnd", "2027-04-02T19:30:00+05:30",
+                "theme", "Sign-up", "meetingType", "REGULAR", "location", "Hall"), adminToken, 201);
+        String upcomingId = upcoming.path("id").asText();
+        String roleId = null;
+        for (JsonNode r : call(HttpMethod.GET, "/roles", null, adminToken, 200)) if ("Timer".equals(r.path("name").asText())) roleId = r.path("id").asText();
+        int before = call(HttpMethod.GET, "/members/" + memberId + "/points", null, adminToken, 200).path("totalPoints").asInt();
+        JsonNode taken = call(HttpMethod.POST, "/meetings/" + upcomingId + "/roles/signup", Map.of("roleDefinitionId", roleId), memberToken, 201);
+        int during = call(HttpMethod.GET, "/members/" + memberId + "/points", null, adminToken, 200).path("totalPoints").asInt();
+        assertTrue(during > before, "signing up for a role earns its points");
+        call(HttpMethod.POST, "/meetings/" + upcomingId + "/roles/signup", Map.of("roleDefinitionId", roleId), adminToken, 409); // taken
+        call(HttpMethod.DELETE, "/meeting-roles/" + taken.path("id").asText(), null, memberToken, 200);
+        int after = call(HttpMethod.GET, "/members/" + memberId + "/points", null, adminToken, 200).path("totalPoints").asInt();
+        assertEquals(before, after, "withdrawing takes the points back");
+        // a meeting that is already complete is closed for sign-ups
+        call(HttpMethod.POST, "/meetings/" + meetingId + "/roles/signup", Map.of("roleDefinitionId", roleId), memberToken, 409);
+
         // An officer's profile edit for another member works; a plain member's is refused (checked via a fresh member).
         call(HttpMethod.PATCH, "/members/" + memberId, Map.of("bio", "Updated by an officer"), adminToken, 200);
     }

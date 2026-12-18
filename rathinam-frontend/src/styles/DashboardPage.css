@@ -246,3 +246,10 @@
 
 .dashboard-badge-name { font-family: var(--font-display); font-weight: 700; font-size: var(--fs-md); color: var(--st-blue); }
 .dashboard-badge-desc { font-size: var(--fs-sm); color: var(--st-text-3); }
+
+/* ---- my pathway ---- */
+.dashboard-pathway { display: flex; flex-direction: column; gap: 8px; }
+.dashboard-pathway-name { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 800; color: var(--st-blue); }
+.dashboard-pathway-level { font-size: var(--fs-md); color: var(--st-text-2); }
+.dashboard-pathway-bar { height: 16px; border-radius: 999px; background: var(--st-sky-soft); box-shadow: 0 2px 0 rgba(0, 65, 101, 0.14) inset; overflow: hidden; }
+.dashboard-pathway-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--st-blue), var(--st-sky)); box-shadow: 0 0 0 2px #fff inset; transition: width 0.6s cubic-bezier(0.2, 0.75, 0.25, 1); }

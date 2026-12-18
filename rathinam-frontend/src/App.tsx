@@ -12,12 +12,16 @@ import { AnalyticsPage } from './pages/AnalyticsPage';
 import { CertificatesPage } from './pages/CertificatesPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { AdminPage } from './pages/AdminPage';
+import { PathwaysPage } from './pages/PathwaysPage';
+import { RolesSignupsPage } from './pages/RolesSignupsPage';
 import { LoadingSpinner } from './components/common/LoadingSpinner';
 import { shouldShowWelcome } from './components/stage/welcomeSeen';
 import { Boundary } from './components/stage/Boundary';
+import { hasWebGL } from './components/stage/webgl';
 
 // The 3D scenes load on demand, so the login page and the rest of the app do not wait for the 3D library.
 const Welcome3D = lazy(() => import('./components/stage/Welcome3D'));
+const WelcomeFallback = lazy(() => import('./components/stage/WelcomeFallback'));
 const StageBackdrop = lazy(() => import('./components/stage/StageBackdrop'));
 
 /** The moving 3D background shows on every signed-in page, never on the login page. */
@@ -54,11 +58,15 @@ export const App: React.FC = () => {
     <AuthProvider>
       <Router>
         {welcome && (
-          <Boundary onError={() => setWelcome(false)}>
-            <Suspense fallback={<div style={{ position: 'fixed', inset: 0, background: '#d6edf9', zIndex: 9999 }} />}>
-              <Welcome3D onDone={() => setWelcome(false)} />
-            </Suspense>
-          </Boundary>
+          <Suspense fallback={<div style={{ position: 'fixed', inset: 0, background: '#d6edf9', zIndex: 9999 }} />}>
+            {hasWebGL() ? (
+              <Boundary fallback={<WelcomeFallback onDone={() => setWelcome(false)} />}>
+                <Welcome3D onDone={() => setWelcome(false)} />
+              </Boundary>
+            ) : (
+              <WelcomeFallback onDone={() => setWelcome(false)} />
+            )}
+          </Suspense>
         )}
         <BackdropGate />
         <Routes>
@@ -69,6 +77,8 @@ export const App: React.FC = () => {
           <Route path="/meetings/:id" element={<ProtectedRoute><MeetingDetailPage /></ProtectedRoute>} />
           <Route path="/members" element={<ProtectedRoute><MembersPage /></ProtectedRoute>} />
           <Route path="/rankings" element={<ProtectedRoute><LeaderboardPage /></ProtectedRoute>} />
+          <Route path="/pathways" element={<ProtectedRoute><PathwaysPage /></ProtectedRoute>} />
+          <Route path="/signups" element={<ProtectedRoute><RolesSignupsPage /></ProtectedRoute>} />
           <Route path="/achievements" element={<ProtectedRoute><AchievementsPage /></ProtectedRoute>} />
           <Route path="/analytics" element={<ProtectedRoute><AnalyticsPage /></ProtectedRoute>} />
           <Route path="/certificates" element={<ProtectedRoute><CertificatesPage /></ProtectedRoute>} />

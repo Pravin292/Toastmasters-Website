@@ -8,6 +8,10 @@ public class AuthResponse {
     private String type = "Bearer";
     private String email;
     private AccountRole role;
+    private java.util.UUID memberId;
+    private String firstName;
+    private String lastName;
+    private String displayName;
 
     public AuthResponse(String token, String email, AccountRole role) {
         this.token = token;
@@ -45,5 +49,37 @@ public class AuthResponse {
 
     public void setRole(AccountRole role) {
         this.role = role;
+    }
+
+    public java.util.UUID getMemberId() {
+        return memberId;
+    }
+
+    public void setMemberId(java.util.UUID memberId) {
+        this.memberId = memberId;
+    }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
+    public String getDisplayName() {
+        return displayName;
+    }
+
+    public void setDisplayName(String displayName) {
+        this.displayName = displayName;
     }
 }

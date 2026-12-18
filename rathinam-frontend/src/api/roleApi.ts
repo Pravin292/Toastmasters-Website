@@ -19,4 +19,15 @@ export const roleApi = {
       method: 'POST',
       body: JSON.stringify({ roleDefinitionId, memberId }),
     }),
+
+  /** A member takes an open role for themselves. */
+  signUp: (meetingId: string, roleDefinitionId: string) =>
+    request<RoleAssignment>(`/meetings/${meetingId}/roles/signup`, {
+      method: 'POST',
+      body: JSON.stringify({ roleDefinitionId }),
+    }),
+
+  /** Give a role back (a member's own, or any role for an officer). */
+  withdraw: (assignmentId: string) =>
+    request<void>(`/meeting-roles/${assignmentId}`, { method: 'DELETE' }),
 };

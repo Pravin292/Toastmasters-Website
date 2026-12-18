@@ -100,17 +100,18 @@ export const GlobalNavbar: React.FC = () => {
   };
 
   // Derive user display details
-  const displayName = user?.email?.split('@')[0] || 'Nishhz';
+  const displayName = user?.displayName || user?.firstName || user?.email?.split('@')[0] || 'Member';
   const formattedName = displayName.charAt(0).toUpperCase() + displayName.slice(1);
   const initial = formattedName.charAt(0).toUpperCase();
-  const userRole = isOfficer ? 'Club Officer' : (user?.role === 'ADMIN' ? 'President' : 'Club Member');
+  const ROLE_LABEL: Record<string, string> = { ADMIN: 'Administrator', PRESIDENT: 'President', OFFICER: 'Club Officer', MEMBER: 'Club Member' };
+  const userRole = ROLE_LABEL[user?.role ?? 'MEMBER'] ?? 'Club Member';
 
   const navItems = [
     { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
     { label: 'Meetings', path: '/meetings', icon: Calendar },
     { label: 'Members', path: '/members', icon: Users },
-    { label: 'Roles & Signups', path: '/meetings', icon: Mic },
-    { label: 'Pathways', path: '/achievements', icon: BookOpen },
+    { label: 'Roles & Signups', path: '/signups', icon: Mic },
+    { label: 'Pathways', path: '/pathways', icon: BookOpen },
     { label: 'Achievements', path: '/achievements', icon: Trophy },
     { label: 'Leaderboard', path: '/rankings', icon: BarChart3 },
     { label: 'Analytics', path: '/analytics', icon: TrendingUp },
@@ -180,7 +181,7 @@ export const GlobalNavbar: React.FC = () => {
                 <button
                   type="button"
                   className="tm-dropdown-item"
-                  onClick={() => { setProfileDropdownOpen(false); setChangePasswordOpen(true); }}
+                  onClick={() => { setMoreDropdownOpen(false); setChangePasswordOpen(true); }}
                 >
                   <ShieldCheck size={16} />
                   <span>Change password</span>

@@ -281,4 +281,9 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(ApiResponse.error("This change conflicts with existing data"), HttpStatus.CONFLICT);
     }
 
+
+    @ExceptionHandler(com.rathinam.toastmasters.modules.pathway.exception.InvalidPathwayException.class)
+    public ResponseEntity<ApiResponse<Void>> handleInvalidPathway(com.rathinam.toastmasters.modules.pathway.exception.InvalidPathwayException ex) {
+        return new ResponseEntity<>(ApiResponse.error(ex.getMessage()), HttpStatus.BAD_REQUEST);
+    }
 }

@@ -160,4 +160,28 @@ public class PointAwardService {
         PointEventEntity saved = pointEventRepository.save(event);
         return pointEventMapper.toResponse(saved);
     }
+
+    /**
+     * Takes back the points a role earned when the member withdraws from it. The ledger is immutable, so this adds a
+     * compensating negative event rather than deleting the original. Safe to call twice.
+     */
+    @Transactional
+    public void reverseMeetingRolePoints(MeetingRoleAssignmentEntity assignment) {
+        UUID id = assignment.getId();
+        if (pointEventRepository.existsBySourceTypeAndSourceId("MEETING_ROLE_WITHDRAWN", id)) {
+            return;
+        }
+        pointEventRepository.findBySourceTypeAndSourceId("MEETING_ROLE", id).ifPresent(original -> {
+            PointEventEntity reversal = new PointEventEntity();
+            reversal.setMember(original.getMember());
+            reversal.setMeeting(original.getMeeting());
+            reversal.setPointRule(original.getPointRule());
+            reversal.setPoints(-original.getPoints());
+            reversal.setReason("Withdrew from role: " + assignment.getRoleDefinition().getName()
+                    + " in Meeting #" + assignment.getMeeting().getMeetingNumber());
+            reversal.setSourceType("MEETING_ROLE_WITHDRAWN");
+            reversal.setSourceId(id);
+            pointEventRepository.save(reversal);
+        });
+    }
 }

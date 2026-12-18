@@ -1,12 +1,10 @@
-import { hasWebGL } from './webgl';
+/** Test hook only: automated tests set this in sessionStorage to jump straight to the app. */
+export const SKIP_KEY = 'tm-skip-welcome';
 
-export const SEEN_KEY = 'tm-welcome-seen';
-
-/** The welcome plays once per browser session, and never for people who prefer less motion. */
+/** The welcome plays every time the site is opened (each visit and each reload), before the login page. */
 export function shouldShowWelcome(): boolean {
   try {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !hasWebGL()) return false;
-    return sessionStorage.getItem(SEEN_KEY) !== '1';
+    return sessionStorage.getItem(SKIP_KEY) !== '1';
   } catch {
     return true;
   }

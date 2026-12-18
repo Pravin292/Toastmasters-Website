@@ -158,4 +158,38 @@ public class MeetingRoleAssignmentService {
         MeetingRoleAssignmentEntity updated = assignmentRepository.save(entity);
         return assignmentMapper.toResponse(updated);
     }
+
+    /** A member takes an open role in a meeting that has not started. The usual one-role and one-holder rules apply. */
+    @Transactional
+    public RoleAssignmentResponse signUp(UUID meetingId, UUID roleDefinitionId, String email) {
+        MemberEntity member = memberRepository.findByEmailIgnoreCase(email)
+                .orElseThrow(() -> new com.rathinam.toastmasters.common.exception.BusinessRuleException("You need a member profile to sign up for a role"));
+        MeetingEntity meeting = meetingRepository.findById(meetingId)
+                .orElseThrow(() -> new MeetingNotFoundException(meetingId));
+        requireScheduled(meeting, "Sign-ups are open only for meetings that have not started");
+        return assignRole(meetingId, new CreateRoleAssignmentRequest(roleDefinitionId, member.getId()));
+    }
+
+    /**
+     * Gives a role back. Officers can free any role; a member can free their own. Points the role earned are taken
+     * back, so signing up and withdrawing can not be used to collect points.
+     */
+    @Transactional
+    public void withdraw(UUID assignmentId, String email, boolean officer) {
+        MeetingRoleAssignmentEntity entity = assignmentRepository.findById(assignmentId)
+                .orElseThrow(() -> new MeetingRoleAssignmentNotFoundException(assignmentId));
+        boolean mine = entity.getMember().getEmail() != null && entity.getMember().getEmail().equalsIgnoreCase(email);
+        if (!officer && !mine) {
+            throw new org.springframework.security.access.AccessDeniedException("You can only withdraw from your own role");
+        }
+        requireScheduled(entity.getMeeting(), "A role can be given up only before the meeting starts");
+        pointAwardService.reverseMeetingRolePoints(entity);
+        assignmentRepository.delete(entity);
+    }
+
+    private static void requireScheduled(MeetingEntity meeting, String message) {
+        if (meeting.getStatus() != com.rathinam.toastmasters.modules.meeting.entity.MeetingStatus.SCHEDULED) {
+            throw new com.rathinam.toastmasters.common.exception.BusinessRuleException(message);
+        }
+    }
 }
