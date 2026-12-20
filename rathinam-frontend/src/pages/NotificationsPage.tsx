@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { AppLayout } from '../components/layout/AppLayout';
-import { Card } from '../components/common/Card';
 import { Badge } from '../components/common/Badge';
 import { Button } from '../components/common/Button';
+import { PageHeader } from '../components/common/PageHeader';
+import { SegmentedControl } from '../components/common/SegmentedControl';
+import { EmptyState } from '../components/common/EmptyState';
+import { humanize, formatDateTime } from '../utils/format';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { ErrorMessage } from '../components/common/ErrorMessage';
 import { notificationApi } from '../api/notificationApi';
@@ -53,44 +56,24 @@ export const NotificationsPage: React.FC = () => {
   };
 
   return (
-    <AppLayout title="Notifications Center">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, flexWrap: 'wrap', gap: 16 }}>
-        <div style={{ display: 'flex', gap: 8, background: 'rgba(0, 65, 101, 0.06)', padding: 4, borderRadius: 10 }}>
-          <button
-            onClick={() => setFilterUnread(false)}
-            style={{
-              padding: '6px 14px',
-              borderRadius: 8,
-              border: 'none',
-              background: !filterUnread ? 'var(--tm-maroon)' : 'transparent',
-              color: !filterUnread ? '#FFF' : 'var(--st-text-3)',
-              fontWeight: 600,
-              fontSize: 'var(--fs-sm)',
-              cursor: 'pointer'
-            }}
-          >
-            All Notifications
-          </button>
-          <button
-            onClick={() => setFilterUnread(true)}
-            style={{
-              padding: '6px 14px',
-              borderRadius: 8,
-              border: 'none',
-              background: filterUnread ? 'var(--tm-maroon)' : 'transparent',
-              color: filterUnread ? '#FFF' : 'var(--st-text-3)',
-              fontWeight: 600,
-              fontSize: 'var(--fs-sm)',
-              cursor: 'pointer'
-            }}
-          >
-            Unread Only
-          </button>
-        </div>
+    <AppLayout title="Notifications">
+      <PageHeader
+        title="Notifications"
+        description="Role confirmations, points awarded and club announcements."
+        actions={
+          <Button variant="secondary" onClick={handleMarkAllAsRead}>
+            <CheckCheck size={16} aria-hidden="true" /> Mark all as read
+          </Button>
+        }
+      />
 
-        <Button variant="secondary" onClick={handleMarkAllAsRead}>
-          <CheckCheck size={16} /> Mark All as Read
-        </Button>
+      <div style={{ marginBottom: 20 }}>
+        <SegmentedControl
+          label="Filter notifications"
+          value={filterUnread ? 'unread' : 'all'}
+          onChange={(v) => setFilterUnread(v === 'unread')}
+          options={[{ value: 'all', label: 'All' }, { value: 'unread', label: 'Unread' }]}
+        />
       </div>
 
       {error && <ErrorMessage message={error} />}
@@ -98,57 +81,33 @@ export const NotificationsPage: React.FC = () => {
       {loading ? (
         <LoadingSpinner />
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div className="notice-list">
           {notifications.map((n) => (
-            <Card
-              key={n.id}
-              style={{
-                display: 'flex',
-                alignItems: 'flex-start',
-                justifyContent: 'space-between',
-                padding: '18px 22px',
-                background: !n.read ? 'rgba(119, 33, 111, 0.12)' : 'var(--bg-card)',
-                borderColor: !n.read ? 'rgba(119, 33, 111, 0.4)' : 'var(--bg-card-border)'
-              }}
-            >
-              <div style={{ display: 'flex', gap: 14 }}>
-                <div style={{ marginTop: 2 }}>
-                  {!n.read ? (
-                    <Circle size={14} color="var(--st-maroon)" fill="var(--st-maroon)" />
-                  ) : (
-                    <Bell size={18} color="var(--st-text-3)" />
-                  )}
-                </div>
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
-                    <h4 style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>{n.title}</h4>
-                    <Badge variant="scheduled">{n.type}</Badge>
-                  </div>
-                  <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--st-text-2)', marginBottom: 6 }}>
-                    {n.message}
-                  </p>
-                  <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--st-text-3)' }}>
-                    {new Date(n.createdAt).toLocaleString()}
-                  </div>
-                </div>
+            <article key={n.id} className={`notice ${n.read ? '' : 'is-unread'}`}>
+              <div className="notice-mark" aria-hidden="true">
+                {n.read ? <Bell size={18} /> : <Circle size={12} fill="currentColor" />}
               </div>
-
+              <div className="notice-body">
+                <div className="notice-title">
+                  <h3>{n.title}</h3>
+                  {n.type && <Badge variant="default">{humanize(n.type)}</Badge>}
+                  {!n.read && <span className="sr-only">Unread</span>}
+                </div>
+                <p>{n.message}</p>
+                <time dateTime={n.createdAt}>{formatDateTime(n.createdAt)}</time>
+              </div>
               {!n.read && (
-                <button
-                  className="btn btn-secondary"
-                  style={{ padding: '4px 10px', fontSize: 'var(--fs-xs)' }}
-                  onClick={() => handleMarkAsRead(n.id)}
-                >
-                  Mark Read
-                </button>
+                <Button variant="secondary" onClick={() => handleMarkAsRead(n.id)}>
+                  Mark as read
+                </Button>
               )}
-            </Card>
+            </article>
           ))}
 
           {notifications.length === 0 && (
-            <Card style={{ textAlign: 'center', padding: 40, color: 'var(--st-text-3)' }}>
-              No notifications found.
-            </Card>
+            <EmptyState title={filterUnread ? "You're all caught up" : 'No notifications yet'}>
+              {filterUnread ? 'There is nothing unread.' : 'Updates about meetings and points will show up here.'}
+            </EmptyState>
           )}
         </div>
       )}

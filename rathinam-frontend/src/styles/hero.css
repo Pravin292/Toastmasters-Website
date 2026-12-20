@@ -1,228 +1,155 @@
-/* The ExCom hero. Colours are the Toastmasters brand colours, so it renders correctly wherever it is used. */
+/*
+  Page hero: a flat Loyal Blue panel with a serif headline and the executive committee photograph.
+  Square corners, no rings, no shadows.
+*/
 .excom-hero {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  align-items: center;
-  gap: 8px;
-  min-height: 420px;
-  margin-bottom: 28px;
-  padding: 44px 0 0 52px;
-  border-radius: 30px;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: end;
+  min-height: 340px;
   overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--st-blue);
   color: #fff;
-  background:
-    radial-gradient(40rem 24rem at 82% 8%, rgba(255, 255, 255, 0.28), transparent 70%),
-    linear-gradient(118deg, #004165 0%, #0b6aa3 52%, #2aa0e0 100%);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset, 0 40px 56px -28px rgba(0, 65, 101, 0.75), 0 10px 18px -8px rgba(0, 65, 101, 0.4);
-}
-
-/* Decorative shapes in the brand colours */
-.excom-hero::before,
-
-.excom-hero::before {
-  width: 220px;
-  height: 220px;
-  left: -70px;
-  bottom: -90px;
-  background: #772432;
-  opacity: 0.9;
-  box-shadow: 0 0 0 22px rgba(119, 36, 50, 0.28);
-}
-
-.excom-hero::after {
-  width: 90px;
-  height: 90px;
-  right: 46%;
-  top: 34px;
-  background: #f2df74;
-  box-shadow: 0 10px 0 #c9b232;
 }
 
 .excom-copy {
-  position: relative;
-  z-index: 3;
-  padding: 0 24px 44px 0;
-  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  align-self: center;
+  padding: 48px 40px;
 }
 
 .excom-kicker {
-  display: inline-block;
-  padding: 7px 16px;
-  border-radius: 999px;
-  background: #f2df74;
-  color: #004165;
-  font-family: var(--font-display, 'Montserrat Variable', system-ui, sans-serif);
-  font-size: var(--fs-xs, 0.8rem);
-  font-weight: 800;
-  letter-spacing: 0.03em;
-  box-shadow: 0 3px 0 #c9b232;
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--st-yellow);
 }
 
-.excom-title {
-  margin: 18px 0 14px;
-  font-family: var(--font-display, 'Montserrat Variable', system-ui, sans-serif);
-  font-size: var(--fs-3xl, 2.6rem);
-  font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
-  color: #fff !important;
-  text-shadow: 0 4px 0 rgba(0, 38, 59, 0.35);
+body.stage .excom-title {
+  font-size: var(--fs-4xl);
+  color: #fff;
 }
 
-.excom-sub {
-  margin: 0 0 24px;
-  font-size: var(--fs-lg, 1.15rem);
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.92) !important;
-  max-width: 480px;
-}
-
-.excom-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px;
-}
-
-/* ---- the 3D stage ---- */
-.excom-stage {
-  position: relative;
-  align-self: stretch;
-  min-height: 420px;
-}
-
-.excom-layer { position: absolute; }
-
-.excom-sun {
-  width: 330px;
-  height: 330px;
-  right: 8%;
-  bottom: 14%;
-  border-radius: 50%;
-  background: #f2df74;
-  box-shadow: 0 0 0 18px rgba(242, 223, 116, 0.28), 0 0 0 40px rgba(242, 223, 116, 0.14);
-}
-
-.excom-ring {
-  width: 400px;
-  height: 400px;
-  right: 3%;
-  bottom: 8%;
-  border-radius: 50%;
-  border: 6px solid #772432;
-}
-
-.excom-ring-2 {
-  width: 450px;
-  height: 450px;
-  right: -1%;
-  bottom: 4%;
-  border: 3px dashed rgba(255, 255, 255, 0.65);
-}
-
-.excom-globe {
-  width: 190px;
-  height: 190px;
-  left: 2%;
-  top: 4%;
-  background: url('/assets/toastmasters-logo.png') center / contain no-repeat;
-  opacity: 0.2;
-}
-
-.excom-people {
-  right: 4%;
-  bottom: 0;
-  height: 98%;
-  width: auto;
-  max-width: 94%;
-  object-fit: contain;
-  object-position: bottom;
-  filter: drop-shadow(0 22px 24px rgba(0, 38, 59, 0.55));
-  pointer-events: none;
-}
-
-.excom-floor {
-  left: 8%;
-  right: 4%;
-  bottom: -10px;
-  height: 34px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(0, 38, 59, 0.6), transparent 70%);
+body.stage .excom-sub {
+  max-width: 46ch;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: var(--fs-md);
 }
 
 .excom-quote {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.excom-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+
+/* On the blue panel a secondary button is a white outline */
+.excom-hero .btn-secondary { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.6); }
+.excom-hero .btn-secondary:hover:not(:disabled) { background: #fff; color: var(--st-blue); border-color: #fff; }
+
+.excom-stage { display: flex; align-items: flex-end; justify-content: center; align-self: stretch; padding-top: 24px; }
+.excom-people { display: block; width: min(100%, 520px); height: auto; max-height: 420px; object-fit: contain; object-position: bottom; }
+
+@media (max-width: 860px) {
+  .excom-hero { grid-template-columns: 1fr; min-height: 0; }
+  .excom-copy { padding: 32px 22px 8px; }
+  .excom-people { max-height: 260px; }
+}
+
+.vanta-net {
   position: absolute;
-  z-index: 4;
-  left: 1%;
-  bottom: 12%;
-  max-width: 190px;
-  padding: 10px 16px;
-  border-radius: 14px;
-  background: #fff;
-  color: #004165;
-  font-family: var(--font-display, 'Montserrat Variable', system-ui, sans-serif);
-  font-size: var(--fs-xs, 0.8rem);
-  font-weight: 700;
-  line-height: 1.35;
-  box-shadow: 0 5px 0 rgba(0, 65, 101, 0.18), 0 18px 24px -12px rgba(0, 38, 59, 0.6);
+  inset: 0;
+  z-index: 0;
+  opacity: 0.4;
+  pointer-events: none;
+  /* the net lives behind the photograph, never behind the words */
+  -webkit-mask-image: linear-gradient(90deg, transparent 55%, #000 80%);
+  mask-image: linear-gradient(90deg, transparent 55%, #000 80%);
 }
+.excom-copy, .excom-stage { position: relative; z-index: 1; }
 
-@media (max-width: 960px) {
-  .excom-hero { grid-template-columns: 1fr; padding: 32px 26px 0; }
-  .excom-copy { padding-right: 0; padding-bottom: 8px; }
-  .excom-stage { min-height: 340px; }
-  .excom-sun { width: 260px; height: 260px; right: 18%; }
-  .excom-ring { width: 320px; height: 320px; right: 14%; }
-  .excom-ring-2 { width: 360px; height: 360px; right: 11%; }
-  .excom-hero::after { display: none; }
-}
-
-/* ---- the leaderboard podium panel ---- */
-.podium-panel {
+/* ---------- Dashboard stage ---------- */
+.stage-hero {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 28px;
-  padding: 36px 40px;
-  border-radius: 30px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  min-height: 600px;
   overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--st-blue);
   color: #fff;
-  background:
-    radial-gradient(34rem 20rem at 85% 10%, rgba(255, 255, 255, 0.25), transparent 70%),
-    linear-gradient(118deg, #004165 0%, #0b6aa3 55%, #2aa0e0 100%);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset, 0 40px 56px -28px rgba(0, 65, 101, 0.75);
 }
 
-.podium-panel::before {
-  content: '';
+/* The light follows the pointer: a yellow wash, centred on the cursor, moved only with transforms */
+.stage-hero-spot {
   position: absolute;
-  left: -60px;
-  bottom: -80px;
-  width: 200px;
-  height: 200px;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  width: 640px;
+  height: 640px;
+  margin: -320px 0 0 -320px;
   border-radius: 50%;
-  background: #772432;
-  box-shadow: 0 0 0 20px rgba(119, 36, 50, 0.28);
+  background: radial-gradient(circle, rgba(242, 223, 116, 0.22) 0%, rgba(242, 223, 116, 0.08) 40%, transparent 70%);
   pointer-events: none;
+  will-change: transform;
+  transform: translate(60%, 40%);
 }
 
-.podium-copy { position: relative; z-index: 2; }
-.podium-copy h2 {
-  margin: 14px 0 8px;
-  font-size: var(--fs-3xl);
-  color: #fff !important;
-  text-shadow: 0 4px 0 rgba(0, 38, 59, 0.35);
-}
-.podium-copy p { color: rgba(255, 255, 255, 0.92) !important; font-size: var(--fs-lg); margin: 0; }
-.podium-copy strong { color: #f2df74; }
+.stage-hero-copy { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 22px; align-self: center; padding: 56px 48px; }
+.stage-hero .excom-stage { position: relative; z-index: 1; display: flex; justify-content: flex-end; }
+.stage-hero .excom-people { width: min(100%, 820px); max-height: 580px; }
 
-.podium3d { position: relative; z-index: 1; height: 400px; }
-.podium3d canvas { display: block; }
+body.stage .stage-hero-kicker { color: var(--st-yellow); }
+body.stage .stage-hero-title { font-size: clamp(3rem, 2rem + 4.2vw, 6rem); color: #fff; line-height: 0.95; letter-spacing: -0.045em; }
 
-@media (max-width: 900px) {
-  .podium-panel { grid-template-columns: 1fr; padding: 28px 22px 0; }
-  .podium3d { height: 320px; }
+.stage-hero-next { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 20px; width: 100%; max-width: 760px; padding: 18px 0 0; border-top: 1px solid rgba(255, 255, 255, 0.28); }
+body.stage .stage-hero-next .label { color: rgba(255, 255, 255, 0.78); }
+.stage-hero-theme { font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; margin: 4px 0; color: #fff; }
+.stage-hero-when { color: rgba(255, 255, 255, 0.82); font-size: var(--fs-sm); }
+body.stage .stage-hero .stage-hero-when, body.stage .stage-hero .stage-hero-theme { color: rgba(255, 255, 255, 0.86); }
+body.stage .stage-hero .stage-hero-theme { color: #fff; }
+.stage-hero-when strong { color: var(--st-yellow); font-weight: 600; }
+
+.stage-hero-count { display: flex; gap: 14px; font-family: var(--font-mono); color: rgba(255, 255, 255, 0.7); font-size: var(--fs-xs); }
+.stage-hero-count b { font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: 700; color: #fff; margin-right: 2px; }
+
+/* The Timer's three lights */
+.timer-lights { display: flex; flex-direction: column; gap: 6px; padding: 8px 7px; background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 12px; }
+.timer-lights i { width: 11px; height: 11px; border-radius: 50%; opacity: 0.28; transition: opacity 0.3s, box-shadow 0.3s; }
+.timer-lights .green { background: #3ddc97; }
+.timer-lights .yellow { background: var(--st-yellow); }
+.timer-lights .red { background: #ff5d73; }
+.timer-lights i.on { opacity: 1; box-shadow: 0 0 12px 2px currentColor; }
+.timer-lights .green.on { color: #3ddc97; }
+.timer-lights .yellow.on { color: #f2df74; }
+.timer-lights .red.on { color: #ff5d73; }
+
+@media (max-width: 860px) {
+  .stage-hero { grid-template-columns: 1fr; min-height: 0; }
+  .stage-hero-copy { padding: 36px 22px 8px; }
+  .stage-hero-next { grid-template-columns: auto minmax(0, 1fr); }
+  .stage-hero-count { grid-column: 2; }
+  .stage-hero .excom-people { width: min(100%, 520px); max-height: 300px; }
+  .stage-hero-spot { display: none; }
 }
+
+/* ---------- Marquee ---------- */
+.marquee { overflow: hidden; border-bottom: 1px solid var(--st-line-2); padding: 22px 0; }
+.marquee-track { display: flex; width: max-content; will-change: transform; }
+.marquee-line { display: flex; flex: none; align-items: center; }
+.marquee-line span { padding-right: 56px; font-family: var(--font-display); font-size: clamp(2.2rem, 1.4rem + 3vw, 4.4rem); font-weight: 700; letter-spacing: -0.04em; line-height: 1; white-space: nowrap; color: var(--st-blue); }
+.marquee-line span:nth-child(even) { color: var(--st-maroon); }
+.marquee-line span::after { content: '✦'; margin-left: 56px; font-size: 0.45em; vertical-align: middle; color: #d4bd3a; }

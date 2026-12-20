@@ -163,8 +163,8 @@ export const CertificatesPage: React.FC = () => {
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Issue Official Certificate">
         <form onSubmit={handleIssueCertificate}>
           <div className="form-group">
-            <label className="form-label">Select Member</label>
-            <select
+            <label className="form-label" htmlFor="certificatespage-f1">Select Member</label>
+            <select id="certificatespage-f1"
               className="form-select"
               required
               value={selectedMemberId}
@@ -180,8 +180,8 @@ export const CertificatesPage: React.FC = () => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Certificate Title</label>
-            <input
+            <label className="form-label" htmlFor="certificatespage-f2">Certificate Title</label>
+            <input id="certificatespage-f2"
               type="text"
               required
               placeholder="e.g. Best Evaluator of the Month"
@@ -192,8 +192,8 @@ export const CertificatesPage: React.FC = () => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Category / Type</label>
-            <select
+            <label className="form-label" htmlFor="certificatespage-f3">Category / Type</label>
+            <select id="certificatespage-f3"
               className="form-select"
               value={certificateType}
               onChange={(e) => setCertificateType(e.target.value)}
@@ -207,8 +207,8 @@ export const CertificatesPage: React.FC = () => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Description / Citation</label>
-            <textarea
+            <label className="form-label" htmlFor="certificatespage-f4">Description / Citation</label>
+            <textarea id="certificatespage-f4"
               className="form-input"
               rows={3}
               placeholder="Citation details for the award..."

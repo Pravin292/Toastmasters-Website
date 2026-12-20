@@ -44,3 +44,5 @@ rathinam-frontend/test-results/
 rathinam-frontend/playwright-report/
 uploads/
 rathinam-backend/uploads/
+.vercel
+.env*

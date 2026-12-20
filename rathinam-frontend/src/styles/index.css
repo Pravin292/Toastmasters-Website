@@ -23,7 +23,7 @@
 
   --font-family: 'Inter', system-ui, -apple-system, sans-serif;
   --font-display: 'Outfit', 'Inter', system-ui, sans-serif;
-  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-serif: var(--font-display);
 
   --border-radius-sm: 8px;
   --border-radius-md: 12px;
@@ -144,7 +144,6 @@ a:hover {
 .header {
   height: 70px;
   background: rgba(18, 24, 38, 0.8);
-  backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--bg-card-border);
   display: flex;
   align-items: center;
@@ -190,7 +189,6 @@ a:hover {
 
 .card {
   background: var(--bg-card);
-  backdrop-filter: blur(12px);
   border: 1px solid var(--bg-card-border);
   border-radius: var(--border-radius-md);
   padding: 22px;
@@ -350,7 +348,6 @@ tr:hover td {
   position: fixed;
   top: 0; left: 0; right: 0; bottom: 0;
   background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: center;

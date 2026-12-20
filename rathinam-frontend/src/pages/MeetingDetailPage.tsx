@@ -602,8 +602,8 @@ export const MeetingDetailPage: React.FC = () => {
         {roleErrorMsg && <ErrorMessage message={roleErrorMsg} />}
         <form onSubmit={handleAssignRole}>
           <div className="form-group">
-            <label className="form-label">Select Role Definition</label>
-            <select
+            <label className="form-label" htmlFor="meetingdetailpage-f1">Select Role Definition</label>
+            <select id="meetingdetailpage-f1"
               className="form-select"
               required
               value={selectedRoleDefId}
@@ -617,8 +617,8 @@ export const MeetingDetailPage: React.FC = () => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Assign Active Member</label>
-            <select
+            <label className="form-label" htmlFor="meetingdetailpage-f2">Assign Active Member</label>
+            <select id="meetingdetailpage-f2"
               className="form-select"
               required
               value={assigneeMemberId}
@@ -657,8 +657,8 @@ export const MeetingDetailPage: React.FC = () => {
         <form onSubmit={handleUpdateMeetingDetails}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <div className="form-group">
-              <label className="form-label">Meeting Number</label>
-              <input
+              <label className="form-label" htmlFor="meetingdetailpage-f3">Meeting Number</label>
+              <input id="meetingdetailpage-f3"
                 type="number"
                 required
                 min={1}
@@ -668,8 +668,8 @@ export const MeetingDetailPage: React.FC = () => {
               />
             </div>
             <div className="form-group">
-              <label className="form-label">Meeting Start Date & Time</label>
-              <input
+              <label className="form-label" htmlFor="meetingdetailpage-f4">Meeting Start Date & Time</label>
+              <input id="meetingdetailpage-f4"
                 type="datetime-local"
                 required
                 className="form-input"
@@ -680,8 +680,8 @@ export const MeetingDetailPage: React.FC = () => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Theme</label>
-            <input
+            <label className="form-label" htmlFor="meetingdetailpage-f5">Theme</label>
+            <input id="meetingdetailpage-f5"
               type="text"
               placeholder="e.g. Navigating the Future"
               className="form-input"
@@ -692,8 +692,8 @@ export const MeetingDetailPage: React.FC = () => {
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <div className="form-group">
-              <label className="form-label">Meeting Type</label>
-              <select
+              <label className="form-label" htmlFor="meetingdetailpage-f6">Meeting Type</label>
+              <select id="meetingdetailpage-f6"
                 className="form-select"
                 value={editMeetingForm.meetingType}
                 onChange={(e) => setEditMeetingForm({ ...editMeetingForm, meetingType: e.target.value as MeetingType })}
@@ -704,8 +704,8 @@ export const MeetingDetailPage: React.FC = () => {
               </select>
             </div>
             <div className="form-group">
-              <label className="form-label">Meeting Status</label>
-              <select
+              <label className="form-label" htmlFor="meetingdetailpage-f7">Meeting Status</label>
+              <select id="meetingdetailpage-f7"
                 className="form-select"
                 value={editMeetingForm.status}
                 onChange={(e) => setEditMeetingForm({ ...editMeetingForm, status: e.target.value as MeetingStatus })}
@@ -719,8 +719,8 @@ export const MeetingDetailPage: React.FC = () => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Location / Venue</label>
-            <input
+            <label className="form-label" htmlFor="meetingdetailpage-f8">Location / Venue</label>
+            <input id="meetingdetailpage-f8"
               type="text"
               placeholder="e.g. Rathinam College Campus"
               className="form-input"
@@ -730,8 +730,8 @@ export const MeetingDetailPage: React.FC = () => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Online Meeting URL</label>
-            <input
+            <label className="form-label" htmlFor="meetingdetailpage-f9">Online Meeting URL</label>
+            <input id="meetingdetailpage-f9"
               type="url"
               placeholder="https://zoom.us/j/..."
               className="form-input"
@@ -741,8 +741,8 @@ export const MeetingDetailPage: React.FC = () => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Description / Agenda Notes</label>
-            <textarea
+            <label className="form-label" htmlFor="meetingdetailpage-f10">Description / Agenda Notes</label>
+            <textarea id="meetingdetailpage-f10"
               className="form-input"
               rows={3}
               style={{ resize: 'vertical' }}

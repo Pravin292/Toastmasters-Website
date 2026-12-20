@@ -6,7 +6,7 @@
 
 .pathways-notice {
   padding: 12px 18px;
-  border-radius: 14px;
+  border-radius: var(--r-md);
   background: #dff5ea;
   border: 1px solid rgba(31, 157, 107, 0.45);
   color: #14704a;
@@ -20,13 +20,13 @@
 .pathway-mine {
   position: relative;
   padding: 30px 34px 26px;
-  border-radius: 28px;
+  border-radius: var(--r-md);
   overflow: hidden;
   color: #fff;
   background:
     radial-gradient(34rem 20rem at 88% 0%, rgba(255, 255, 255, 0.26), transparent 70%),
     linear-gradient(118deg, #004165 0%, #0b6aa3 55%, #2aa0e0 100%);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset, 0 40px 56px -28px rgba(0, 65, 101, 0.75);
+  box-shadow: none;
 }
 
 .pathway-mine::before {
@@ -44,7 +44,7 @@
 
 .pathway-mine-top { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px; align-items: flex-start; }
 .pathway-mine-label { font-family: var(--font-display); font-size: var(--fs-xs); font-weight: 800; letter-spacing: 0.06em; color: #f2df74; }
-.pathway-mine h2 { color: #fff !important; margin: 6px 0; text-shadow: 0 4px 0 rgba(0, 38, 59, 0.3); }
+.pathway-mine h2 { color: #fff !important; margin: 6px 0;  }
 .pathway-mine p { color: rgba(255, 255, 255, 0.92) !important; margin: 0; font-size: var(--fs-lg); }
 .pathway-mine-actions { display: flex; flex-wrap: wrap; gap: 12px; padding-right: 130px; }
 
@@ -58,7 +58,6 @@
   margin: 28px 0 0;
   padding: 0;
   list-style: none;
-  perspective: 900px;
 }
 
 .pathway-step { display: flex; flex-direction: column; align-items: stretch; gap: 10px; text-align: center; }
@@ -67,14 +66,14 @@
   display: grid;
   place-items: center;
   height: var(--h, 60px);
-  border-radius: 16px 16px 6px 6px;
+  border-radius: var(--r-md) 16px 6px 6px;
   font-family: var(--font-display);
   font-size: var(--fs-xl);
   font-weight: 800;
   color: rgba(255, 255, 255, 0.85);
   background: rgba(255, 255, 255, 0.16);
   border: 2px dashed rgba(255, 255, 255, 0.45);
-  transform: rotateX(8deg);
+  
   transform-origin: bottom;
   transition: transform 0.3s, background 0.3s;
 }
@@ -83,22 +82,22 @@
   color: #004165;
   background: linear-gradient(180deg, #ffffff, #dff1fb);
   border: 2px solid #fff;
-  box-shadow: 0 6px 0 rgba(0, 38, 59, 0.3);
+  box-shadow: var(--shadow-1);
 }
 
 .pathway-step.is-current .pathway-step-bar {
   color: #004165;
   background: linear-gradient(180deg, #ffe84d, #f2df74);
   border: 2px solid #fff6a8;
-  box-shadow: 0 6px 0 #c9b232, 0 0 0 5px rgba(242, 223, 116, 0.35);
-  transform: rotateX(0) translateY(-6px);
+  box-shadow: 0 0 0 5px rgba(242, 223, 116, 0.35);
+  
 }
 
 .pathway-step-name { font-size: var(--fs-xs); font-weight: 700; color: rgba(255, 255, 255, 0.92); line-height: 1.25; }
 .pathway-step.is-current .pathway-step-name { color: #f2df74; }
 
 /* ---- the catalogue ---- */
-.pathway-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; perspective: 1200px; }
+.pathway-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
 
 .pathway-card { display: flex; flex-direction: column; gap: 10px; }
 .pathway-card h3 { font-size: var(--fs-xl); margin: 4px 0 0; }
@@ -111,19 +110,19 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: 14px;
+  border-radius: var(--r-md);
   color: #fff;
   background: var(--st-blue);
-  box-shadow: 0 4px 0 #00263b;
+  box-shadow: var(--shadow-1);
 }
 
 body.stage .pathway-card.tone-blue { --card-accent: var(--st-blue); }
 body.stage .pathway-card.tone-maroon { --card-accent: var(--st-maroon); }
 body.stage .pathway-card.tone-sky { --card-accent: var(--st-sky); }
 body.stage .pathway-card.tone-yellow { --card-accent: var(--st-yellow-hi); }
-.pathway-card.tone-maroon .pathway-card-icon { background: var(--st-maroon); box-shadow: 0 4px 0 #4a1320; }
-.pathway-card.tone-sky .pathway-card-icon { background: var(--st-sky); box-shadow: 0 4px 0 #0a6fa3; }
-.pathway-card.tone-yellow .pathway-card-icon { background: var(--st-yellow); color: var(--st-blue); box-shadow: 0 4px 0 #c9b232; }
+.pathway-card.tone-maroon .pathway-card-icon { background: var(--st-maroon); box-shadow: var(--shadow-1); }
+.pathway-card.tone-sky .pathway-card-icon { background: var(--st-sky); box-shadow: var(--shadow-1); }
+.pathway-card.tone-yellow .pathway-card-icon { background: var(--st-yellow); color: var(--st-blue); box-shadow: var(--shadow-1); }
 .pathway-card.is-current { outline: 3px solid var(--st-yellow-hi); outline-offset: 3px; }
 
 @media (max-width: 900px) {

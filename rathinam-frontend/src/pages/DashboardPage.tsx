@@ -31,11 +31,21 @@ import {
   ChevronRight,
   Compass
 } from 'lucide-react';
+import { humanize } from '../utils/format';
+import { StageHero } from '../components/stage/StageHero';
+import { Marquee } from '../components/common/Marquee';
+import { roleApi } from '../api/roleApi';
+import { CountUp } from '../components/common/CountUp';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { Button } from '../components/common/Button';
-import { ExcomHero } from '../components/stage/ExcomHero';
 import { ErrorMessage } from '../components/common/ErrorMessage';
 import '../styles/DashboardPage.css';
+
+/** The soonest meeting that has not finished (a meeting under way counts). */
+const pickNextMeeting = (list: Meeting[]): Meeting | null =>
+  list
+    .filter((m) => m.status === 'SCHEDULED' || m.status === 'IN_PROGRESS')
+    .sort((a, b) => new Date(a.meetingStart).getTime() - new Date(b.meetingStart).getTime())[0] ?? null;
 
 export const DashboardPage: React.FC = () => {
   const { user } = useAuth();
@@ -52,6 +62,7 @@ export const DashboardPage: React.FC = () => {
   const [certificates, setCertificates] = useState<Certificate[]>([]);
   const [pointsSummary, setPointsSummary] = useState<MemberPointsSummary | null>(null);
   const [pathway, setPathway] = useState<PathwayEnrollment | null>(null);
+  const [myRole, setMyRole] = useState<string | null>(null);
 
   useEffect(() => {
     const loadDashboardData = async () => {
@@ -59,7 +70,16 @@ export const DashboardPage: React.FC = () => {
       setError(null);
       try {
         const meetingsRes = await meetingApi.getMeetings(0, 5);
-        setMeetings(meetingsRes.content || []);
+        const list = meetingsRes.content || [];
+        setMeetings(list);
+
+        // The member's own part in the next meeting, if they have one
+        const next = pickNextMeeting(list);
+        if (next && user?.memberId) {
+          roleApi.getMeetingRoleAssignments(next.id)
+            .then((roles) => setMyRole(roles.find((r) => r.memberId === user.memberId)?.roleName ?? null))
+            .catch(() => setMyRole(null));
+        }
 
         if (user?.memberId) {
           const [rankRes, analyticsRes, achRes, certRes, pointsRes, pathRes] = await Promise.all([
@@ -106,19 +126,15 @@ export const DashboardPage: React.FC = () => {
       <div className="dashboard-page-container">
         {error && <ErrorMessage message={error} />}
 
-        <ExcomHero
-          kicker="Rathinam Toastmasters Club · District 230"
-          title={<>Welcome back,<br />{memberDisplayName}</>}
-          subtitle="Your points, rank, badges and the next club meetings, all in one place."
-          quote="“Better Speakers, A Better World”"
-        >
-          <Button variant="gold" onClick={() => navigate('/meetings')}>
-            See meetings <ChevronRight size={16} />
-          </Button>
-          <Button variant="secondary" onClick={() => navigate('/rankings')}>
-            Leaderboard
-          </Button>
-        </ExcomHero>
+        <StageHero
+          firstName={user?.firstName || memberDisplayName.split(' ')[0]}
+          meeting={pickNextMeeting(meetings)}
+          myRole={myRole}
+          onOpenMeeting={(id) => navigate(`/meetings/${id}`)}
+          onSignUp={() => navigate('/signups')}
+        />
+
+        <Marquee items={['Speak', 'Lead', 'Grow', 'Better speakers', 'A better world']} />
 
         {/* Six Metric Cards Grid (Strictly Identical 6 Equal Cards) */}
         <div className="dashboard-metrics-grid">
@@ -132,7 +148,7 @@ export const DashboardPage: React.FC = () => {
             </div>
             <div className="metric-card-body">
               <span className="metric-card-value">
-                {pointsSummary?.totalPoints ?? analytics?.totalPoints ?? 0}
+                <CountUp value={pointsSummary?.totalPoints ?? analytics?.totalPoints ?? 0} />
               </span>
               <span className="metric-card-subtitle">earned</span>
             </div>
@@ -147,7 +163,7 @@ export const DashboardPage: React.FC = () => {
               </div>
             </div>
             <div className="metric-card-body">
-              <span className="metric-card-value" style={{ color: 'var(--st-warn)' }}>
+              <span className="metric-card-value" >
                 {rankInfo?.rank ? `#${rankInfo.rank}` : 'N/A'}
               </span>
               <span className="metric-card-subtitle">leaderboard</span>
@@ -163,7 +179,7 @@ export const DashboardPage: React.FC = () => {
               </div>
             </div>
             <div className="metric-card-body">
-              <span className="metric-card-value" style={{ color: 'var(--st-ok)' }}>
+              <span className="metric-card-value" >
                 {analytics?.attendancePercentage ? `${Math.round(analytics.attendancePercentage)}%` : '—'}
               </span>
               <span className="metric-card-subtitle">rate</span>
@@ -180,7 +196,7 @@ export const DashboardPage: React.FC = () => {
             </div>
             <div className="metric-card-body">
               <span className="metric-card-value">
-                {analytics?.totalRolesPerformed || 0}
+                <CountUp value={analytics?.totalRolesPerformed || 0} />
               </span>
               <span className="metric-card-subtitle">performed</span>
             </div>
@@ -196,7 +212,7 @@ export const DashboardPage: React.FC = () => {
             </div>
             <div className="metric-card-body">
               <span className="metric-card-value">
-                {achievements.length}
+                <CountUp value={achievements.length} />
               </span>
               <span className="metric-card-subtitle">unlocked</span>
             </div>
@@ -212,7 +228,7 @@ export const DashboardPage: React.FC = () => {
             </div>
             <div className="metric-card-body">
               <span className="metric-card-value">
-                {certificates.length}
+                <CountUp value={certificates.length} />
               </span>
               <span className="metric-card-subtitle">issued</span>
             </div>
@@ -224,8 +240,7 @@ export const DashboardPage: React.FC = () => {
           <div className="dashboard-section-header">
             <div>
               <h2 className="dashboard-section-title">
-                <Calendar size={18} color="var(--st-blue-hi)" />
-                <span>Recent & Upcoming Meetings</span>
+                <span><span className="section-index">01</span>Recent & Upcoming Meetings</span>
               </h2>
               <p className="dashboard-section-desc">Scheduled club sessions and meeting details</p>
             </div>
@@ -254,7 +269,7 @@ export const DashboardPage: React.FC = () => {
                       <td>{m.meetingType || 'REGULAR'}</td>
                       <td>
                         <span className={`status-pill ${m.status?.toLowerCase()}`}>
-                          {m.status}
+                          {humanize(m.status)}
                         </span>
                       </td>
                       <td>{new Date(m.meetingStart).toLocaleString()}</td>
@@ -284,7 +299,7 @@ export const DashboardPage: React.FC = () => {
             <div>
               <h2 className="dashboard-section-title">
                 <History size={18} color="var(--st-warn)" />
-                <span>Points History & Audit Log</span>
+                <span><span className="section-index">02</span>Points History & Audit Log</span>
               </h2>
               <p className="dashboard-section-desc">Recent point events and performance credits</p>
             </div>
@@ -330,7 +345,7 @@ export const DashboardPage: React.FC = () => {
             <div>
               <h2 className="dashboard-section-title">
                 <Compass size={18} color="var(--st-blue-hi)" />
-                <span>My Pathway</span>
+                <span><span className="section-index">03</span>My Pathway</span>
               </h2>
               <p className="dashboard-section-desc">Your Toastmasters learning path and the level you are on</p>
             </div>

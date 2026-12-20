@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AppLayout } from '../components/layout/AppLayout';
+import { PageHeader } from '../components/common/PageHeader';
 import { Card } from '../components/common/Card';
 import { Badge } from '../components/common/Badge';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
@@ -127,7 +128,8 @@ export const AnalyticsPage: React.FC = () => {
   const selectedMonthLabel = MONTHS.find((m) => m.value === selectedMonth)?.label || '';
 
   return (
-    <AppLayout title="Club Performance Analytics & Executive Reporting">
+    <AppLayout title="Analytics">
+      <PageHeader title="Analytics" description="Your own performance, and how the club is doing month by month." />
       {error && <ErrorMessage message={error} />}
 
       {/* PHASE 1: Personal Performance Analytics (For Logged-In Member) */}

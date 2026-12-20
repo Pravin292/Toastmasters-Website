@@ -1,4 +1,6 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
+import { gsap, prefersReducedMotion } from '../../motion/motion';
+import { VantaNet } from './VantaNet';
 import '../../styles/hero.css';
 
 interface ExcomHeroProps {
@@ -12,27 +14,34 @@ interface ExcomHeroProps {
   quote?: React.ReactNode;
 }
 
-/**
- * The club's executive committee. The photo is a cut-out, so it stands in front of a yellow sun and a maroon ring.
- * Everything here is still: nothing follows the pointer or moves on hover.
- */
-export const ExcomHero: React.FC<ExcomHeroProps> = ({ kicker, title, subtitle, children, quote }) => (
-  <section className="excom-hero">
+/** The club's executive committee on a flat Loyal Blue panel. The photo is a cut-out and sits on the bottom edge. */
+export const ExcomHero: React.FC<ExcomHeroProps> = ({ kicker, title, subtitle, children, quote }) => {
+  const root = useRef<HTMLElement>(null);
+
+  // The text rises in line by line and the photograph settles up from the bottom edge.
+  useLayoutEffect(() => {
+    if (prefersReducedMotion() || !root.current) return;
+    const ctx = gsap.context(() => {
+      gsap.from('.excom-copy > *', { y: 28, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.09, delay: 0.05, clearProps: 'transform,opacity' });
+      gsap.from('.excom-people', { y: 40, opacity: 0, duration: 1, ease: 'power3.out', delay: 0.15, clearProps: 'transform,opacity' });
+    }, root);
+    return () => ctx.revert();
+  }, []);
+
+  return (
+  <section className="excom-hero" ref={root}>
+    <VantaNet background={0x004165} color={0x2aa0e0} />
     <div className="excom-copy">
       <span className="excom-kicker">{kicker}</span>
       <h1 className="excom-title">{title}</h1>
       {subtitle && <p className="excom-sub">{subtitle}</p>}
       {children && <div className="excom-actions">{children}</div>}
+      {quote && <span className="excom-quote">{quote}</span>}
     </div>
 
     <div className="excom-stage">
-      <div className="excom-layer excom-sun" />
-      <div className="excom-layer excom-ring" />
-      <div className="excom-layer excom-ring excom-ring-2" />
-      <div className="excom-layer excom-globe" />
-      <img className="excom-layer excom-people" src="/assets/excomm-persons-clean.png" alt="The Rathinam Toastmasters Club executive committee" />
-      <div className="excom-layer excom-floor" />
-      {quote && <div className="excom-quote">{quote}</div>}
+      <img className="excom-people" src="/assets/excomm-persons-clean.png" alt="The Rathinam Toastmasters Club executive committee" />
     </div>
   </section>
-);
+  );
+};

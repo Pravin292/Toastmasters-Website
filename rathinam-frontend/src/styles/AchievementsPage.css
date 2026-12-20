@@ -15,10 +15,10 @@
 .ach-icon-sm { width: 40px; height: 40px; }
 .ach-icon-md { width: 54px; height: 54px; }
 .ach-icon-lg { width: 84px; height: 84px; }
-.ach-icon.tone-blue { background: radial-gradient(circle at 30% 25%, #2d86c0, #004165); box-shadow: 0 4px 0 #00263b; }
-.ach-icon.tone-sky { background: radial-gradient(circle at 30% 25%, #6cc4f0, #1a8fd0); box-shadow: 0 4px 0 #0a6fa3; }
-.ach-icon.tone-maroon { background: radial-gradient(circle at 30% 25%, #b04257, #772432); box-shadow: 0 4px 0 #4a1320; }
-.ach-icon.tone-yellow { color: #004165; background: radial-gradient(circle at 30% 25%, #fff6a8, #f2df74); box-shadow: 0 4px 0 #c9b232; }
+.ach-icon.tone-blue { background: radial-gradient(circle at 30% 25%, #2d86c0, #004165); box-shadow: var(--shadow-1); }
+.ach-icon.tone-sky { background: radial-gradient(circle at 30% 25%, #6cc4f0, #1a8fd0); box-shadow: var(--shadow-1); }
+.ach-icon.tone-maroon { background: radial-gradient(circle at 30% 25%, #b04257, #772432); box-shadow: var(--shadow-1); }
+.ach-icon.tone-yellow { color: #004165; background: radial-gradient(circle at 30% 25%, #fff6a8, #f2df74); box-shadow: var(--shadow-1); }
 .ach-icon-lg { box-shadow-width: 6px; outline: 4px solid #fff; outline-offset: -1px; }
 
 /* ---- badge cards: equal height, centred, the date and category pinned to the bottom ---- */
@@ -41,7 +41,7 @@
 .ach-table .ach-action { text-align: right; width: 1%; white-space: nowrap; }
 .ach-table .ach-action .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; font-size: var(--fs-sm); }
 .ach-table-empty { text-align: center !important; color: var(--st-text-3); padding: 30px !important; }
-.ach-table-wrap { overflow-x: auto; border-radius: 18px; border: 1px solid var(--st-line); background: #fff; box-shadow: 0 6px 0 rgba(0, 65, 101, 0.08); }
+.ach-table-wrap { overflow-x: auto; border-radius: var(--r-md); border: 1px solid var(--st-line); background: #fff; box-shadow: var(--shadow-1); }
 .ach-table tbody tr:last-child td { border-bottom: 0; }
 
 @media (max-width: 720px) {
