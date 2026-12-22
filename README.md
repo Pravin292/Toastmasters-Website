@@ -89,6 +89,22 @@ sends every path to `index.html`, so direct links and refreshes such as `/meetin
 API's `CORS_ALLOWED_ORIGINS`. The API itself (Spring Boot) and PostgreSQL run elsewhere (Railway, Render, a VPS ...);
 behind such a proxy set `FORWARD_HEADERS_STRATEGY=framework` so the per-visitor form limits see real addresses.
 
+### Live deployment (free plans)
+
+| Part | Where | Address |
+|---|---|---|
+| Public website | Vercel project `rathinam-toastmasters` | https://rathinam-toastmasters.vercel.app |
+| Dashboard | Vercel project `rathinam-toastmasters-dashboard` | https://rathinam-toastmasters-dashboard.vercel.app |
+| API | Render web service `rathinam-backend` (Docker, root `rathinam-backend`, Singapore, free) | https://rathinam-backend.onrender.com |
+| Database | Neon project `rathinam-toastmasters` (PostgreSQL, Singapore, free) | set in Render's environment |
+
+Render rebuilds the API on every push to `main` that changes `rathinam-backend/`. The Vercel projects are deployed with
+`vercel deploy --prod` from each folder (not linked to GitHub). Limits of the free plans: the API sleeps after 15 minutes
+without traffic and takes a few minutes to wake; it has no persistent disk, so uploaded photos are lost on a restart
+(`APP_STORAGE_DIR=/tmp/uploads`); and Render's free plan blocks SMTP ports 25/465/587, so website emails stay PENDING
+until a mail provider on another port (for example Brevo on 2525) is set in `MAIL_*`. Every submission is still stored
+and shown under More → Public Website.
+
 ## Changing the database
 
 Schema changes are Flyway migrations in `rathinam-backend/src/main/resources/db/migration` (`V19__...` next). Hibernate only validates the schema.
