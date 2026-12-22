@@ -155,8 +155,38 @@ export const GlobalNavbar: React.FC = () => {
     { label: 'Analytics', path: '/analytics', icon: TrendingUp },
   ];
 
+  const moreItems = [
+    { label: 'Gallery', path: '/gallery', icon: Camera },
+    { label: 'Meeting Archives', path: '/archives', icon: Archive },
+    { label: 'Certificates & Awards', path: '/certificates', icon: Award },
+    { label: 'Notifications', path: '/notifications', icon: Bell },
+    ...(isOfficer ? [{ label: 'Officer Portal', path: '/admin', icon: ShieldCheck }] : []),
+    ...(isOfficer ? [{ label: 'Public Website', path: '/website', icon: Globe }] : []),
+  ];
+
+  const closeMenus = () => {
+    setProfileDropdownOpen(false);
+    setMoreDropdownOpen(false);
+    setNotificationOpen(false);
+    setMobileMenuOpen(false);
+  };
+
+  // Close everything when the page changes, and on Escape (focus returns to the page)
+  useEffect(() => {
+    closeMenus();
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeMenus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+
   return (
     <>
+    <a href="#main-content" className="tm-skip-link">Skip to content</a>
     <header className="tm-navbar-header">
       <div className="tm-navbar-inner">
         {/* Brand Logo & Tagline */}
@@ -173,106 +203,44 @@ export const GlobalNavbar: React.FC = () => {
         </NavLink>
 
         {/* Center Desktop Navigation Links */}
-        <nav className="tm-nav-links">
+        <nav className="tm-nav-links" aria-label="Main">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const isActive = location.pathname === item.path && 
-              (item.label === 'Members' ? location.pathname.startsWith('/members') : 
-               item.label === 'Meetings' ? location.pathname === '/meetings' : true);
-
             return (
               <NavLink
-                key={item.label}
+                key={item.path}
                 to={item.path}
-                className={({ isActive: matchActive }) => 
-                  `tm-nav-item ${matchActive && (item.label !== 'Roles & Signups' && item.label !== 'Pathways') ? 'active' : ''}`
-                }
+                className={({ isActive }) => `tm-nav-item ${isActive ? 'active' : ''}`}
               >
-                <Icon size={16} className="tm-nav-icon" />
+                <Icon size={16} className="tm-nav-icon" aria-hidden="true" />
                 <span>{item.label}</span>
               </NavLink>
             );
           })}
 
-          {/* More Menu Dropdown */}
           <div className="tm-more-container" ref={moreRef}>
-            <button 
+            <button
               type="button"
-              className={`tm-nav-item tm-more-btn ${moreDropdownOpen ? 'active' : ''}`}
+              className={`tm-nav-item tm-more-btn ${moreDropdownOpen || moreItems.some((i) => location.pathname.startsWith(i.path)) ? 'active' : ''}`}
+              aria-haspopup="menu"
+              aria-expanded={moreDropdownOpen}
               onClick={() => setMoreDropdownOpen(!moreDropdownOpen)}
             >
-              <MoreHorizontal size={16} className="tm-nav-icon" />
+              <MoreHorizontal size={16} className="tm-nav-icon" aria-hidden="true" />
               <span>More</span>
             </button>
 
             {moreDropdownOpen && (
-              <div className="tm-dropdown-menu tm-more-dropdown">
-                <NavLink 
-                  to="/gallery" 
-                  className="tm-dropdown-item"
-                  onClick={() => setMoreDropdownOpen(false)}
-                >
-                  <Camera size={16} />
-                  <span>Gallery</span>
-                </NavLink>
-
-                <NavLink 
-                  to="/archives" 
-                  className="tm-dropdown-item"
-                  onClick={() => setMoreDropdownOpen(false)}
-                >
-                  <Archive size={16} />
-                  <span>Meeting Archives</span>
-                </NavLink>
-
-                <NavLink 
-                  to="/certificates" 
-                  className="tm-dropdown-item"
-                  onClick={() => setMoreDropdownOpen(false)}
-                >
-                  <Award size={16} />
-                  <span>Certificates & Awards</span>
-                </NavLink>
-
-                <button
-                  type="button"
-                  className="tm-dropdown-item"
-                  onClick={() => { setMoreDropdownOpen(false); setChangePasswordOpen(true); }}
-                >
-                  <ShieldCheck size={16} />
-                  <span>Change password</span>
-                </button>
-
-                {isOfficer && (
-                  <NavLink 
-                    to="/admin" 
-                    className="tm-dropdown-item"
-                    onClick={() => setMoreDropdownOpen(false)}
-                  >
-                    <ShieldCheck size={16} />
-                    <span>Officer Admin Portal</span>
-                  </NavLink>
-                )}
-
-                {isOfficer && (
-                  <NavLink
-                    to="/website"
-                    className="tm-dropdown-item"
-                    onClick={() => setMoreDropdownOpen(false)}
-                  >
-                    <Globe size={16} />
-                    <span>Public Website</span>
-                  </NavLink>
-                )}
-
-                <NavLink 
-                  to="/notifications" 
-                  className="tm-dropdown-item"
-                  onClick={() => setMoreDropdownOpen(false)}
-                >
-                  <Bell size={16} />
-                  <span>Notification Center</span>
-                </NavLink>
+              <div className="tm-dropdown-menu tm-more-dropdown" role="menu">
+                {moreItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <NavLink key={item.path} to={item.path} className="tm-dropdown-item" role="menuitem">
+                      <Icon size={16} aria-hidden="true" />
+                      <span>{item.label}</span>
+                    </NavLink>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -285,11 +253,13 @@ export const GlobalNavbar: React.FC = () => {
             <button 
               type="button" 
               className="tm-action-btn tm-notif-btn"
-              title="Notifications"
+              aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
+              aria-haspopup="true"
+              aria-expanded={notificationOpen}
               onClick={() => setNotificationOpen(!notificationOpen)}
             >
-              <Bell size={18} />
-              {unreadCount > 0 && <span className="tm-notif-badge" />}
+              <Bell size={18} aria-hidden="true" />
+              {unreadCount > 0 && <span className="tm-notif-badge">{unreadCount > 9 ? '9+' : unreadCount}</span>}
             </button>
 
             {notificationOpen && (
@@ -303,7 +273,7 @@ export const GlobalNavbar: React.FC = () => {
                   )}
                 </div>
 
-                <div className="tm-notif-list">
+                <div className="tm-notif-list" data-lenis-prevent>
                   {notifications.length === 0 ? (
                     <div className="tm-notif-empty">
                       <CheckCircle2 size={24} color="var(--st-ok)" />
@@ -344,6 +314,9 @@ export const GlobalNavbar: React.FC = () => {
             <button 
               type="button" 
               className="tm-profile-chip"
+              aria-label="Account menu"
+              aria-haspopup="menu"
+              aria-expanded={profileDropdownOpen}
               onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
             >
               <div className="tm-profile-avatar">
@@ -353,7 +326,7 @@ export const GlobalNavbar: React.FC = () => {
                 <span className="tm-profile-name">{formattedName}</span>
                 <span className="tm-profile-role">{userRole}</span>
               </div>
-              <ChevronDown size={14} className="tm-profile-caret" />
+              <ChevronDown size={14} className="tm-profile-caret" aria-hidden="true" />
             </button>
 
             {profileDropdownOpen && (
@@ -413,7 +386,7 @@ export const GlobalNavbar: React.FC = () => {
                   onClick={handleLogout}
                 >
                   <LogOut size={16} />
-                  <span>Sign Out</span>
+                  <span>Sign out</span>
                 </button>
               </div>
             )}
@@ -423,6 +396,8 @@ export const GlobalNavbar: React.FC = () => {
           <button 
             type="button"
             className="tm-mobile-toggle"
+            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileMenuOpen}
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           >
             {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
@@ -430,29 +405,28 @@ export const GlobalNavbar: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile Drawer Menu */}
+      {/* Mobile menu: every destination the desktop bar offers */}
       {mobileMenuOpen && (
-        <div className="tm-mobile-menu">
-          {navItems.map((item) => {
+        <nav className="tm-mobile-menu" aria-label="Main" data-lenis-prevent>
+          {[...navItems, ...moreItems].map((item) => {
             const Icon = item.icon;
             return (
               <NavLink
-                key={item.label}
+                key={item.path}
                 to={item.path}
-                className="tm-mobile-item"
-                onClick={() => setMobileMenuOpen(false)}
+                className={({ isActive }) => `tm-mobile-item ${isActive ? 'active' : ''}`}
               >
-                <Icon size={18} />
+                <Icon size={18} aria-hidden="true" />
                 <span>{item.label}</span>
               </NavLink>
             );
           })}
           <div className="tm-dropdown-divider" />
           <button type="button" className="tm-mobile-item tm-logout-item" onClick={handleLogout}>
-            <LogOut size={18} />
-            <span>Sign Out</span>
+            <LogOut size={18} aria-hidden="true" />
+            <span>Sign out</span>
           </button>
-        </div>
+        </nav>
       )}
 
     </header>

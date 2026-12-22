@@ -4,6 +4,10 @@ import { Card } from '../components/common/Card';
 import { Badge } from '../components/common/Badge';
 import { Button } from '../components/common/Button';
 import { Modal } from '../components/common/Modal';
+import { PageHeader } from '../components/common/PageHeader';
+import { SegmentedControl } from '../components/common/SegmentedControl';
+import { EmptyState } from '../components/common/EmptyState';
+import { humanize, formatDateTime } from '../utils/format';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { ErrorMessage } from '../components/common/ErrorMessage';
 import { useAuth } from '../context/AuthContext';
@@ -83,35 +87,26 @@ export const MeetingsPage: React.FC = () => {
     : meetings.filter((m) => m.status === filterStatus);
 
   return (
-    <AppLayout title="Meetings & Roles">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, flexWrap: 'wrap', gap: 16 }}>
-        {/* Status Filter Tabs */}
-        <div style={{ display: 'flex', gap: 8, background: 'rgba(0, 65, 101, 0.06)', padding: 4, borderRadius: 10 }}>
-          {['ALL', 'SCHEDULED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'].map((st) => (
-            <button
-              key={st}
-              onClick={() => setFilterStatus(st)}
-              style={{
-                padding: '6px 14px',
-                borderRadius: 8,
-                border: 'none',
-                background: filterStatus === st ? 'var(--tm-maroon)' : 'transparent',
-                color: filterStatus === st ? '#FFF' : 'var(--st-text-3)',
-                fontWeight: 600,
-                fontSize: 'var(--fs-sm)',
-                cursor: 'pointer'
-              }}
-            >
-              {st}
-            </button>
-          ))}
-        </div>
+    <AppLayout title="Meetings">
+      <PageHeader
+        title="Meetings"
+        description="Every club meeting, with its theme, time and place. Open one to see its agenda and role sign-ups."
+        actions={
+          isOfficer && (
+            <Button variant="gold" onClick={() => setIsModalOpen(true)}>
+              <Plus size={18} aria-hidden="true" /> Schedule meeting
+            </Button>
+          )
+        }
+      />
 
-        {isOfficer && (
-          <Button variant="gold" onClick={() => setIsModalOpen(true)}>
-            <Plus size={18} /> Schedule Meeting
-          </Button>
-        )}
+      <div style={{ marginBottom: 20 }}>
+        <SegmentedControl
+          label="Filter meetings by status"
+          value={filterStatus}
+          onChange={setFilterStatus}
+          options={['ALL', 'SCHEDULED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'].map((v) => ({ value: v, label: v === 'ALL' ? 'All' : humanize(v) }))}
+        />
       </div>
 
       {error && <ErrorMessage message={error} />}
@@ -123,56 +118,53 @@ export const MeetingsPage: React.FC = () => {
           {filteredMeetings.map((m) => (
             <Card key={m.id} style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                  <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 800, color: 'var(--st-maroon)' }}>
-                    Meeting #{m.meetingNumber}
-                  </span>
-                  <Badge variant={m.status.toLowerCase() as any}>
-                    {m.status}
-                  </Badge>
+                <div className="meeting-card-top">
+                  <span className="meeting-card-number">Meeting #{m.meetingNumber}</span>
+                  <Badge variant={m.status.toLowerCase() as any}>{humanize(m.status)}</Badge>
                 </div>
 
-                <h3 style={{ fontSize: 'var(--fs-lg)', marginBottom: 8 }}>
-                  {m.theme || 'Regular Meeting'}
-                </h3>
+                <h3 className="meeting-card-theme">{m.theme || 'Regular meeting'}</h3>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-sm)', color: 'var(--st-text-3)', marginBottom: 16 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <Calendar size={15} color="var(--st-gray)" />
-                    <span>{new Date(m.meetingStart).toLocaleString()}</span>
+                <div className="meta-list">
+                  <div>
+                    <Calendar size={15} aria-hidden="true" />
+                    <span>{formatDateTime(m.meetingStart)}</span>
                   </div>
                   {m.location && (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <MapPin size={15} color="var(--st-gray)" />
+                    <div>
+                      <MapPin size={15} aria-hidden="true" />
                       <span>{m.location}</span>
                     </div>
                   )}
                   {m.meetingUrl && /^https?:\/\//i.test(m.meetingUrl) && (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <LinkIcon size={15} color="var(--st-gray)" />
-                      <a href={m.meetingUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: 'var(--fs-xs)' }}>
-                        Online Join Link
+                    <div>
+                      <LinkIcon size={15} aria-hidden="true" />
+                      <a href={m.meetingUrl} target="_blank" rel="noopener noreferrer">
+                        Join online<span className="sr-only"> (opens in a new tab)</span>
                       </a>
                     </div>
                   )}
                 </div>
               </div>
 
-              <div style={{ paddingTop: 14, borderTop: '1px solid rgba(0, 65, 101, 0.09)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span className="badge" style={{ background: 'rgba(0, 65, 101, 0.06)', color: 'var(--st-text-2)' }}>
-                  {m.meetingType}
-                </span>
-                <Button variant="primary" style={{ padding: '6px 14px', fontSize: 'var(--fs-sm)' }} onClick={() => navigate(`/meetings/${m.id}`)}>
-                  View Workflow & Roles
+              <div className="meeting-card-foot">
+                <span className="badge badge-default">{humanize(m.meetingType)}</span>
+                <Button variant="primary" onClick={() => navigate(`/meetings/${m.id}`)}>
+                  Open meeting
                 </Button>
               </div>
             </Card>
           ))}
 
           {filteredMeetings.length === 0 && (
-            <Card style={{ gridColumn: '1 / -1', textAlign: 'center', padding: 40, color: 'var(--st-text-3)' }}>
-              No meetings found for the selected status.
-            </Card>
+            <div style={{ gridColumn: '1 / -1' }}>
+              <EmptyState
+                title={filterStatus === 'ALL' ? 'No meetings yet' : `No ${humanize(filterStatus).toLowerCase()} meetings`}
+                action={filterStatus !== 'ALL' ? <Button variant="secondary" onClick={() => setFilterStatus('ALL')}>Show all meetings</Button> : undefined}
+              >
+                {filterStatus === 'ALL' ? (isOfficer ? 'Schedule the first meeting to open role sign-ups.' : 'Meetings appear here once an officer schedules them.') : 'Try another status.'}
+              </EmptyState>
+            </div>
           )}
         </div>
       )}
@@ -181,8 +173,8 @@ export const MeetingsPage: React.FC = () => {
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Schedule New Meeting">
         <form onSubmit={handleCreateMeeting}>
           <div className="form-group">
-            <label className="form-label">Meeting Number</label>
-            <input
+            <label className="form-label" htmlFor="meetingspage-f1">Meeting Number</label>
+            <input id="meetingspage-f1"
               type="number"
               required
               className="form-input"
@@ -192,8 +184,8 @@ export const MeetingsPage: React.FC = () => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Meeting Start Date & Time</label>
-            <input
+            <label className="form-label" htmlFor="meetingspage-f2">Meeting Start Date & Time</label>
+            <input id="meetingspage-f2"
               type="datetime-local"
               required
               className="form-input"
@@ -203,8 +195,8 @@ export const MeetingsPage: React.FC = () => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Theme</label>
-            <input
+            <label className="form-label" htmlFor="meetingspage-f3">Theme</label>
+            <input id="meetingspage-f3"
               type="text"
               placeholder="e.g. Navigating the Future"
               className="form-input"
@@ -214,21 +206,21 @@ export const MeetingsPage: React.FC = () => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Meeting Type</label>
-            <select
+            <label className="form-label" htmlFor="meetingspage-f4">Meeting Type</label>
+            <select id="meetingspage-f4"
               className="form-select"
               value={meetingType}
               onChange={(e) => setMeetingType(e.target.value as MeetingType)}
             >
-              <option value="REGULAR">REGULAR</option>
-              <option value="SPECIAL">SPECIAL</option>
-              <option value="CONTEST">CONTEST</option>
+              <option value="REGULAR">Regular</option>
+              <option value="SPECIAL">Special</option>
+              <option value="CONTEST">Contest</option>
             </select>
           </div>
 
           <div className="form-group">
-            <label className="form-label">Location</label>
-            <input
+            <label className="form-label" htmlFor="meetingspage-f5">Location</label>
+            <input id="meetingspage-f5"
               type="text"
               className="form-input"
               value={location}
@@ -237,7 +229,7 @@ export const MeetingsPage: React.FC = () => {
           </div>
 
           <Button type="submit" variant="gold" style={{ width: '100%', marginTop: 10 }} disabled={creating}>
-            {creating ? 'Scheduling...' : 'Confirm & Schedule Meeting'}
+            {creating ? 'Scheduling…' : 'Schedule meeting'}
           </Button>
         </form>
       </Modal>

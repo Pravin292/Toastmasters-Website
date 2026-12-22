@@ -1,0 +1,6 @@
+rathinam-backend
+.local
+node_modules
+**/node_modules
+**/dist
+**/target

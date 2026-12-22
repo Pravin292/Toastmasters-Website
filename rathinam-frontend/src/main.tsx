@@ -1,8 +1,9 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
-import '@fontsource-variable/source-sans-3';
-import '@fontsource-variable/montserrat';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '@fontsource-variable/bricolage-grotesque';
 import './styles/index.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

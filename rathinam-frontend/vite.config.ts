@@ -9,5 +9,9 @@ export default defineConfig({
     host: '127.0.0.1',
     port: Number(process.env.FRONTEND_PORT) || 5173,
     strictPort: true,
+    // Only used when the app is shared through a tunnel (see scripts/share.sh): the browser calls /api on the same
+    // origin and Vite forwards it to the local backend, so no CORS setup is needed.
+    allowedHosts: ['.trycloudflare.com'],
+    proxy: { '/api': { target: process.env.BACKEND_URL || 'http://127.0.0.1:8080', changeOrigin: true } },
   },
 });

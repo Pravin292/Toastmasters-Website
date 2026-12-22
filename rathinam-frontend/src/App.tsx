@@ -3,21 +3,22 @@ import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'r
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { LoginPage } from './pages/LoginPage';
 import { DashboardPage } from './pages/DashboardPage';
-import { MeetingsPage } from './pages/MeetingsPage';
-import { MeetingDetailPage } from './pages/MeetingDetailPage';
-import { MembersPage } from './pages/MembersPage';
-import { LeaderboardPage } from './pages/LeaderboardPage';
-import { AchievementsPage } from './pages/AchievementsPage';
-import { AnalyticsPage } from './pages/AnalyticsPage';
-import { CertificatesPage } from './pages/CertificatesPage';
-import { NotificationsPage } from './pages/NotificationsPage';
-import { AdminPage } from './pages/AdminPage';
-import { WebsiteAdminPage } from './pages/WebsiteAdminPage';
-import { PathwaysPage } from './pages/PathwaysPage';
-import { GalleryPage } from './pages/GalleryPage';
-import { ArchivesPage } from './pages/ArchivesPage';
-import { ArchiveDetailPage } from './pages/ArchiveDetailPage';
-import { RolesSignupsPage } from './pages/RolesSignupsPage';
+const MeetingsPage = lazy(() => import('./pages/MeetingsPage').then((m) => ({ default: m.MeetingsPage })));
+const MeetingDetailPage = lazy(() => import('./pages/MeetingDetailPage').then((m) => ({ default: m.MeetingDetailPage })));
+const MembersPage = lazy(() => import('./pages/MembersPage').then((m) => ({ default: m.MembersPage })));
+const LeaderboardPage = lazy(() => import('./pages/LeaderboardPage').then((m) => ({ default: m.LeaderboardPage })));
+const AchievementsPage = lazy(() => import('./pages/AchievementsPage').then((m) => ({ default: m.AchievementsPage })));
+const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage })));
+const CertificatesPage = lazy(() => import('./pages/CertificatesPage').then((m) => ({ default: m.CertificatesPage })));
+const NotificationsPage = lazy(() => import('./pages/NotificationsPage').then((m) => ({ default: m.NotificationsPage })));
+const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })));
+const PathwaysPage = lazy(() => import('./pages/PathwaysPage').then((m) => ({ default: m.PathwaysPage })));
+const GalleryPage = lazy(() => import('./pages/GalleryPage').then((m) => ({ default: m.GalleryPage })));
+const ArchivesPage = lazy(() => import('./pages/ArchivesPage').then((m) => ({ default: m.ArchivesPage })));
+const ArchiveDetailPage = lazy(() => import('./pages/ArchiveDetailPage').then((m) => ({ default: m.ArchiveDetailPage })));
+const WebsiteAdminPage = lazy(() => import('./pages/WebsiteAdminPage').then((m) => ({ default: m.WebsiteAdminPage })));
+const RolesSignupsPage = lazy(() => import('./pages/RolesSignupsPage').then((m) => ({ default: m.RolesSignupsPage })));
+import { Shell } from './components/layout/AppLayout';
 import { LoadingSpinner } from './components/common/LoadingSpinner';
 import { shouldShowWelcome } from './components/stage/welcomeSeen';
 import { Boundary } from './components/stage/Boundary';
@@ -31,7 +32,9 @@ const StageBackdrop = lazy(() => import('./components/stage/StageBackdrop'));
 /** The moving 3D background shows on every signed-in page, never on the login page. */
 const BackdropGate: React.FC = () => {
   const { pathname } = useLocation();
-  if (pathname.startsWith('/login')) return null;
+  // The decorative moving backdrop is switched off: it carries no information and competes with the content.
+  // Set VITE_STAGE_BACKDROP=on at build time to bring it back.
+  if (import.meta.env.VITE_STAGE_BACKDROP !== 'on' || pathname.startsWith('/login')) return null;
   return (
     <Boundary>
       <Suspense fallback={null}>
@@ -80,22 +83,24 @@ export const App: React.FC = () => {
         {revealed && <Routes>
           <Route path="/login" element={<LoginPage />} />
 
-          <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
-          <Route path="/meetings" element={<ProtectedRoute><MeetingsPage /></ProtectedRoute>} />
-          <Route path="/meetings/:id" element={<ProtectedRoute><MeetingDetailPage /></ProtectedRoute>} />
-          <Route path="/members" element={<ProtectedRoute><MembersPage /></ProtectedRoute>} />
-          <Route path="/rankings" element={<ProtectedRoute><LeaderboardPage /></ProtectedRoute>} />
-          <Route path="/pathways" element={<ProtectedRoute><PathwaysPage /></ProtectedRoute>} />
-          <Route path="/gallery" element={<ProtectedRoute><GalleryPage /></ProtectedRoute>} />
-          <Route path="/archives" element={<ProtectedRoute><ArchivesPage /></ProtectedRoute>} />
-          <Route path="/archives/:id" element={<ProtectedRoute><ArchiveDetailPage /></ProtectedRoute>} />
-          <Route path="/signups" element={<ProtectedRoute><RolesSignupsPage /></ProtectedRoute>} />
-          <Route path="/achievements" element={<ProtectedRoute><AchievementsPage /></ProtectedRoute>} />
-          <Route path="/analytics" element={<ProtectedRoute><AnalyticsPage /></ProtectedRoute>} />
-          <Route path="/certificates" element={<ProtectedRoute><CertificatesPage /></ProtectedRoute>} />
-          <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
-          <Route path="/admin" element={<ProtectedRoute><OfficerRoute><AdminPage /></OfficerRoute></ProtectedRoute>} />
-          <Route path="/website" element={<ProtectedRoute><OfficerRoute><WebsiteAdminPage /></OfficerRoute></ProtectedRoute>} />
+          <Route element={<ProtectedRoute><Shell /></ProtectedRoute>}>
+            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/meetings" element={<MeetingsPage />} />
+            <Route path="/meetings/:id" element={<MeetingDetailPage />} />
+            <Route path="/members" element={<MembersPage />} />
+            <Route path="/rankings" element={<LeaderboardPage />} />
+            <Route path="/pathways" element={<PathwaysPage />} />
+            <Route path="/gallery" element={<GalleryPage />} />
+            <Route path="/archives" element={<ArchivesPage />} />
+            <Route path="/archives/:id" element={<ArchiveDetailPage />} />
+            <Route path="/signups" element={<RolesSignupsPage />} />
+            <Route path="/achievements" element={<AchievementsPage />} />
+            <Route path="/analytics" element={<AnalyticsPage />} />
+            <Route path="/certificates" element={<CertificatesPage />} />
+            <Route path="/notifications" element={<NotificationsPage />} />
+            <Route path="/admin" element={<OfficerRoute><AdminPage /></OfficerRoute>} />
+            <Route path="/website" element={<OfficerRoute><WebsiteAdminPage /></OfficerRoute>} />
+          </Route>
 
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>}

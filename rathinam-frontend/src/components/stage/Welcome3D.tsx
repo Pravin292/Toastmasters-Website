@@ -193,15 +193,22 @@ const Lectern: React.FC = () => {
   );
 };
 
+const SHIRTS = ['#2c3f5c', '#5a2433', '#3b3f4a', '#34546f', '#6b5340', '#262d3a'];
+const HAIR = ['#1d1713', '#2e2018', '#46301f', '#0f0c0a', '#5a4430', '#2a2a30'];
+
 const Audience: React.FC = () => {
   const seats = useRef<THREE.InstancedMesh>(null);
   const backs = useRef<THREE.InstancedMesh>(null);
   const heads = useRef<THREE.InstancedMesh>(null);
   const bodies = useRef<THREE.InstancedMesh>(null);
+  // where each person sits, kept so they can sway a little without being rebuilt
+  const people = useRef<{ x: number; z: number; hy: number; phase: number; lean: number }[]>([]);
+  const tmp = useMemo(() => new THREE.Object3D(), []);
 
   useEffect(() => {
     const r = rng(42);
     const m = new THREE.Object3D();
+    const c = new THREE.Color();
     let s = 0;
     let h = 0;
     for (let row = 0; row < 7; row++) {
@@ -218,16 +225,10 @@ const Audience: React.FC = () => {
         m.updateMatrix();
         backs.current!.setMatrixAt(s, m.matrix);
         s++;
-        if (r() < 0.55) {
-          const hy = 1.02 + r() * 0.12;
-          m.position.set(x + (r() - 0.5) * 0.08, hy, z + 0.02);
-          m.scale.set(1, 1.08, 1);
-          m.updateMatrix();
-          heads.current!.setMatrixAt(h, m.matrix);
-          m.position.set(x, 0.78, z + 0.04);
-          m.scale.set(1.45, 1, 0.75);
-          m.updateMatrix();
-          bodies.current!.setMatrixAt(h, m.matrix);
+        if (r() < 0.7) {
+          people.current[h] = { x: x + (r() - 0.5) * 0.08, z, hy: 1.02 + r() * 0.12, phase: r() * Math.PI * 2, lean: (r() - 0.5) * 0.06 };
+          heads.current!.setColorAt(h, c.set(HAIR[Math.floor(r() * HAIR.length)]));
+          bodies.current!.setColorAt(h, c.set(SHIRTS[Math.floor(r() * SHIRTS.length)]));
           h++;
         }
       }
@@ -238,29 +239,129 @@ const Audience: React.FC = () => {
     });
     [heads, bodies].forEach((ref) => {
       ref.current!.count = h;
-      ref.current!.instanceMatrix.needsUpdate = true;
+      if (ref.current!.instanceColor) ref.current!.instanceColor.needsUpdate = true;
     });
   }, []);
+
+  // The audience breathes and shifts a little: a slow sway, never the same for two people.
+  useFrame((state) => {
+    if (flightState.p > 0.6 || !heads.current || !bodies.current) return;
+    const t = state.clock.elapsedTime;
+    const list = people.current;
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i];
+      const sway = Math.sin(t * 0.7 + p.phase) * 0.012 + p.lean;
+      const bob = Math.sin(t * 1.1 + p.phase * 1.7) * 0.01;
+      tmp.rotation.set(0, 0, 0);
+      tmp.scale.set(1, 1.08, 1);
+      tmp.position.set(p.x + sway, p.hy + bob, p.z + 0.02);
+      tmp.updateMatrix();
+      heads.current.setMatrixAt(i, tmp.matrix);
+      tmp.scale.set(1.45, 1, 0.75);
+      tmp.position.set(p.x + sway * 0.6, 0.78 + bob * 0.5, p.z + 0.04);
+      tmp.updateMatrix();
+      bodies.current.setMatrixAt(i, tmp.matrix);
+    }
+    heads.current.instanceMatrix.needsUpdate = true;
+    bodies.current.instanceMatrix.needsUpdate = true;
+  });
 
   return (
     <group>
       <instancedMesh ref={seats} args={[undefined, undefined, 130]} castShadow receiveShadow>
         <boxGeometry args={[0.52, 0.08, 0.5]} />
-        <meshStandardMaterial color="#3a1420" roughness={0.7} />
+        <meshStandardMaterial color="#4a1a2a" roughness={0.7} />
       </instancedMesh>
       <instancedMesh ref={backs} args={[undefined, undefined, 130]} castShadow receiveShadow>
         <boxGeometry args={[0.52, 0.62, 0.07]} />
-        <meshStandardMaterial color="#451826" roughness={0.7} />
+        <meshStandardMaterial color="#5a2033" roughness={0.7} />
       </instancedMesh>
-      <instancedMesh ref={heads} args={[undefined, undefined, 130]} castShadow>
+      <instancedMesh ref={heads} args={[undefined, undefined, 130]}>
         <sphereGeometry args={[0.095, 20, 16]} />
-        <meshStandardMaterial color="#1d1713" roughness={0.9} />
+        <meshStandardMaterial color="#ffffff" roughness={0.85} />
       </instancedMesh>
-      <instancedMesh ref={bodies} args={[undefined, undefined, 130]} castShadow>
+      <instancedMesh ref={bodies} args={[undefined, undefined, 130]}>
         <capsuleGeometry args={[0.15, 0.16, 6, 16]} />
-        <meshStandardMaterial color="#14202e" roughness={0.95} />
+        <meshStandardMaterial color="#ffffff" roughness={0.95} />
       </instancedMesh>
     </group>
+  );
+};
+
+/**
+ * Things near the camera, so the hall has depth: the backs of a few heads at the bottom edge of the frame,
+ * and out-of-focus lights drifting past. Both fade away once the flight starts.
+ */
+const Foreground: React.FC = () => {
+  const glow = useGlowTexture();
+  const bokeh = useRef<THREE.Points>(null);
+  const silhouettes = useRef<THREE.Group>(null);
+  const { positions, phases } = useMemo(() => {
+    const r = rng(21);
+    const n = 26;
+    const p = new Float32Array(n * 3);
+    const ph = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      p[i * 3] = (r() - 0.5) * 10;
+      p[i * 3 + 1] = 0.6 + r() * 4.6;
+      p[i * 3 + 2] = 8.6 + r() * 3.4;
+      ph[i] = r() * Math.PI * 2;
+    }
+    return { positions: p, phases: ph };
+  }, []);
+  const heads = useMemo(() => {
+    const r = rng(5);
+    return [-4.2, -2.6, -1.1, 0.9, 2.5, 4.1].map((x) => ({ x: x + (r() - 0.5) * 0.5, y: 0.55 + r() * 0.35, s: 1.5 + r() * 0.5 }));
+  }, []);
+
+  useFrame((state) => {
+    const t = state.clock.elapsedTime;
+    const fade = 1 - smooth(0.05, 0.3, flightState.p);
+    if (silhouettes.current) silhouettes.current.visible = fade > 0.01;
+    if (bokeh.current) {
+      const mat = bokeh.current.material as THREE.PointsMaterial;
+      mat.opacity = 0.32 * fade * (0.8 + Math.sin(t * 0.6) * 0.2);
+      bokeh.current.position.x = Math.sin(t * 0.12) * 0.5;
+      bokeh.current.position.y = Math.sin(t * 0.17) * 0.12;
+      bokeh.current.visible = fade > 0.01;
+    }
+  });
+
+  return (
+    <group>
+      <group ref={silhouettes}>
+        {heads.map((h, i) => (
+          <group key={i} position={[h.x, h.y, 12.7]}>
+            <mesh position={[0, 0.32 * h.s, 0]}>
+              <sphereGeometry args={[0.2 * h.s, 24, 18]} />
+              <meshStandardMaterial color="#0a0a0e" roughness={0.9} />
+            </mesh>
+            <mesh position={[0, -0.12 * h.s, 0]} scale={[1.9, 1, 0.8]}>
+              <capsuleGeometry args={[0.26 * h.s, 0.4 * h.s, 6, 18]} />
+              <meshStandardMaterial color="#0a0c12" roughness={0.95} />
+            </mesh>
+          </group>
+        ))}
+      </group>
+      <points ref={bokeh}>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" array={positions} count={positions.length / 3} itemSize={3} />
+          <bufferAttribute attach="attributes-aPhase" array={phases} count={phases.length} itemSize={1} />
+        </bufferGeometry>
+        <pointsMaterial map={glow} color="#ffd9a0" size={1.1} transparent opacity={0.3} depthWrite={false} blending={THREE.AdditiveBlending} sizeAttenuation />
+      </points>
+    </group>
+  );
+};
+
+/** The pool of light the spot throws on the boards of the stage. */
+const StagePool: React.FC = () => {
+  const glow = useGlowTexture();
+  return (
+    <mesh position={[0, 0.32, -2.6]} rotation={[-Math.PI / 2, 0, 0]}>
+      <planeGeometry args={[7.5, 4.2]} />
+      <meshBasicMaterial map={glow} color="#ffd9a0" transparent opacity={0.5} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+    </mesh>
   );
 };
 
@@ -383,12 +484,13 @@ const Hall: React.FC = () => {
   return (
     <group>
       {/* lights: a warm key on the lectern, a maroon wash and a blue wash on the curtains, a rim from behind */}
-      <hemisphereLight args={['#2a3a5c', '#1a0c10', 0.35]} />
+      <hemisphereLight args={['#33466e', '#241018', 0.55]} />
       <spotLight position={[0, 9.5, 2.5]} angle={0.34} penumbra={0.55} intensity={900} distance={26} color="#ffe2b0" castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} target-position={[0, 0.5, -2.6]} />
       <spotLight position={[-7, 8, -2]} angle={0.5} penumbra={0.9} intensity={420} distance={24} color="#ff3b5c" target-position={[-4.5, 2.5, -7.5]} />
       <spotLight position={[7, 8, -2]} angle={0.5} penumbra={0.9} intensity={420} distance={24} color="#2f8dff" target-position={[4.5, 2.5, -7.5]} />
       <spotLight position={[0, 7, -9]} angle={0.9} penumbra={1} intensity={260} distance={22} color="#ffd9a0" target-position={[0, 1.4, 4]} />
-      <pointLight position={[0, 5.5, 8]} intensity={28} distance={18} color="#7f9bd6" />
+      <pointLight position={[0, 5.5, 8]} intensity={46} distance={20} color="#9db4e6" />
+      <pointLight position={[0, 3.2, 12.4]} intensity={9} distance={9} color="#ffb870" />
 
       {/* floor of the hall and the raised stage */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
@@ -421,6 +523,8 @@ const Hall: React.FC = () => {
       <Emblem />
       <Lectern />
       <Audience />
+      <StagePool />
+      <Foreground />
 
       <Beam position={[0, 9.5, 2.5]} target={[0, 0.3, -2.6]} color="#ffe2b0" radius={2.6} strength={0.17} />
       <Beam position={[-7, 8, -2]} target={[-4.5, 0.3, -6]} color="#ff4a68" radius={1.9} strength={0.1} />
@@ -431,6 +535,8 @@ const Hall: React.FC = () => {
 };
 
 // ---------- camera ----------
+
+const smoothPointer = { x: 0, y: 0 };
 
 const flightPath = new THREE.CatmullRomCurve3([
   new THREE.Vector3(0, 2.45, 11.6),
@@ -448,8 +554,13 @@ const Rig: React.FC<{ enteredAt: React.MutableRefObject<number | null>; onProgre
     if (enteredAt.current === null) {
       // a slow drift in from the back of the hall
       const p = ease(clamp01(t / 9));
-      cam.position.set(Math.sin(t * 0.25) * 0.18, 2.45 + Math.sin(t * 0.3) * 0.03, 14.4 - p * 2.8);
-      look.set(0, 2.4 - p * 0.15, -5);
+      // the camera also leans toward the pointer, eased so it never snaps
+      const px = state.pointer.x;
+      const py = state.pointer.y;
+      smoothPointer.x += (px - smoothPointer.x) * 0.05;
+      smoothPointer.y += (py - smoothPointer.y) * 0.05;
+      cam.position.set(Math.sin(t * 0.25) * 0.18 + smoothPointer.x * 0.9, 2.45 + Math.sin(t * 0.3) * 0.03 + smoothPointer.y * 0.25, 14.4 - p * 2.8);
+      look.set(smoothPointer.x * -0.6, 2.4 - p * 0.15 + smoothPointer.y * 0.2, -5);
       cam.lookAt(look);
       cam.fov = 42;
     } else {
@@ -534,10 +645,27 @@ const Welcome3D: React.FC<WelcomeProps> = ({ onDone, onReveal }) => {
       <div ref={flashRef} className="welcome-flash" aria-hidden="true" />
 
 
+      <div className="welcome-lights" aria-hidden="true">
+        <i className="green" />
+        <i className="yellow" />
+        <i className="red" />
+      </div>
+      <div className="welcome-grain" aria-hidden="true" />
+
       <h1 className="welcome-name" aria-label="Welcome to Rathinam Toastmasters Club">
-        <span className="welcome-name-small">Welcome to</span>
-        <span className="welcome-name-word" style={{ animationDelay: '0.9s' }}>Rathinam Toastmasters Club</span>
-        <span className="welcome-name-tag" style={{ animationDelay: '1.7s' }}>Speak with confidence. Lead with purpose.</span>
+        <span className="welcome-name-small" aria-hidden="true">Welcome to</span>
+        <span className="welcome-name-word" aria-hidden="true">
+          {'Rathinam Toastmasters Club'.split(' ').map((word, wi, words) => (
+            <span className="welcome-word" key={wi}>
+              {word.split('').map((ch, ci) => (
+                <span className="welcome-char" key={ci} style={{ animationDelay: `${1.5 + (words.slice(0, wi).join(' ').length + ci) * 0.035}s` }}>
+                  {ch}
+                </span>
+              ))}
+            </span>
+          ))}
+        </span>
+        <span className="welcome-name-tag" style={{ animationDelay: '2.7s' }} aria-hidden="true">Speak with confidence. Lead with purpose.</span>
       </h1>
 
       <button

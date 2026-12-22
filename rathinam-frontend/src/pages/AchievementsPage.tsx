@@ -400,8 +400,8 @@ export const AchievementsPage: React.FC = () => {
 
             <form onSubmit={handleIssueCertificate}>
               <div className="form-group">
-                <label className="form-label">Recipient Member</label>
-                <select
+                <label className="form-label" htmlFor="achievementspage-f1">Recipient Member</label>
+                <select id="achievementspage-f1"
                   className="form-select"
                   value={issueForm.memberId}
                   onChange={(e) => setIssueForm({ ...issueForm, memberId: e.target.value })}
@@ -416,8 +416,8 @@ export const AchievementsPage: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Certificate Type</label>
-                <select
+                <label className="form-label" htmlFor="achievementspage-f2">Certificate Type</label>
+                <select id="achievementspage-f2"
                   className="form-select"
                   value={issueForm.certificateType}
                   onChange={(e) => setIssueForm({ ...issueForm, certificateType: e.target.value })}
@@ -432,8 +432,8 @@ export const AchievementsPage: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Certificate Title</label>
-                <input
+                <label className="form-label" htmlFor="achievementspage-f3">Certificate Title</label>
+                <input id="achievementspage-f3"
                   type="text"
                   className="form-control"
                   placeholder="e.g. Certificate of Outstanding Participation"
@@ -444,8 +444,8 @@ export const AchievementsPage: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Description / Citation</label>
-                <textarea
+                <label className="form-label" htmlFor="achievementspage-f4">Description / Citation</label>
+                <textarea id="achievementspage-f4"
                   className="form-control"
                   rows={3}
                   placeholder="e.g. Awarded for completing 10 meeting roles with exemplary dedication."

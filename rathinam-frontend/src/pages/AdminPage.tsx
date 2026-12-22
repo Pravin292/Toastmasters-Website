@@ -354,8 +354,8 @@ export const AdminPage: React.FC = () => {
       <Modal isOpen={isMemberModalOpen} onClose={() => setIsMemberModalOpen(false)} title="Create New Member Profile">
         <form onSubmit={handleCreateMember}>
           <div className="form-group">
-            <label className="form-label">First Name</label>
-            <input
+            <label className="form-label" htmlFor="adminpage-f1">First Name</label>
+            <input id="adminpage-f1"
               type="text"
               required
               className="form-input"
@@ -364,8 +364,8 @@ export const AdminPage: React.FC = () => {
             />
           </div>
           <div className="form-group">
-            <label className="form-label">Last Name</label>
-            <input
+            <label className="form-label" htmlFor="adminpage-f2">Last Name</label>
+            <input id="adminpage-f2"
               type="text"
               required
               className="form-input"
@@ -374,8 +374,8 @@ export const AdminPage: React.FC = () => {
             />
           </div>
           <div className="form-group">
-            <label className="form-label">Email Address</label>
-            <input
+            <label className="form-label" htmlFor="adminpage-f3">Email Address</label>
+            <input id="adminpage-f3"
               type="email"
               required
               className="form-input"
@@ -384,8 +384,8 @@ export const AdminPage: React.FC = () => {
             />
           </div>
           <div className="form-group">
-            <label className="form-label">Join Date</label>
-            <input
+            <label className="form-label" htmlFor="adminpage-f4">Join Date</label>
+            <input id="adminpage-f4"
               type="date"
               required
               className="form-input"
@@ -403,8 +403,8 @@ export const AdminPage: React.FC = () => {
       <Modal isOpen={isRoleModalOpen} onClose={() => setIsRoleModalOpen(false)} title="Create Custom Role Definition">
         <form onSubmit={handleCreateRole}>
           <div className="form-group">
-            <label className="form-label">Role Name</label>
-            <input
+            <label className="form-label" htmlFor="adminpage-f5">Role Name</label>
+            <input id="adminpage-f5"
               type="text"
               required
               className="form-input"
@@ -414,8 +414,8 @@ export const AdminPage: React.FC = () => {
             />
           </div>
           <div className="form-group">
-            <label className="form-label">Description</label>
-            <input
+            <label className="form-label" htmlFor="adminpage-f6">Description</label>
+            <input id="adminpage-f6"
               type="text"
               className="form-input"
               value={newRole.description}
@@ -432,8 +432,8 @@ export const AdminPage: React.FC = () => {
       <Modal isOpen={isPointModalOpen} onClose={() => setIsPointModalOpen(false)} title="Create Point Rule">
         <form onSubmit={handleCreateRule}>
           <div className="form-group">
-            <label className="form-label">Rule Code</label>
-            <input
+            <label className="form-label" htmlFor="adminpage-f7">Rule Code</label>
+            <input id="adminpage-f7"
               type="text"
               required
               className="form-input"
@@ -443,8 +443,8 @@ export const AdminPage: React.FC = () => {
             />
           </div>
           <div className="form-group">
-            <label className="form-label">Rule Name</label>
-            <input
+            <label className="form-label" htmlFor="adminpage-f8">Rule Name</label>
+            <input id="adminpage-f8"
               type="text"
               required
               className="form-input"
@@ -454,8 +454,8 @@ export const AdminPage: React.FC = () => {
             />
           </div>
           <div className="form-group">
-            <label className="form-label">Points Awarded</label>
-            <input
+            <label className="form-label" htmlFor="adminpage-f9">Points Awarded</label>
+            <input id="adminpage-f9"
               type="number"
               required
               className="form-input"
@@ -473,8 +473,8 @@ export const AdminPage: React.FC = () => {
       <Modal isOpen={isCertModalOpen} onClose={() => setIsCertModalOpen(false)} title="Issue Official Certificate">
         <form onSubmit={handleIssueCert}>
           <div className="form-group">
-            <label className="form-label">Member UUID</label>
-            <input
+            <label className="form-label" htmlFor="adminpage-f10">Member UUID</label>
+            <input id="adminpage-f10"
               type="text"
               required
               className="form-input"
@@ -484,8 +484,8 @@ export const AdminPage: React.FC = () => {
             />
           </div>
           <div className="form-group">
-            <label className="form-label">Certificate Title</label>
-            <input
+            <label className="form-label" htmlFor="adminpage-f11">Certificate Title</label>
+            <input id="adminpage-f11"
               type="text"
               required
               className="form-input"
@@ -585,8 +585,8 @@ export const AdminPage: React.FC = () => {
         <form onSubmit={handleUpdateMember}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <div className="form-group">
-              <label className="form-label">First Name</label>
-              <input
+              <label className="form-label" htmlFor="adminpage-f12">First Name</label>
+              <input id="adminpage-f12"
                 type="text"
                 required
                 className="form-input"
@@ -595,8 +595,8 @@ export const AdminPage: React.FC = () => {
               />
             </div>
             <div className="form-group">
-              <label className="form-label">Last Name</label>
-              <input
+              <label className="form-label" htmlFor="adminpage-f13">Last Name</label>
+              <input id="adminpage-f13"
                 type="text"
                 required
                 className="form-input"
@@ -607,8 +607,8 @@ export const AdminPage: React.FC = () => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Display Name</label>
-            <input
+            <label className="form-label" htmlFor="adminpage-f14">Display Name</label>
+            <input id="adminpage-f14"
               type="text"
               className="form-input"
               value={editForm.displayName}
@@ -618,8 +618,8 @@ export const AdminPage: React.FC = () => {
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <div className="form-group">
-              <label className="form-label">Email Address</label>
-              <input
+              <label className="form-label" htmlFor="adminpage-f15">Email Address</label>
+              <input id="adminpage-f15"
                 type="email"
                 required
                 className="form-input"
@@ -628,8 +628,8 @@ export const AdminPage: React.FC = () => {
               />
             </div>
             <div className="form-group">
-              <label className="form-label">Phone Number</label>
-              <input
+              <label className="form-label" htmlFor="adminpage-f16">Phone Number</label>
+              <input id="adminpage-f16"
                 type="text"
                 className="form-input"
                 placeholder="e.g. +1 555-0192"
@@ -641,8 +641,8 @@ export const AdminPage: React.FC = () => {
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <div className="form-group">
-              <label className="form-label">Join Date</label>
-              <input
+              <label className="form-label" htmlFor="adminpage-f17">Join Date</label>
+              <input id="adminpage-f17"
                 type="date"
                 required
                 className="form-input"
@@ -651,8 +651,8 @@ export const AdminPage: React.FC = () => {
               />
             </div>
             <div className="form-group">
-              <label className="form-label">Member Status</label>
-              <select
+              <label className="form-label" htmlFor="adminpage-f18">Member Status</label>
+              <select id="adminpage-f18"
                 className="form-input"
                 style={{ background: '#ffffff', color: 'var(--st-text)' }}
                 value={editForm.status}
@@ -667,8 +667,8 @@ export const AdminPage: React.FC = () => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Bio / Profile Description</label>
-            <textarea
+            <label className="form-label" htmlFor="adminpage-f19">Bio / Profile Description</label>
+            <textarea id="adminpage-f19"
               className="form-input"
               rows={3}
               style={{ resize: 'vertical' }}
