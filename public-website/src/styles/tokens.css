@@ -1,0 +1,160 @@
+/*
+ * Rathinam Toastmasters design tokens.
+ * Layer 1 (primitives) names raw values. Layer 2 (semantic) says what they are for; components use only layer 2.
+ */
+:root {
+  /* ── Primitives: colour ─────────────────────────────────────────── */
+  --ivory-50: #fbf9f4;   /* page */
+  --ivory-100: #f4efe5;  /* quiet section, raised surface */
+  --ivory-200: #e8e0d0;  /* strong rule, pressed surface */
+  --ivory-300: #d6cbb7;
+
+  --ink-900: #1f1a17;    /* headlines */
+  --ink-700: #3d3530;    /* body text */
+  --ink-500: #6b6058;    /* secondary text (6.1:1 on ivory-50) */
+  --ink-300: #a3978c;    /* disabled, decorative only */
+
+  --maroon-800: #4a141e;
+  --maroon-700: #5e1a26;
+  --maroon-600: #772432; /* Toastmasters International "True Maroon" */
+  --maroon-500: #8f3241;
+  --maroon-100: #f1e1e1;
+  --maroon-50: #f8eeec;
+
+  --blue-800: #00304a;
+  --blue-700: #004165;   /* Toastmasters International "Loyal Blue" */
+  --blue-100: #dfe8ee;
+
+  /* Warm cream: the page (club brief, December 2026). */
+  --cream-50: #f8f3e9;
+  --cream-100: #f1e9da;
+  --cream-200: #e6dcc8;
+  --cool-gray: #a9b2b1;      /* Toastmasters International "Cool Gray" */
+  --cool-gray-600: #6b7675;  /* a darker step of it, for small marks and icons */
+
+  --stone-400: #b9b1a6;  /* warm grey: concrete, quiet icons */
+  --stone-600: #857b70;
+
+  --charcoal-950: #161412; /* the one dark surface: footer, image captions over photos */
+  --charcoal-900: #211e1b;
+  --charcoal-800: #2e2a26;
+
+  /* Timing signals: the green, amber and red cards a Toastmasters timer shows a speaker. */
+  --signal-green: #2f7d4f;
+  --signal-amber: #b7791f;
+  --signal-red: #b3261e;
+
+  /* ── Primitives: type ───────────────────────────────────────────── */
+  --font-display: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --font-body: 'Instrument Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* A modular scale (about 1.25 at small sizes, opening up at display sizes). Fluid between 360px and 1440px. */
+  --text-xs: 0.8125rem;                                   /* 13px  captions, legal */
+  --text-sm: 0.9375rem;                                   /* 15px  meta, UI labels */
+  --text-base: 1.0625rem;                                 /* 17px  body */
+  --text-lg: clamp(1.1875rem, 1.12rem + 0.3vw, 1.375rem); /* 19–22 lead paragraph */
+  --text-xl: clamp(1.5rem, 1.33rem + 0.75vw, 2rem);       /* 24–32 h4 */
+  --text-2xl: clamp(1.875rem, 1.55rem + 1.45vw, 2.875rem);/* 30–46 h3 */
+  --text-3xl: clamp(2.5rem, 1.9rem + 2.7vw, 4.25rem);     /* 40–68 h2 */
+  --text-display: clamp(3.25rem, 1.7rem + 6.9vw, 8.5rem); /* 52–136 h1 */
+
+  --leading-tight: 1.02;
+  --leading-heading: 1.12;
+  --leading-body: 1.6;
+  --leading-serif-body: 1.68;
+
+  --tracking-display: -0.025em;
+  --tracking-heading: -0.015em;
+  --tracking-body: 0;
+  --tracking-ui: 0.01em;
+
+  --measure: 66ch;        /* body line length */
+  --measure-narrow: 44ch;
+
+  /* ── Primitives: space (4px base) ───────────────────────────────── */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 8rem;
+  --space-11: 10rem;
+
+  --gutter: clamp(1rem, 0.6rem + 1.8vw, 2.5rem);          /* page side margin: 16px on phones */
+  --section-y: clamp(4.5rem, 3rem + 6.5vw, 10rem);        /* vertical rhythm between sections */
+  --container: 88rem;                                     /* 1408px */
+  --container-text: 46rem;
+
+  /* ── Primitives: shape and depth ────────────────────────────────── */
+  --radius-xs: 2px;      /* images, inputs */
+  --radius-sm: 6px;      /* menus, popovers */
+  --radius-pill: 999px;  /* buttons and signals only */
+  --hairline: 1px;
+  --shadow-lift: 0 1px 2px rgb(31 26 23 / 0.06), 0 12px 32px -12px rgb(31 26 23 / 0.18);
+
+  /* ── Motion ─────────────────────────────────────────────────────── */
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);   /* things arriving: reveals, menus */
+  --ease-stage: cubic-bezier(0.65, 0, 0.35, 1);    /* things travelling: camera, page changes */
+  --ease-exit: cubic-bezier(0.55, 0, 1, 0.45);     /* things leaving */
+  --dur-press: 120ms;
+  --dur-hover: 200ms;
+  --dur-state: 320ms;
+  --dur-reveal: 700ms;
+  --dur-scene: 1400ms;
+
+  --z-scene: 0;
+  --z-content: 1;
+  --z-nav: 50;
+  --z-menu: 60;
+  --z-skip: 100;
+
+  /* ── Semantic: light (default) ──────────────────────────────────── */
+  --color-bg: var(--cream-50);
+  --color-surface: var(--cream-100);
+  --color-surface-strong: var(--cream-200);
+  --color-surface-raised: #fffcf6;
+  --color-text: var(--ink-700);
+  --color-heading: var(--ink-900);
+  --color-text-muted: var(--ink-500);
+  --color-rule: rgb(169 178 177 / 0.55);
+  --color-rule-strong: rgb(107 118 117 / 0.55);
+  --color-accent: var(--maroon-600);
+  --color-accent-hover: var(--maroon-700);
+  --color-on-accent: #ffffff;
+  --color-link: var(--blue-700);
+  --color-focus: var(--blue-700);
+  --color-success: var(--signal-green);
+  --color-warning: var(--signal-amber);
+  --color-danger: var(--signal-red);
+
+  color-scheme: light;
+}
+
+/* Dark surfaces (the footer, text over photographs) swap the semantic layer, so the same components work there. */
+.tone-dark {
+  --color-bg: var(--charcoal-950);
+  --color-surface: var(--charcoal-900);
+  --color-surface-strong: var(--charcoal-800);
+  --color-text: rgb(251 249 244 / 0.82);
+  --color-heading: var(--ivory-50);
+  --color-text-muted: rgb(251 249 244 / 0.62);
+  --color-rule: rgb(251 249 244 / 0.14);
+  --color-rule-strong: rgb(251 249 244 / 0.3);
+  --color-accent: var(--ivory-50);
+  --color-accent-hover: #ffffff;
+  --color-on-accent: var(--ink-900);
+  --color-link: var(--ivory-50);
+  --color-focus: #9cc3dc;
+  color-scheme: dark;
+}
+
+/* The evening of the entrance. */
+:root {
+  --evening-900: #07101f;
+  --evening-800: #0c1a31;
+  --evening-700: #15294a;
+}

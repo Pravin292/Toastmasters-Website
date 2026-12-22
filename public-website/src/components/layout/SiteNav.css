@@ -1,0 +1,179 @@
+.site-nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: var(--z-nav);
+  transition: background-color var(--dur-state) var(--ease-settle), box-shadow var(--dur-state) var(--ease-settle),
+    opacity var(--dur-reveal) var(--ease-settle);
+}
+.site-nav[data-solid] {
+  background: rgb(248 243 233 / 0.94);
+  box-shadow: inset 0 -1px 0 var(--color-rule);
+  backdrop-filter: saturate(1.2) blur(10px);
+}
+/* Hidden while the opening plays, then it settles in. */
+html[data-intro='playing'] .site-nav {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.site-nav__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  min-height: 4.5rem;
+}
+
+.nav-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--ink-900);
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.nav-wordmark img { width: 30px; height: auto; }
+
+.site-nav__links {
+  display: none;
+  gap: clamp(1rem, 0.2rem + 1.3vw, 1.75rem);
+  margin-left: auto;
+}
+
+.site-nav__link {
+  position: relative;
+  color: var(--ink-700);
+  text-decoration: none;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  padding-block: var(--space-2);
+  transition: color var(--dur-hover) var(--ease-settle);
+}
+.site-nav__link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--dur-state) var(--ease-settle);
+}
+.site-nav__link:hover { color: var(--ink-900); }
+.site-nav__link:hover::after,
+.site-nav__link.active::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+.site-nav__link.active { color: var(--blue-700); }
+.site-nav__link.active::after { transform: scaleX(1); background: var(--blue-700); }
+
+.site-nav__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-left: auto;
+}
+
+.site-nav__menu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding: 0 var(--space-3);
+  border: 0;
+  background: none;
+  color: var(--ink-900);
+  font-size: var(--text-sm);
+  font-weight: 520;
+}
+
+/* Join Our Next Meeting: the one call to action in the bar. */
+.site-nav__cta {
+  white-space: nowrap;
+  transition: transform 0.25s var(--ease-settle), box-shadow 0.25s var(--ease-settle), background-color var(--dur-hover) var(--ease-settle);
+}
+.site-nav__cta:hover { transform: translateY(-1px); box-shadow: 0 10px 22px -12px rgb(119 36 50 / 0.6); }
+.site-nav__cta:active { transform: translateY(0) scale(0.97); box-shadow: none; transition-duration: 0.08s; }
+@media (prefers-reduced-motion: reduce) {
+  .site-nav__cta, .site-nav__cta:hover, .site-nav__cta:active { transform: none; }
+}
+
+/* Phones: the logo alone, so the button and the menu fit beside it. */
+@media (max-width: 39.99rem) {
+  .nav-wordmark__name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .site-nav__bar { gap: var(--space-3); }
+  .site-nav__actions { gap: var(--space-2); }
+  .site-nav__menu-btn { padding-inline: var(--space-2); }
+}
+
+@media (min-width: 64rem) {
+  .site-nav__bar .site-nav__links { display: flex; margin-left: auto; }
+  .site-nav__actions { margin-left: 0; }
+  .site-nav__menu-btn { display: none; }
+}
+@media (min-width: 64rem) and (max-width: 79.99rem) {
+  .site-nav__bar { gap: var(--space-5); }
+  .site-nav__bar .site-nav__links { gap: 1rem; }
+}
+
+/* ── Full-screen menu (phones and tablets) ─────────────────────────── */
+.site-menu {
+  position: fixed;
+  inset: 4.5rem 0 0;
+  z-index: var(--z-menu);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-block: var(--space-6) calc(var(--space-6) + env(safe-area-inset-bottom));
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-rule);
+  overflow-y: auto;
+}
+.site-menu__links { display: flex; flex-direction: column; }
+.site-menu__link {
+  display: block;
+  padding-block: var(--space-3);
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 8vw, 3.5rem);
+  line-height: 1.1;
+  color: var(--ink-900);
+  text-decoration: none;
+  border-bottom: 1px solid var(--color-rule);
+}
+.site-menu__link.active { color: var(--blue-700); text-decoration: underline; text-underline-offset: 0.2em; }
+.site-menu__footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-7);
+}
+.site-menu__footer .btn { flex: 1 1 12rem; }
+
+/* Over the evening entrance the bar is transparent and white; it returns to ink on ivory once the page begins. */
+html[data-hero='dark'] .site-nav,
+html[data-hero='dark'] .site-nav[data-solid] {
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+html[data-hero='dark'] .nav-wordmark,
+html[data-hero='dark'] .site-nav__link,
+html[data-hero='dark'] .site-nav__link:hover,
+html[data-hero='dark'] .site-nav__link.active,
+html[data-hero='dark'] .site-nav__menu-btn {
+  color: #ffffff;
+}
+html[data-hero='dark'] .site-nav .btn {
+  --btn-bg: transparent;
+  --btn-fg: #ffffff;
+  --btn-border: rgb(255 255 255 / 0.6);
+  --btn-bg-hover: rgb(255 255 255 / 0.1);
+}
+/* Over the entrance (and its preloader) there is no navigation; it arrives with the main page. */
+html[data-hero='loading'] .site-nav,
+html[data-hero='dark'] .site-nav { opacity: 0; visibility: hidden; pointer-events: none; }

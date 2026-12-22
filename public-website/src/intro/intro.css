@@ -1,0 +1,341 @@
+/* The introduction: a fixed, full-screen film above the homepage. */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: #000;
+  color: #fbf9f4;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.intro__layer {
+  position: absolute;
+  inset: 0;
+}
+.intro__space { opacity: 0; }
+.intro__sat {
+  opacity: 0;
+  visibility: hidden;
+  transform-origin: 50% 50%;
+  will-change: transform, clip-path, opacity;
+}
+.intro__canvas,
+.intro__space canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.intro__media img,
+.intro__media video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  visibility: hidden;
+}
+.intro__dip { background: #000; opacity: 0; visibility: hidden; pointer-events: none; }
+
+/* The finale plays on solid black. */
+.intro__scrim {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  background: #000;
+}
+
+/* Globe-to-satellite: the imagery opens from the centre of the frame outwards (see --open in IntroExperience). */
+.intro__sat[data-opening] {
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 calc(var(--open, 0) * 78vmax - 22vmax), transparent calc(var(--open, 0) * 78vmax));
+  mask-image: radial-gradient(circle at 50% 50%, #000 calc(var(--open, 0) * 78vmax - 22vmax), transparent calc(var(--open, 0) * 78vmax));
+}
+
+/* ── Logo and typed name ─────────────────────────────────────────────── */
+.intro__title-wrap {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--gutter);
+  pointer-events: none;
+}
+.finale {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(1.1rem, 3vh, 2rem);
+  text-align: center;
+  margin: 0;
+}
+.finale__welcome,
+.finale__name {
+  margin: 0;
+  white-space: nowrap;
+  color: #fbf9f4;
+  perspective: 900px;
+}
+.finale__welcome {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: clamp(1.1rem, 0.8rem + 1.4vw, 2rem);
+  letter-spacing: 0.42em;
+  margin-right: -0.42em; /* keeps tracked capitals optically centred */
+}
+.finale__name {
+  font-family: var(--font-display);
+  font-weight: 380;
+  font-size: clamp(1.7rem, 0.8rem + 4.2vw, 4.6rem);
+  line-height: 1.1;
+  letter-spacing: 0.005em;
+}
+.finale__char {
+  display: inline-block;
+  opacity: 0;
+  transform-origin: 50% 100% -0.4em;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+.finale__logo {
+  display: block;
+  width: clamp(8.5rem, 6.5rem + 8vw, 13.5rem);
+  height: auto;
+  opacity: 0;
+  visibility: hidden;
+  will-change: transform, opacity;
+}
+
+/* The small cue that tells a first-time visitor they can scroll (scrolling plays the rest of the film quickly). */
+.intro__scroll {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(1.25rem, 4svh, 2.25rem);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  letter-spacing: 0.24em;
+  margin-right: -0.24em;
+  text-transform: uppercase;
+  color: rgb(251 249 244 / 0.78);
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.6);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+.intro__scroll-line {
+  position: relative;
+  width: 1px;
+  height: 2.1rem;
+  overflow: hidden;
+  background: rgb(251 249 244 / 0.22);
+}
+.intro__scroll-line::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 45%;
+  background: #fbf9f4;
+  animation: scroll-cue 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes scroll-cue {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(230%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro__scroll-line::after { animation: none; transform: translateY(60%); }
+}
+
+/* ── Captions, credit ─────────────────────────────────────── */
+.intro__captions {
+  position: absolute;
+  left: var(--gutter);
+  bottom: clamp(4.75rem, 11svh, 7rem);
+  pointer-events: none;
+}
+.caption {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: max-content;
+  max-width: min(32rem, calc(100vw - var(--gutter) * 2));
+  opacity: 0;
+  visibility: hidden;
+  padding-left: var(--space-4);
+  border-left: 1px solid rgb(251 249 244 / 0.55);
+}
+.caption__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem);
+  line-height: 1.1;
+  color: #fbf9f4;
+  text-shadow: 0 1px 14px rgb(0 0 0 / 0.5);
+}
+.caption__detail {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  color: rgb(251 249 244 / 0.78);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.6);
+}
+
+.intro__credit {
+  position: absolute;
+  left: var(--gutter);
+  bottom: clamp(1rem, 2.5svh, 1.5rem);
+  max-width: 40ch;
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  color: rgb(251 249 244 / 0.62);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Labels beside the planets in the wide view. */
+.space-label {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: rgb(251 249 244 / 0.78);
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* ── Controls ─────────────────────────────────────────────────────── */
+.intro-controls {
+  position: absolute;
+  right: var(--gutter);
+  bottom: clamp(1rem, 2.5svh, 1.5rem);
+  z-index: 5;
+  display: flex;
+  gap: var(--space-2);
+}
+.intro-controls__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  border: 1px solid rgb(251 249 244 / 0.28);
+  border-radius: var(--radius-pill);
+  background: rgb(0 0 0 / 0.35);
+  color: #fbf9f4;
+  font-size: var(--text-sm);
+  backdrop-filter: blur(8px);
+  transition: border-color var(--dur-hover) var(--ease-settle), background-color var(--dur-hover) var(--ease-settle);
+}
+.intro-controls__btn:hover { border-color: rgb(251 249 244 / 0.7); background: rgb(0 0 0 / 0.5); }
+.intro :focus-visible { outline-color: #9cc3dc; }
+
+/* ── Gate ─────────────────────────────────────────────────────────── */
+.gate {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: var(--gutter);
+  background: #000;
+}
+.gate__inner {
+  width: min(30rem, 100%);
+  text-align: center;
+}
+.gate__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem);
+  line-height: 1.15;
+}
+.gate__lead {
+  margin-top: var(--space-3);
+  color: rgb(251 249 244 / 0.7);
+  font-size: var(--text-sm);
+}
+.gate__progress {
+  height: 1px;
+  margin: var(--space-7) auto var(--space-3);
+  width: min(16rem, 70%);
+  background: rgb(251 249 244 / 0.18);
+  overflow: hidden;
+}
+.gate__progress span {
+  display: block;
+  height: 100%;
+  background: #fbf9f4;
+  transform-origin: left;
+  transition: transform 0.4s var(--ease-settle);
+}
+.gate__status { font-size: var(--text-xs); color: rgb(251 249 244 / 0.6); font-variant-numeric: tabular-nums; }
+.gate__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  opacity: 0.35;
+  transition: opacity var(--dur-reveal) var(--ease-settle);
+}
+.gate__actions[data-ready] { opacity: 1; }
+.gate__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 3rem;
+  padding: 0 var(--space-5);
+  border: 1px solid rgb(251 249 244 / 0.35);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: #fbf9f4;
+  font-size: var(--text-sm);
+  font-weight: 520;
+  transition: background-color var(--dur-hover) var(--ease-settle), border-color var(--dur-hover) var(--ease-settle), color var(--dur-hover);
+}
+.gate__btn:hover:not(:disabled) { border-color: #fbf9f4; }
+.gate__btn--primary { background: #fbf9f4; color: #161412; border-color: #fbf9f4; }
+.gate__btn--primary:hover:not(:disabled) { background: #fff; }
+.gate__btn:disabled { cursor: default; }
+.gate__skip {
+  margin-top: var(--space-5);
+  border: 0;
+  background: none;
+  color: rgb(251 249 244 / 0.62);
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.gate__skip:hover { color: #fbf9f4; }
+.intro__wait {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: var(--text-sm);
+  color: rgb(251 249 244 / 0.7);
+}
+
+@media (max-width: 40rem) {
+  .intro__captions { bottom: 9.5rem; }
+  .intro-controls { left: var(--gutter); right: var(--gutter); justify-content: flex-end; }
+  .intro__credit { bottom: 4.25rem; }
+}
+@media (max-width: 40rem) {
+  .intro__scroll { bottom: 6.75rem; }
+  .intro__captions { bottom: 11.75rem; }
+}
+.intro[data-hurry] .intro__scroll { display: none; }
+
+/* The page underneath stays put while the film plays: scrolling belongs to the film (it plays the rest quickly). */
+html[data-intro='playing'],
+html[data-intro='playing'] body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}

@@ -1,0 +1,88 @@
+.home { background: var(--color-bg); }
+
+/* 1. Hero: rises out of the entrance's light, so it overlaps the last screen of the entrance (fully cream by then). */
+.home-hero {
+  position: relative;
+  margin-top: -100svh;
+  background: var(--color-bg);
+  padding-block: clamp(3rem, 2rem + 4vw, 6rem) 0;
+}
+/* A soft edge above the hero, so it rises out of the light without a seam while the light is still filling in. */
+.home-hero::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 38svh;
+  background: linear-gradient(180deg, rgb(248 243 233 / 0), var(--color-bg));
+  pointer-events: none;
+}
+.home-hero__grid { display: grid; gap: var(--space-8); align-items: center; }
+@media (min-width: 60rem) {
+  .home-hero__grid { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--space-9); }
+}
+.home-hero__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.8rem, 1.5rem + 5vw, 6.25rem);
+  line-height: 0.96;
+  letter-spacing: -0.018em;
+  color: var(--ink-900);
+  text-wrap: balance;
+}
+.home-hero__text {
+  margin-top: var(--space-6);
+  max-width: 44ch;
+  font-size: var(--text-lg);
+  line-height: 1.55;
+  color: var(--ink-700);
+}
+.home-hero__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-7); }
+.home-hero__photo { position: relative; display: block; color: #ffffff; text-decoration: none; }
+.home-hero__photo-caption {
+  position: absolute;
+  left: var(--space-4);
+  bottom: var(--space-4);
+  font-size: var(--text-sm);
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.6);
+}
+
+/* Highlights: the club's key facts, a quiet band between rules */
+.highlights { margin-top: var(--section-y); border-block: 1px solid var(--color-rule); background: var(--color-surface); }
+.highlights__list { display: grid; }
+@media (min-width: 48rem) { .highlights__list { grid-auto-flow: column; grid-auto-columns: 1fr; } }
+.highlights__item {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  padding: var(--space-7) var(--space-5) var(--space-7) 0;
+}
+.highlights__item + .highlights__item { border-top: 1px solid var(--color-rule); }
+@media (min-width: 48rem) {
+  .highlights__item + .highlights__item { border-top: 0; border-left: 1px solid var(--color-rule); padding-left: var(--space-6); }
+}
+.highlights__big { font-family: var(--font-display); font-size: var(--text-xl); line-height: 1.15; color: var(--ink-900); }
+.highlights[data-numeric] .highlights__big { font-size: clamp(2.6rem, 1.8rem + 3vw, 4rem); line-height: 1; }
+.highlights__small { font-size: var(--text-sm); line-height: 1.5; color: var(--ink-500); max-width: 30ch; }
+
+/* Skills: four areas in a typographic grid (used in About Us) */
+.skills { display: grid; gap: 0; margin-top: var(--space-8); border-top: 1px solid var(--color-rule); counter-reset: none; }
+@media (min-width: 48rem) { .skills { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 72rem) { .skills { grid-template-columns: repeat(4, 1fr); } }
+.skills__item { padding: var(--space-6) var(--space-5) var(--space-6) 0; border-bottom: 1px solid var(--color-rule); }
+@media (min-width: 48rem) {
+  .skills__item { padding-left: var(--space-5); border-left: 1px solid var(--color-rule); }
+  .skills__item:nth-child(2n + 1) { border-left: 0; padding-left: 0; }
+}
+@media (min-width: 72rem) {
+  .skills__item { border-bottom: 0; }
+  .skills__item:nth-child(2n + 1) { border-left: 1px solid var(--color-rule); padding-left: var(--space-5); }
+  .skills__item:first-child { border-left: 0; padding-left: 0; }
+}
+.skills__title { font-family: var(--font-display); font-weight: 400; font-size: var(--text-2xl); line-height: 1.05; color: var(--ink-900); }
+.skills__text { margin-top: var(--space-4); line-height: 1.6; color: var(--ink-700); max-width: 32ch; }
+
+/* Without a published photograph the hero is a single, wide column. */
+.home-hero__grid[data-single] { grid-template-columns: minmax(0, 1fr); }
+.home-hero__grid[data-single] .home-hero__title { max-width: 14ch; }

@@ -1,0 +1,70 @@
+/* Layout primitives. Pages compose these instead of writing one-off margins. */
+
+.container {
+  width: 100%;
+  max-width: calc(var(--container) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.container--text {
+  max-width: calc(var(--container-text) + var(--gutter) * 2);
+}
+
+.section {
+  padding-block: var(--section-y);
+}
+
+.section--quiet {
+  background: var(--color-surface);
+}
+
+.section--dark {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* Vertical rhythm: children are spaced by --stack-gap, nothing else. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap, var(--space-5));
+}
+.stack[data-gap='sm'] { --stack-gap: var(--space-3); }
+.stack[data-gap='lg'] { --stack-gap: var(--space-7); }
+.stack[data-gap='xl'] { --stack-gap: var(--space-9); }
+
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cluster-gap, var(--space-3));
+}
+
+/*
+ * The 12-column editorial grid. On phones everything is one column; from 48rem, content picks its span.
+ * Section headings sit in columns 1–4 with the content in 6–12, which leaves a deliberate empty column.
+ */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  row-gap: var(--space-7);
+}
+.grid > * { grid-column: 1 / -1; }
+
+@media (min-width: 48rem) {
+  .span-head { grid-column: 1 / span 4; }
+  .span-body { grid-column: 6 / -1; }
+  .span-half { grid-column: span 6; }
+  .span-third { grid-column: span 4; }
+  .span-wide { grid-column: 1 / span 9; }
+}
+
+/* A thin rule that starts at the content edge. Used to separate sections that share a background. */
+.rule {
+  height: var(--hairline);
+  border: 0;
+  margin: 0;
+  background: var(--color-rule);
+}

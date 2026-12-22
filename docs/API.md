@@ -79,3 +79,20 @@ Status codes: `400` invalid input, `401` missing or expired token or bad credent
 | ranking | GET | `/api/v1/rankings/member/{memberId}` | Any signed-in user |
 | ranking | GET | `/api/v1/rankings/meetings/{meetingId}` | Any signed-in user |
 | ranking | GET | `/api/v1/rankings/member/{memberId}/trends` | Any signed-in user |
+| site (public) | GET | `/api/v1/public/settings` | Public (verified values only) |
+| site (public) | GET | `/api/v1/public/stats` | Public (only when switched on) |
+| site (public) | GET | `/api/v1/public/meetings` (`filter=all\|upcoming\|past\|special`, `q`, `page`, `size`) | Public (published meetings only) |
+| site (public) | GET | `/api/v1/public/meetings/next` | Public |
+| site (public) | GET | `/api/v1/public/meetings/{slug}` | Public |
+| site (public) | GET | `/api/v1/public/albums`, `/api/v1/public/albums/{slug}`, `/api/v1/public/photos/latest` | Public (published albums only) |
+| site (public) | GET | `/api/v1/public/council`, `/api/v1/public/council/past`, `/api/v1/public/council/members/{id}/photo` | Public (published profiles only) |
+| site (public) | POST | `/api/v1/public/guest-registrations` | Public (validated, 5 a minute per connection, saved, then emailed to the club) |
+| site (public) | POST | `/api/v1/public/contact-enquiries` | Public (validated, 5 a minute per connection, saved, then emailed to the club) |
+| site (admin) | GET, PUT | `/api/v1/site/admin/overview`, `/settings`, `/settings/{key}` | Officers (ADMIN, PRESIDENT, OFFICER) |
+| site (admin) | GET, POST, PUT, DELETE | `/api/v1/site/admin/terms/**`, `/council/members/**` | Officers (ADMIN, PRESIDENT, OFFICER) |
+| site (admin) | GET, PUT | `/api/v1/site/admin/meetings/**`, `/albums/**` | Officers (ADMIN, PRESIDENT, OFFICER) |
+| site (admin) | GET, PATCH | `/api/v1/site/admin/guest-registrations`, `/{id}`, `/export` | Officers (ADMIN, PRESIDENT, OFFICER) |
+| site (admin) | POST | `/api/v1/site/admin/guest-registrations/{id}/resend-email` | Officers (ADMIN, PRESIDENT, OFFICER) |
+| site (admin) | GET, PATCH | `/api/v1/site/admin/contact-enquiries`, `/{id}`, `/export` | Officers (ADMIN, PRESIDENT, OFFICER) |
+| site (admin) | POST | `/api/v1/site/admin/contact-enquiries/{id}/resend-email` | Officers (ADMIN, PRESIDENT, OFFICER) |
+| site (admin) | GET | `/api/v1/site/admin/email-settings` (whether email is on, and the recipient; never a credential) | Officers (ADMIN, PRESIDENT, OFFICER) |

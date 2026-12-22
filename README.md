@@ -58,6 +58,11 @@ See [.env.example](.env.example). The ones that matter in production: `SPRING_DA
 `APP_BOOTSTRAP_ADMIN_PASSWORD` (creates the first administrator once; remove them afterwards). Optional: `APP_REGISTRATION_INVITE_CODE`, `APP_REGISTRATION_ENABLED`.
 The frontend needs `VITE_API_BASE_URL` at build time (it is public, never put a secret there).
 
+**Website email.** Guest registrations and contact messages from the public website are saved, shown to officers in the
+dashboard (More → Public Website), and emailed to `APP_NOTIFY_EMAIL` through any SMTP service (`MAIL_HOST`, `MAIL_PORT`,
+`MAIL_USERNAME`, `MAIL_PASSWORD`, see `.env.example`). Each submission records its email status; failed sends are retried
+(1 min, 5 min, 30 min, 2 h, 12 h) and can be resent from the dashboard. Without `MAIL_HOST` email is simply off.
+
 ## Tests
 
 ```bash
@@ -78,9 +83,15 @@ and the frontend type-check, build and audit.
 The backend is a plain Spring Boot jar (`rathinam-backend/Dockerfile`, `docker-compose.yml` for Postgres + API) and the frontend is static files
 (`npm run build`, host `dist/` anywhere). Set the environment variables above, then create the first administrator through the bootstrap variables.
 
+On Vercel, each frontend is its own project (root directory `rathinam-frontend` or `public-website`); their `vercel.json`
+sends every path to `index.html`, so direct links and refreshes such as `/meetings` work. Set `VITE_API_BASE_URL` on both,
+`VITE_PUBLIC_SITE_URL` on the dashboard and `VITE_DASHBOARD_URL` on the website, and add both Vercel addresses to the
+API's `CORS_ALLOWED_ORIGINS`. The API itself (Spring Boot) and PostgreSQL run elsewhere (Railway, Render, a VPS ...);
+behind such a proxy set `FORWARD_HEADERS_STRATEGY=framework` so the per-visitor form limits see real addresses.
+
 ## Changing the database
 
-Schema changes are Flyway migrations in `rathinam-backend/src/main/resources/db/migration` (`V13__...` next). Hibernate only validates the schema.
+Schema changes are Flyway migrations in `rathinam-backend/src/main/resources/db/migration` (`V19__...` next). Hibernate only validates the schema.
 
 ## Domain modules
 

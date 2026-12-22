@@ -1,0 +1,74 @@
+.motto {
+  margin-block: clamp(3rem, 2rem + 4vw, 6rem);
+  padding-block: clamp(2rem, 1.5rem + 2vw, 3rem);
+  border-block: 1px solid var(--color-rule);
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 1.2rem + 2.8vw, 3.6rem);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: var(--maroon-600);
+  text-align: center;
+  text-wrap: balance;
+}
+/* One line on wide screens, with a little room between the three statements; on narrow screens a whole statement
+   moves to the next line rather than breaking, so nothing overflows and the type keeps its size. */
+.motto__line { display: inline-block; white-space: nowrap; margin-inline: 0.36em; }
+/* ── Skills showcase: one skill at a time, every 3.5 s, gliding in from the right ─ */
+.skills-show { width: min(100%, 64rem); margin-inline: auto; display: grid; justify-items: center; text-align: center; }
+.skills-show__stage { width: 100%; min-height: clamp(15rem, 12rem + 8vw, 19rem); }
+.skills-show__stage { display: grid; margin: 0; padding: 0; list-style: none; overflow-x: clip; }
+.skills-show__item {
+  grid-area: 1 / 1;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  padding-block: var(--space-5);
+  opacity: 0;
+  transform: translate3d(56px, 0, 0);
+  visibility: hidden;
+  transition: opacity 0.9s var(--ease-settle), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.9s;
+}
+/* The outgoing skill clears quickly; the next one arrives as it goes, so the two never read on top of each other. */
+.skills-show__item[data-state='on'] { opacity: 1; transform: none; visibility: visible; transition-delay: 0.4s, 0.4s, 0s; }
+.skills-show__item[data-state='off'] { opacity: 0; transform: translate3d(-40px, 0, 0); visibility: visible; transition-duration: 0.45s, 0.6s, 0s; transition-timing-function: ease-in, ease-in, linear; }
+.skills-show__no { font-size: var(--text-sm); font-weight: 600; color: var(--blue-700); font-variant-numeric: tabular-nums; }
+.skills-show__title {
+  margin-top: var(--space-4);
+  max-width: 18ch;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.4rem, 1.5rem + 3.4vw, 4.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.012em;
+  color: var(--maroon-600);
+  text-wrap: balance;
+}
+.skills-show__text { margin-top: var(--space-5); max-width: 48ch; font-size: var(--text-lg); line-height: 1.6; color: var(--ink-700); }
+.skills-show__steps { display: flex; justify-content: center; gap: 0.3rem; width: min(100%, 40rem); margin-top: var(--space-4); }
+.skills-show__track { display: block; flex: 1 1 0; max-width: 3.25rem; height: 3px; border-radius: 2px; background: rgb(169 178 177 / 0.45); overflow: hidden; }
+.skills-show__fill { display: block; height: 100%; background: linear-gradient(90deg, var(--maroon-600), var(--blue-700)); transform-origin: left; }
+.skills-show__fill[data-running] { animation: skill-fill linear forwards; }
+@keyframes skill-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .skills-show__item { transition: none; transform: none; }
+  .skills-show__fill[data-running] { animation: none; }
+}
+
+/* The story across the section's width: the opening paragraph as a lead on the left, the rest beside it,
+   each column at a comfortable line length. */
+.about-section__story { display: grid; gap: var(--space-6); margin-top: clamp(2.5rem, 1.8rem + 2.5vw, 4rem); }
+@media (min-width: 56rem) {
+  .about-section__story { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(3rem, 1rem + 5vw, 7rem); align-items: start; }
+}
+.about-section__opening {
+  max-width: 30ch;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.6rem);
+  line-height: 1.18;
+  letter-spacing: -0.005em;
+  color: var(--ink-900);
+}
+.about-section__more { max-width: 60ch; }
+.about-section__more p:first-child { margin-top: 0; }
+.about-section .sub-heading { margin-bottom: var(--space-7); }

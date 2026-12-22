@@ -1,0 +1,98 @@
+/* ── Button ───────────────────────────────────────────────────────── */
+.btn {
+  --btn-bg: var(--color-accent);
+  --btn-fg: var(--color-on-accent);
+  --btn-border: transparent;
+  --btn-bg-hover: var(--color-accent-hover);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 2.875rem;            /* 46px: comfortably above the 44px touch target */
+  padding: 0 var(--space-5);
+  border: 1px solid var(--btn-border);
+  border-radius: var(--radius-pill);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-size: var(--text-sm);
+  font-weight: 560;
+  letter-spacing: var(--tracking-ui);
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-hover) var(--ease-settle),
+    border-color var(--dur-hover) var(--ease-settle),
+    color var(--dur-hover) var(--ease-settle),
+    transform var(--dur-press) var(--ease-settle);
+}
+.btn:hover { background: var(--btn-bg-hover); }
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible { outline-offset: 3px; border-radius: var(--radius-pill); }
+.btn[aria-disabled='true'],
+.btn:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.btn svg { width: 1.05em; height: 1.05em; flex: none; }
+
+.btn--secondary {
+  --btn-bg: transparent;
+  --btn-fg: var(--color-heading);
+  --btn-border: var(--color-rule-strong);
+  --btn-bg-hover: transparent;
+}
+.btn--secondary:hover { border-color: var(--color-heading); }
+
+.btn--quiet {
+  --btn-bg: transparent;
+  --btn-fg: var(--color-heading);
+  --btn-bg-hover: var(--color-surface);
+  padding-inline: var(--space-4);
+}
+
+.btn--lg {
+  min-height: 3.375rem;
+  padding-inline: var(--space-6);
+  font-size: var(--text-base);
+}
+
+.btn--sm {
+  min-height: 2.5rem;
+  padding-inline: var(--space-4);
+}
+
+/* ── Text link: the underline draws in from the left on hover ─────── */
+.link {
+  color: var(--color-link);
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 100% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  padding-bottom: 1px;
+  transition: background-size var(--dur-state) var(--ease-settle), color var(--dur-hover) var(--ease-settle);
+}
+.link:hover { background-size: 0% 1px; background-position: 100% 100%; }
+
+.link--quiet {
+  color: inherit;
+  background-size: 0% 1px;
+}
+.link--quiet:hover { background-size: 100% 1px; background-position: 0 100%; }
+
+/* ── Timing signal: green / amber / red dots ─────────────────────── */
+.signal {
+  display: inline-flex;
+  gap: 0.375rem;
+}
+.signal span {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-rule-strong);
+  transition: background-color var(--dur-state) var(--ease-settle), box-shadow var(--dur-state) var(--ease-settle);
+}
+.signal [data-on='green'] { background: var(--signal-green); box-shadow: 0 0 10px rgb(47 125 79 / 0.6); }
+.signal [data-on='amber'] { background: var(--signal-amber); box-shadow: 0 0 10px rgb(183 121 31 / 0.6); }
+.signal [data-on='red'] { background: var(--signal-red); box-shadow: 0 0 10px rgb(179 38 30 / 0.6); }

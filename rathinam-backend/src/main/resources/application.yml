@@ -44,6 +44,11 @@ server:
     max-swallow-size: 256KB
 
 management:
+  health:
+    mail:
+      # Email is optional: an unconfigured or unreachable mail server must not mark the whole API as down.
+      # Delivery problems show in the dashboard's website inbox instead.
+      enabled: false
   endpoints:
     web:
       exposure:
@@ -75,6 +80,21 @@ app:
     login-lock-minutes: ${APP_LOGIN_LOCK_MINUTES:15}
     ip-requests-per-minute: ${APP_AUTH_IP_REQUESTS_PER_MINUTE:20}
     ai-requests-per-minute: ${APP_AI_REQUESTS_PER_MINUTE:5}
+
+  mail:
+    # Email to the club for each guest registration and contact message from the public website. Off until MAIL_HOST
+    # and APP_NOTIFY_EMAIL are set; submissions are always saved, and pending ones are sent once email is configured.
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    starttls: ${MAIL_STARTTLS:true}
+    ssl: ${MAIL_SSL:false}
+    from: ${MAIL_FROM:}
+    from-name: ${MAIL_FROM_NAME:Rathinam Toastmasters Website}
+    notify-to: ${APP_NOTIFY_EMAIL:}
+    time-zone: ${APP_TIME_ZONE:Asia/Kolkata}
+    max-per-minute: ${MAIL_MAX_PER_MINUTE:20}
 
 ai:
   provider: gemini

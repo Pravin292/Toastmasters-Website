@@ -1,0 +1,7 @@
+# Rathinam Toastmasters Club public website
+User-agent: *
+Allow: /
+Disallow: /login
+
+# Replace the address below with the live domain when the site is deployed.
+Sitemap: https://www.example.org/sitemap.xml

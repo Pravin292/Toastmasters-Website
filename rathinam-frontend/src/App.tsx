@@ -12,6 +12,7 @@ import { AnalyticsPage } from './pages/AnalyticsPage';
 import { CertificatesPage } from './pages/CertificatesPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { AdminPage } from './pages/AdminPage';
+import { WebsiteAdminPage } from './pages/WebsiteAdminPage';
 import { PathwaysPage } from './pages/PathwaysPage';
 import { GalleryPage } from './pages/GalleryPage';
 import { ArchivesPage } from './pages/ArchivesPage';
@@ -94,6 +95,7 @@ export const App: React.FC = () => {
           <Route path="/certificates" element={<ProtectedRoute><CertificatesPage /></ProtectedRoute>} />
           <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
           <Route path="/admin" element={<ProtectedRoute><OfficerRoute><AdminPage /></OfficerRoute></ProtectedRoute>} />
+          <Route path="/website" element={<ProtectedRoute><OfficerRoute><WebsiteAdminPage /></OfficerRoute></ProtectedRoute>} />
 
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>}

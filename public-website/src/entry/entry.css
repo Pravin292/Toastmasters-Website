@@ -1,0 +1,226 @@
+/* ── The entrance ───────────────────────────────────────────────────────
+   A tall section; its stage stays fixed in view while the visitor scrolls through it. */
+.entry {
+  position: relative;
+  height: 400svh;
+  background: var(--evening-900);
+  color: #ffffff;
+}
+.entry[data-still] { height: 300svh; }
+.entry__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+}
+.entry__scene {
+  position: absolute;
+  inset: 0;
+}
+.entry__scene canvas { display: block; width: 100%; height: 100%; }
+
+/* Without WebGL: the same evening, painted with gradients. */
+.entry__scene--flat {
+  background:
+    radial-gradient(ellipse 18% 46% at 50% 44%, rgb(236 244 255 / 0.5), transparent 70%),
+    linear-gradient(180deg, #060e1d 0%, #0d1d38 38%, #344c74 62%, #5a6680 64%, #2a2e3c 100%);
+}
+.entry__flat-column {
+  position: absolute;
+  left: 50%;
+  top: 20%;
+  width: 1.4vw;
+  min-width: 9px;
+  height: 44%;
+  transform: translateX(-50%);
+  background: #ffffff;
+  box-shadow: 0 0 40px 12px rgb(230 240 255 / 0.55), 0 0 140px 40px rgb(200 220 255 / 0.25);
+}
+
+/* A little shade at the bottom, so the small type stays legible over the sand. */
+.entry__shade {
+  position: absolute;
+  inset: auto 0 0;
+  height: 36%;
+  background: linear-gradient(180deg, transparent, rgb(4 8 16 / 0.42));
+  pointer-events: none;
+}
+
+.entry__copy {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  top: 64%;
+  transform-origin: 50% 50%;
+  text-align: center;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+.entry__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.75rem, 1.2rem + 6.4vw, 7.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.012em;
+  color: #ffffff;
+  text-shadow: 0 2px 40px rgb(3 8 20 / 0.45);
+  perspective: 1100px;
+  text-wrap: balance;
+}
+.entry__word {
+  display: inline-block;
+  white-space: nowrap;
+  transform-style: preserve-3d;
+  margin-inline: 0.12em;
+}
+.entry__char {
+  display: inline-block;
+  opacity: 0;
+  transform-origin: 50% 100% -0.35em;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+.entry__lead {
+  margin: clamp(1rem, 2.4vh, 1.6rem) auto 0;
+  max-width: 44ch;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.15rem, 0.95rem + 0.8vw, 1.65rem);
+  line-height: 1.35;
+  color: rgb(255 255 255 / 0.86);
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Small type in the lower corners. */
+.entry__corners {
+  position: absolute;
+  inset: auto var(--gutter) clamp(1.25rem, 3.5vh, 2rem);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-5);
+  font-size: var(--text-xs);
+  color: rgb(255 255 255 / 0.72);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* "Scroll up": a ring with a small dot that rises, the way a swipe up on a trackpad or phone carries the visitor in. */
+.entry__cue {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(1rem, 3vh, 1.75rem);
+  transform: translateX(-50%);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  background: none;
+  color: rgb(255 255 255 / 0.85);
+  font-size: var(--text-xs);
+  letter-spacing: 0.02em;
+  opacity: 0;
+  visibility: hidden;
+}
+.entry__cue:hover { color: #ffffff; }
+.entry__cue:focus-visible { outline: 2px solid #ffffff; outline-offset: 4px; border-radius: 6px; }
+.entry__cue-ring {
+  position: relative;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid rgb(255 255 255 / 0.6);
+  border-radius: 50%;
+}
+.entry__cue-dot {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: #ffffff;
+  animation: entry-cue 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes entry-cue {
+  0% { transform: translateY(0); opacity: 0; }
+  20% { opacity: 1; }
+  70% { transform: translateY(-11px); opacity: 1; }
+  100% { transform: translateY(-13px); opacity: 0; }
+}
+
+/* Into the light: a white bloom from the column, then the page's own ivory. */
+.entry__flare {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 42% 62% at 50% 46%, #ffffff 0%, rgb(255 255 255 / 0.85) 30%, rgb(235 242 255 / 0.25) 62%, transparent 82%);
+  opacity: 0;
+  pointer-events: none;
+}
+.entry__white {
+  position: absolute;
+  inset: 0;
+  background: var(--color-bg);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ── Preloader ─────────────────────────────────────────────────────── */
+.entry__loader {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--space-3);
+  background: var(--evening-900);
+  color: #ffffff;
+}
+.entry__loader-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(19rem, 70vw);
+  height: min(19rem, 70vw);
+  transform: translate(-50%, -54%) rotate(-90deg);
+  fill: none;
+  overflow: visible;
+}
+.entry__loader-track { stroke: rgb(255 255 255 / 0.12); stroke-width: 0.5; vector-effect: non-scaling-stroke; }
+.entry__loader-fill {
+  stroke: rgb(255 255 255 / 0.85);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.entry__loader-mark { width: 3.25rem; height: auto; }
+.entry__loader-name {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+}
+.entry__loader-count {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + min(10.5rem, 38vw));
+  transform: translateX(-50%);
+  font-size: var(--text-xs);
+  color: rgb(255 255 255 / 0.6);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 40rem) {
+  .entry { height: 320svh; }
+  .entry__copy { top: 67%; }
+  .entry__corners { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .entry__cue-dot { animation: none; top: 42%; }
+}

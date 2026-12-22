@@ -1,0 +1,58 @@
+{
+  "imagery": {
+    "layer": "s2cloudless-2023_3857",
+    "name": "Sentinel-2 cloudless 2023",
+    "credit": "Sentinel-2 cloudless \u2013 https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2023)",
+    "licence": "CC BY-NC-SA 4.0"
+  },
+  "levels": [
+    {
+      "z": 5,
+      "src": "/assets/geo/level-5.webp",
+      "x": 4096,
+      "y": 2304,
+      "w": 3584,
+      "h": 2560
+    },
+    {
+      "z": 7,
+      "src": "/assets/geo/level-7.webp",
+      "x": 21760,
+      "y": 14080,
+      "w": 3584,
+      "h": 2304
+    },
+    {
+      "z": 9,
+      "src": "/assets/geo/level-9.webp",
+      "x": 91904,
+      "y": 60160,
+      "w": 3584,
+      "h": 2560
+    },
+    {
+      "z": 11,
+      "src": "/assets/geo/level-11.webp",
+      "x": 372480,
+      "y": 244736,
+      "w": 3584,
+      "h": 2560
+    },
+    {
+      "z": 13,
+      "src": "/assets/geo/level-13.webp",
+      "x": 1495296,
+      "y": 983296,
+      "w": 3584,
+      "h": 2560
+    },
+    {
+      "z": 15,
+      "src": "/assets/geo/level-15.webp",
+      "x": 5986304,
+      "y": 3936768,
+      "w": 3584,
+      "h": 2560
+    }
+  ]
+}

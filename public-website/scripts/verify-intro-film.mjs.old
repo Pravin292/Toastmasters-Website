@@ -1,0 +1,187 @@
+// Verifies the introduction in Chromium (real GPU): console errors, every scene at exact times, frame pacing,
+// skip, replay, sound controls, reduced motion, no-WebGL and phone layout.
+//   npm run build && npm run verify
+import { chromium } from '@playwright/test';
+import { spawn } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
+import { setTimeout as wait } from 'node:timers/promises';
+
+const BASE = 'http://127.0.0.1:4180';
+const OUT = 'test-results/verify';
+mkdirSync(OUT, { recursive: true });
+const only = process.argv.find((a) => a.startsWith('--only='))?.split('=')[1];
+
+const server = spawn('npx', ['vite', 'preview', '--port', '4180', '--strictPort'], { stdio: 'ignore' });
+for (let i = 0; i < 60; i++) {
+  try { if ((await fetch(BASE)).ok) break; } catch {}
+  await wait(200);
+}
+const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=user-gesture-required'] });
+const problems = [];
+const results = [];
+
+async function open(name, viewport, query = '?debug', extra = {}) {
+  const ctx = await browser.newContext({ viewport, deviceScaleFactor: extra.dpr ?? 1, isMobile: !!extra.mobile, hasTouch: !!extra.mobile, reducedMotion: extra.reduced ? 'reduce' : 'no-preference' });
+  const page = await ctx.newPage();
+  page.on('console', (m) => m.type() === 'error' && problems.push(`[${name}] ${m.text()}`));
+  page.on('pageerror', (e) => problems.push(`[${name}] ${e.message}`));
+  await page.goto(BASE + '/' + query);
+  return { ctx, page };
+}
+
+async function begin(page, label = 'Begin without sound') {
+  const btn = page.getByRole('button', { name: label });
+  await btn.waitFor();
+  const t0 = Date.now();
+  await page.waitForFunction((l) => [...document.querySelectorAll('button')].some((b) => b.textContent.includes(l) && !b.disabled), label, { timeout: 90000 });
+  results.push(`ready to begin after ${Date.now() - t0} ms`);
+  await btn.click();
+  await page.waitForFunction(() => window.__intro, null, { timeout: 10000 });
+}
+
+const seek = async (page, t) => {
+  await page.evaluate((t) => { const i = window.__intro; i.timeline.pause(); i.timeline.seek(t, false); }, t);
+  await wait(450);
+};
+
+/** Plays the film in real time for `seconds` from `from`, and reports frame pacing. */
+async function pacing(page, from, seconds) {
+  return page.evaluate(async ({ from, seconds }) => {
+    const i = window.__intro;
+    i.timeline.seek(from, true);
+    i.timeline.play();
+    const times = [];
+    await new Promise((res) => {
+      const t0 = performance.now();
+      const step = (now) => { times.push(now); if (now - t0 < seconds * 1000) requestAnimationFrame(step); else res(); };
+      requestAnimationFrame(step);
+    });
+    i.timeline.pause();
+    const gaps = times.slice(1).map((t, k) => t - times[k]).sort((a, b) => a - b);
+    const avg = gaps.reduce((a, b) => a + b, 0) / gaps.length;
+    return { fps: +(1000 / avg).toFixed(1), p95: +gaps[Math.floor(gaps.length * 0.95)].toFixed(1), worst: +gaps[gaps.length - 1].toFixed(1), long: gaps.filter((g) => g > 34).length };
+  }, { from, seconds });
+}
+
+const SHOTS = [[0.4, 'a-system-open'], [4.5, 'b-system'], [8.5, 'c-travel'], [10.8, 'd-earth-arrive'], [14.0, 'e-earth-drift'], [17.2, 'f-handoff'], [18.6, 'g-india'], [21.4, 'h-tamil-nadu'], [24.8, 'i-coimbatore'], [28.3, 'j-eachanari'], [32.0, 'k-campus'], [33.8, 'l-welcome'], [34.6, 'm-logo'], [36.6, 'n-name'], [38.1, 'o-to-home']];
+
+if (!only || only === 'desktop') {
+  const { ctx, page } = await open('desktop', { width: 1440, height: 900 });
+  await page.screenshot({ path: `${OUT}/desktop-00-gate.png` });
+  await begin(page);
+  for (const [t, name] of SHOTS) {
+    await seek(page, t);
+    await page.screenshot({ path: `${OUT}/desktop-${name}.png` });
+  }
+  for (const [from, secs, label] of [[0, 5.5, 'solar system'], [5.5, 5.5, 'flight to Earth'], [11, 5, 'over Earth'], [15.5, 4, 'globe-to-satellite hand-off'], [19.5, 12, 'satellite descent'], [32, 6.5, 'black finale: WELCOME, logo, name (3D letters)']]) {
+    const r = await pacing(page, from, secs);
+    results.push(`pacing ${label}: ${r.fps} fps, p95 frame ${r.p95} ms, worst ${r.worst} ms, frames over 34 ms: ${r.long}`);
+  }
+  // Let it finish on its own, then check the homepage and replay.
+  await page.evaluate(() => { const i = window.__intro; i.timeline.seek(i.end - 2.2, true); i.timeline.play(); });
+  await page.waitForFunction(() => !document.querySelector('.intro'), null, { timeout: 15000 });
+  await wait(900);
+  await page.screenshot({ path: `${OUT}/desktop-z-home.png` });
+  results.push('film completed and handed over to the homepage');
+  await page.getByRole('button', { name: 'Replay the introduction' }).click();
+  await page.waitForFunction(() => document.querySelector('.intro'), null, { timeout: 5000 });
+  await page.waitForFunction(() => document.querySelector('.intro')?.dataset.stage === 'playing', null, { timeout: 60000 });
+  results.push('replay started the film again');
+  await page.getByRole('button', { name: /Sound (on|off)/ }).click();
+  const pressed = await page.getByRole('button', { name: /Sound (on|off)/ }).getAttribute('aria-pressed');
+  results.push(`sound toggle works (aria-pressed now ${pressed})`);
+  await page.getByRole('button', { name: 'Skip intro' }).click();
+  await page.waitForFunction(() => !document.querySelector('.intro'), null, { timeout: 5000 });
+  results.push('skip during the film returns to the homepage');
+  await ctx.close();
+}
+
+if (!only || only === 'modes') {
+  for (const [name, query, extra] of [['reduced', '?debug', { reduced: true }], ['nowebgl', '?debug&webgl=0', {}]]) {
+    const { ctx, page } = await open(name, { width: 1440, height: 900 }, query, extra);
+    await begin(page);
+    const end = await page.evaluate(() => window.__intro.end);
+    for (const f of [0.2, 0.5, 0.8]) {
+      await seek(page, name === 'nowebgl' ? 16.8 + (end - 16.8) * f : end * f);
+      await page.screenshot({ path: `${OUT}/${name}-${Math.round(f * 100)}.png` });
+    }
+    await ctx.close();
+  }
+  // Sound: "Begin with sound" starts the space ambience (Web Audio); the narration voice is gone; mute silences it.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await ctx.addInitScript(() => {
+      window.__audio = { contexts: [], targets: [], spoken: 0 };
+      const Real = window.AudioContext;
+      window.AudioContext = class extends Real { constructor(...a) { super(...a); window.__audio.contexts.push(this); } };
+      const set = AudioParam.prototype.setTargetAtTime;
+      AudioParam.prototype.setTargetAtTime = function (v, t, c) { window.__audio.targets.push([+v.toFixed(3), c]); return set.call(this, v, t, c); };
+      const speak = speechSynthesis.speak.bind(speechSynthesis);
+      speechSynthesis.speak = (u) => { window.__audio.spoken++; speak(u); };
+    });
+    const page = await ctx.newPage();
+    await page.goto(BASE + '/?debug');
+    await begin(page, 'Begin with sound');
+    await page.evaluate(() => { const i = window.__intro; i.timeline.seek(3.5, true); i.timeline.play(); });
+    await wait(1200);
+    let a = await page.evaluate(() => ({ n: window.__audio.contexts.length, state: window.__audio.contexts[0]?.state, unmute: window.__audio.targets.some(([v, c]) => v === 1 && c === 0.35), bed: window.__audio.targets.filter(([, c]) => c === 0.12).pop()?.[0], spoken: window.__audio.spoken }));
+    results.push(`space ambience: ${a.n} audio context, state ${a.state}, unmuted ${a.unmute}, level in the Solar System ${a.bed}, speech utterances ${a.spoken}`);
+    await page.getByRole('button', { name: 'Sound on' }).click();
+    await wait(300);
+    a = await page.evaluate(() => window.__audio.targets.some(([v, c]) => v === 0 && c === 0.08));
+    results.push(`after muting, the ambience was faded to silence: ${a}`);
+    await page.evaluate(() => { const i = window.__intro; i.timeline.seek(30, true); });
+    await wait(300);
+    a = await page.evaluate(() => window.__audio.targets.filter(([, c]) => c === 0.12).pop()?.[0]);
+    results.push(`ambience level by the campus (should be 0): ${a}`);
+    await ctx.close();
+  }
+
+  // Scrolling during the film plays the rest of it within 3 seconds, and the homepage starts at the top.
+  {
+    const { ctx, page } = await open('hurry', { width: 1440, height: 900 }, '?intro&debug');
+    await begin(page);
+    await wait(2500);
+    const cue = await page.locator('.intro__scroll').evaluate((el) => getComputedStyle(el).opacity);
+    await page.mouse.move(700, 400);
+    const t0 = Date.now();
+    await page.mouse.wheel(0, 400);
+    await page.waitForFunction(() => !document.querySelector('.intro'), null, { timeout: 10000 });
+    const ms = Date.now() - t0;
+    const y = await page.evaluate(() => window.scrollY);
+    results.push(`"Scroll" cue visible during the film (opacity ${cue}); one scroll finished the film in ${ms} ms; homepage at scrollY ${y}`);
+    await ctx.close();
+  }
+
+  // Gate skip.
+  const { ctx, page } = await open('gate-skip', { width: 1280, height: 800 }, '?intro');
+  await page.getByRole('button', { name: 'Skip the introduction' }).click();
+  await page.waitForFunction(() => !document.querySelector('.intro'), null, { timeout: 5000 });
+  results.push('"Skip the introduction" on the start screen goes straight to the homepage');
+  await ctx.close();
+}
+
+if (!only || only === 'phone') {
+  const { ctx, page } = await open('phone', { width: 390, height: 844 }, '?debug', { dpr: 2, mobile: true });
+  await begin(page);
+  for (const [t, name] of [[4.5, 'system'], [12.5, 'earth'], [23.5, 'coimbatore'], [37.0, 'finale']]) {
+    await seek(page, t);
+    await page.screenshot({ path: `${OUT}/phone-${name}.png` });
+  }
+  const r = await pacing(page, 0, 5);
+  results.push(`phone-size pacing (desktop GPU): ${r.fps} fps, p95 ${r.p95} ms`);
+  await page.evaluate(() => { const i = window.__intro; i.timeline.seek(i.end - 0.3, true); i.timeline.play(); });
+  await page.waitForFunction(() => !document.querySelector('.intro'), null, { timeout: 15000 });
+  await wait(800);
+  await page.screenshot({ path: `${OUT}/phone-home.png`, fullPage: true });
+  await ctx.close();
+}
+
+await browser.close();
+server.kill();
+console.log(results.join('\n'));
+if (problems.length) {
+  console.log('\nConsole problems:\n' + [...new Set(problems)].join('\n'));
+  process.exit(1);
+}
+console.log('\nNo console errors.');

@@ -1,0 +1,17 @@
+{
+  "about": "The aerial descent. Coordinates from OpenStreetMap (Nominatim), checked 2026-12-20. 'z' is the web-map zoom at which the camera arrives over that place; between stops the centre glides in Mercator space.",
+  "stops": [
+    { "id": "india", "name": "India", "lat": 22.3511, "lon": 78.6677, "z": 5.5 },
+    { "id": "tamil-nadu", "name": "Tamil Nadu", "lat": 11.3324, "lon": 78.6099, "z": 7.0 },
+    { "id": "coimbatore", "name": "Coimbatore", "lat": 11.0018, "lon": 76.9628, "z": 9.6 },
+    { "id": "eachanari", "name": "Eachanari", "lat": 10.9252, "lon": 76.9820, "z": 12.4 },
+    { "id": "campus", "name": "Rathinam Technical Campus", "lat": 10.93299, "lon": 76.97695, "z": 15.2 }
+  ],
+  "levels": [5, 7, 9, 11, 13, 15],
+  "imagery": {
+    "layer": "s2cloudless-2023_3857",
+    "name": "Sentinel-2 cloudless 2023",
+    "credit": "Sentinel-2 cloudless – https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2023)",
+    "licence": "CC BY-NC-SA 4.0"
+  }
+}

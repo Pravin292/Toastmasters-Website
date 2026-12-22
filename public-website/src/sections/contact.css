@@ -1,0 +1,62 @@
+/* ── Contact, on the closing band's evening background (.closing in site.css sets it; do not restyle) ─ */
+.contact-closing { text-align: left; }
+.contact-closing .section-intro__name { color: rgb(255 255 255 / 0.72); }
+.contact-closing .section-intro__title { color: #ffffff; }
+.contact-closing .section-lead { color: rgb(255 255 255 / 0.8); }
+
+.contact-closing__grid {
+  display: grid;
+  gap: var(--space-8);
+  margin-top: clamp(3rem, 2rem + 4vw, 5rem);
+}
+@media (min-width: 60rem) {
+  .contact-closing__grid { grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: 0; }
+  .contact-closing__find { padding-right: var(--space-9); }
+  .contact-closing__form { padding-left: var(--space-9); border-left: 1px solid rgb(255 255 255 / 0.16); }
+}
+@media (max-width: 59.99rem) {
+  .contact-closing__form { padding-top: var(--space-8); border-top: 1px solid rgb(255 255 255 / 0.16); }
+}
+
+.contact-closing__heading {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-2xl);
+  line-height: 1.05;
+  color: #ffffff;
+}
+.contact-closing__address {
+  display: grid;
+  gap: 0.2rem;
+  margin-top: var(--space-5);
+  font-style: normal;
+  font-size: var(--text-lg);
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.78);
+}
+.contact-closing__address strong { margin-bottom: var(--space-2); font-weight: 560; color: #ffffff; }
+.contact-closing__lines { display: grid; gap: var(--space-2); margin-top: var(--space-6); }
+.contact-closing__lines li { display: flex; align-items: center; gap: var(--space-3); color: rgb(255 255 255 / 0.6); }
+.contact-closing__lines a, .contact-closing__social a { color: #ffffff; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+.contact-closing__social { display: flex; flex-wrap: wrap; gap: var(--space-5); margin-top: var(--space-5); }
+.contact-closing__lead { margin-block: var(--space-3) var(--space-6); font-size: var(--text-lg); line-height: 1.55; color: rgb(255 255 255 / 0.78); }
+
+/* The form, readable on the evening background. */
+.contact-closing .field__label { color: #ffffff; }
+.contact-closing .field__control {
+  border-color: rgb(255 255 255 / 0.22);
+  background-color: rgb(255 255 255 / 0.06);
+  color: #ffffff;
+}
+.contact-closing .field__control::placeholder { color: rgb(255 255 255 / 0.45); }
+.contact-closing .field__control:hover { border-color: rgb(255 255 255 / 0.5); }
+.contact-closing .field__control:focus-visible { border-color: #ffffff; box-shadow: 0 0 0 3px rgb(255 255 255 / 0.18); }
+.contact-closing .field__control--select {
+  background-image: linear-gradient(45deg, transparent 50%, #ffffff 50%), linear-gradient(135deg, #ffffff 50%, transparent 50%);
+}
+.contact-closing .field__control--select option { color: var(--ink-900); background: #ffffff; }
+.contact-closing .field__hint { color: rgb(255 255 255 / 0.62); }
+.contact-closing .field__error { color: #ffb4ab; }
+.contact-closing .field[data-invalid] .field__control { border-color: #ffb4ab; }
+.contact-closing .form__done { border-color: rgb(255 255 255 / 0.2); background: rgb(255 255 255 / 0.06); color: rgb(255 255 255 / 0.85); }
+.contact-closing .form__done-title { color: #ffffff; }

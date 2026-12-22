@@ -26,7 +26,8 @@ import {
   Award, 
   CheckCircle2, 
   X,
-  Menu
+  Menu,
+  Globe,
 } from 'lucide-react';
 import '../../styles/GlobalNavbar.css';
 
@@ -250,6 +251,17 @@ export const GlobalNavbar: React.FC = () => {
                   >
                     <ShieldCheck size={16} />
                     <span>Officer Admin Portal</span>
+                  </NavLink>
+                )}
+
+                {isOfficer && (
+                  <NavLink
+                    to="/website"
+                    className="tm-dropdown-item"
+                    onClick={() => setMoreDropdownOpen(false)}
+                  >
+                    <Globe size={16} />
+                    <span>Public Website</span>
                   </NavLink>
                 )}
 
