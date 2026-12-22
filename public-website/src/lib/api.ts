@@ -32,10 +32,17 @@ async function request<T>(path: string, init?: RequestInit): Promise<{ data: T; 
     throw new ApiError(0, 'The club website could not be reached. Check your connection and try again.');
   }
   let body: Partial<Envelope<T>> & { errors?: Record<string, string>; data?: unknown } = {};
+  let parsed = false;
   try {
     body = await res.json();
+    parsed = !!body && typeof body === 'object';
   } catch {
     /* empty or non-JSON body */
+  }
+  // A success status without the API's JSON (for example a host answering with an HTML page while the API is not
+  // reachable) is a failure: the sections then show their own fallback instead of reading missing data.
+  if (res.ok && !parsed) {
+    throw new ApiError(503, 'The club website could not be reached. Please try again in a moment.');
   }
   if (!res.ok || body.success === false) {
     const fields = (body.data && typeof body.data === 'object' ? (body.data as Record<string, string>) : body.errors) ?? {};
